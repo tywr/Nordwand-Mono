@@ -13,11 +13,12 @@ class LowercaseAeGlyph(LowercaseAGlyph, LowercaseEGlyph):
     offset = 0
     width_ratio = 1.3
     mid_height = 0.52
-    cap_height = 0.7
-    tail_height = 0.31
-    stroke_ratio = 1
-    stroke_x_dampening = 0.7
-    stroke_y_dampening = 0.7
+    cap_height = 0.74
+    tail_height = 0.268
+    stroke_x_ratio = 0.95
+    stroke_x_dampening = 0.6
+    stroke_y_dampening = 0.6
+    extra_cut_ratio = 0.2
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

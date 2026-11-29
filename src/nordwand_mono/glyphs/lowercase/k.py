@@ -17,7 +17,8 @@ class LowercaseKGlyph(Glyph):
     stroke_ratio = 1.0
     branch_overlap = 0.8
     upper_branch_shift_ratio = 0.1
-    cut_shift_ratio = -0.45
+    cut_shift_ratio = -0.9
+    expand_factor = 1.1
 
     def draw(self, pen, dc, draw_stem=True):
         b = dc.body_bounds(

@@ -17,7 +17,7 @@ class LowercaseEthGlyph(Glyph):
     stroke_y_ratio = 1
     taper = 0.2
     cap_x = 0.9
-    loop_ratio = 0.9
+    loop_ratio = 0.8
     joint_x = 1.4
     hx_ratio = 1
     hy_ratio = 1
