@@ -9,18 +9,17 @@ class PoundSignGlyph(Glyph):
     unicode = "0xA3"
     offset = 0
     width_ratio = 1.08
-    mid_ratio = 0.33
+    mid_ratio = 0.25
     bar_height = 0.42
     bar_length = 0.80
     loop_ratio = 0.33
-    overflow_ratio = 0.25
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset, height="cap", width_ratio=self.width_ratio
         )
         sx, sy = dc.stroke_x, dc.stroke_y
-        xmid = b.x1 + self.mid_ratio * b.width
+        xmid = b.x1 + self.mid_ratio * b.width + sx / 2
         yl = b.y1 + (1 - self.loop_ratio) * b.height
         yb = b.y1 + self.bar_height * b.height
         bl = self.bar_length * b.width
@@ -36,7 +35,7 @@ class PoundSignGlyph(Glyph):
             b.x1,
             yb,
             b.x1 + bl,
-            yb + sy,
+            yb + dc.stroke_alt,
         )
         draw_square_corner(
             pen,

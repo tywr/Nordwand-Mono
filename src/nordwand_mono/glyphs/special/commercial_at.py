@@ -30,6 +30,7 @@ class CommercialAtGlyph(Glyph):
             width_ratio=self.width_ratio,
             uppercase=True,
         )
+        sx, sy = self.get_strokes(dc)
         xb = b.x1 + b.width * self.bottom_reach
         y1 = b.y1 - b.height * self.bottom_offset_ratio
         ymid = b.y1 + b.height * self.mid_ratio
@@ -41,7 +42,7 @@ class CommercialAtGlyph(Glyph):
 
         draw_arch(
             pen,
-            dc.stroke_x,
+            sx,
             dc.stroke_alt,
             xi1,
             yi1,
@@ -55,8 +56,8 @@ class CommercialAtGlyph(Glyph):
 
         draw_corner(
             pen,
-            dc.stroke_x,
-            dc.stroke_y,
+            sx,
+            sy,
             b.x2,
             b.ymid,
             b.xmid,
@@ -67,8 +68,8 @@ class CommercialAtGlyph(Glyph):
         )
         draw_loop(
             pen,
-            dc.stroke_x,
-            dc.stroke_y,
+            sx,
+            sy,
             b.x1,
             y1,
             b.x2,
@@ -78,5 +79,5 @@ class CommercialAtGlyph(Glyph):
             cut="right",
         )
 
-        draw_rect(pen, b.x2 - dc.stroke_x, yi1, b.x2, b.ymid)
-        draw_rect(pen, b.xmid, y1, xb, y1 + dc.stroke_y)
+        draw_rect(pen, b.x2 - sx, yi1, b.x2, b.ymid)
+        draw_rect(pen, b.xmid, y1, xb, y1 + sy)
