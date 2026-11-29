@@ -13,6 +13,8 @@ class UppercaseYGlyph(DiagonalUppercaseGlyph):
     width_ratio = 1.18
     junction_ratio = 0.46
     branch_stroke_ratio = 0.9
+    # Y's joint is already light, so it keeps a full stroke of solid section
+    section_height = 1
 
     def draw(self, pen, dc):
         b = self.body(dc)

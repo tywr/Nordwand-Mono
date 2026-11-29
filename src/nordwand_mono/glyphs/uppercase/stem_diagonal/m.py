@@ -10,12 +10,19 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
     name = "uppercase_m"
     unicode = "0x4D"
     offset = 0
-    mid_overlap = 0.6
+    mid_overlap = 0.45  # was 0.6: narrower flat bottom on the vertex
     depth = 0.6
-    inner_thickness_ratio = 2.4
-    inner_height = 0.2
-    width_ratio = 1.16
+    inner_thickness_ratio = 1.6  # was 2.4: shorter, lighter junction at the vertex
+    inner_height = 0.33  # was 0.2: vertex raised, shorter diagonals, bigger counters
+    width_ratio = 1.06  # was 1.16: more room to the neighbours, closer to JetBrains Mono
     stroke_dampening = 0.8
+    # Optical compensation. The M packs four strokes into one cell, so drawn
+    # like the N it reads as a dark spot in running text. The weight comes out
+    # of the V, not the legs: the legs keep the H's stem so they render as
+    # solidly at small sizes, while the diagonals are thinner than the N's and
+    # the vertex keeps only a short solid section above its flat bottom.
+    inner_stroke_ratio = 0.75  # was 0.95 (inherited)
+    vertex_section = 0.5  # solid junction above the vertex, in stroke_y (was 1), as in V and W
 
     def draw(self, pen, dc):
         b = self.body(dc)
@@ -113,13 +120,13 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
                 )
 
         # As in the V, cut between the diagonals' upper edges so the middle
-        # vertex keeps a solid section of ush above its flat bottom at yi
+        # vertex keeps a solid section above its flat bottom at yi
         draw_polygon(
             cut_glyph.getPen(),
             points=[
                 (left_top + dl, b.y2),
                 (right_top - dr, b.y2),
-                (b.xmid, yi + ush),
+                (b.xmid, yi + self.vertex_section * dc.stroke_y),
             ],
         )
 

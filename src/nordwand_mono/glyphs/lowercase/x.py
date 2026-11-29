@@ -11,7 +11,7 @@ class LowercaseXGlyph(Glyph):
     offset = 0
     width_ratio = 1.1
     stroke_ratio = 1
-    inner_section_height = 0.85
+    inner_section_height = 0.6  # was 0.85: a crossing, milder than the vertices, as in X
 
     def draw(self, pen, dc):
         b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)

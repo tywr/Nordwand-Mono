@@ -15,9 +15,9 @@ class LowercaseWGlyph(Glyph):
     inner_height = 1
     width_ratio = 1.27
     stroke_ratio = 1
-    inner_stroke_ratio = 0.85
+    inner_stroke_ratio = 0.8  # was 0.85: four strokes in one cell read as a dark spot
     thin_boost = 0.1
-    lower_section_height = 1
+    lower_section_height = 0.5  # was 1: lighter solid section at the vertices
     stroke_dampening = 0.8
 
     def draw(self, pen, dc):

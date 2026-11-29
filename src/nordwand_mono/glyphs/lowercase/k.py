@@ -1,6 +1,5 @@
 from nordwand_mono.glyphs import Glyph
-from nordwand_mono.draw.rect import draw_rect
-from nordwand_mono.draw.parallelogramm import draw_parallelogramm
+from nordwand_mono.glyphs.uppercase.k import draw_k
 
 
 class LowercaseKGlyph(Glyph):
@@ -11,8 +10,11 @@ class LowercaseKGlyph(Glyph):
     branch_ratio = 0.75
     mid_ratio = 0.57
     upper_branch_offset = 0.055
-    lower_stroke_ratio = 1.0
+    lower_stroke_ratio = 1.1  # was 1.0: gives back the ink the trap removes
     branch_overlap = 0.8
+    # Ink trap in the crotch, in stroke widths (see draw_k)
+    trap_depth = 0.6
+    trap_height = 1.4
 
     def draw(self, pen, dc, draw_stem=True):
         b = dc.body_bounds(
@@ -21,32 +23,4 @@ class LowercaseKGlyph(Glyph):
             overshoot_right=True,
             overshoot_left=True,
         )
-        xb = b.x1 + self.branch_overlap * dc.stroke_x
-        xtop = b.x2 - self.upper_branch_offset * b.width
-        ymid = b.y1 + self.mid_ratio * b.height
-
-        # Left ascender stem
-        if draw_stem:
-            draw_rect(pen, b.x1, 0, b.x1 + dc.stroke_x, dc.ascent)
-
-        # Lower branch
-        _, d = draw_parallelogramm(
-            pen,
-            self.lower_stroke_ratio * dc.stroke_x,
-            xb,
-            ymid,
-            b.x2,
-            b.y1,
-            direction="bottom-right",
-        )
-
-        # Upper branch
-        draw_parallelogramm(
-            pen,
-            0,
-            xb,
-            ymid,
-            xtop,
-            b.y2,
-            overwrite_section=d,
-        )
+        draw_k(pen, dc, self, b, dc.ascent, draw_stem)

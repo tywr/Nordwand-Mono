@@ -9,15 +9,15 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
     offset = 0
     width_ratio = 1.18
     mid_len = 0.75
-    taper1 = 0.5
-    taper2 = 1.0
+    taper1 = 0.4  # was 0.5
+    taper2 = 0.5  # was 1.0: the right arch now thins where it leaves the middle stem
     min_taper = 0.1
     min_taper_2 = 0.15
     ending_thickness = 0.75
     min_width = 74
     hx_ratio = 1
     stroke_x_ratio = 1
-    stroke_y_ratio = 1
+    stroke_y_ratio = 0.9  # was 1: arches lighter than the n's; the stems keep full weight
     stroke_dampening = 0.8
 
     def draw(self, pen, dc):

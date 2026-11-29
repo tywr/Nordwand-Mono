@@ -11,7 +11,9 @@ class DiagonalUppercaseGlyph(UppercaseGlyph, ABC):
     height = "cap"
     branch_stroke_ratio = 1
     overlap = 0.25
-    section_height = 1
+    # Half a stroke (was 1): a full stroke of solid section made each vertex
+    # read as a dark knot; M, N and the lowercase v, w follow the same rule
+    section_height = 0.5
 
     def body(self, dc):
         return dc.body_bounds(
