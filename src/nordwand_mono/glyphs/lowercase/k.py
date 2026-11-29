@@ -15,7 +15,7 @@ class LowercaseKGlyph(Glyph):
     mid_ratio = 0.58
     upper_branch_offset = 0.055
     stroke_ratio = 1.0
-    branch_overlap = 0.8
+    branch_overlap = 0.88
     upper_branch_shift_ratio = 0.1
     cut_shift_ratio = -0.9
     expand_factor = 1.1
@@ -33,7 +33,7 @@ class LowercaseKGlyph(Glyph):
         xc = self.cut_shift_ratio * max(dc.stroke_x - dc.default_stroke, 0)
         xtop = b.x2 - self.upper_branch_offset * b.width + xo
         ymid = b.y1 + self.mid_ratio * b.height
-        s = self.stroke_ratio * dc.stroke_x
+        s = self.stroke_ratio * sx
 
         # Left ascender stem
         if draw_stem:

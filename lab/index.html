@@ -60,6 +60,7 @@ textarea + textarea { border-left: 1px solid var(--border); }
 
     <h2>Display</h2>
     <label>Light background <input type="checkbox" name="light"></label>
+    <label>Blur <input type="range" name="blur" min="0" max="4" step="0.1" value="0"><output></output></label>
     <label>Compare with <input type="text" name="compare" list="fonts" placeholder="font family" size="12"></label>
     <datalist id="fonts">
       <option value="JetBrains Mono">
@@ -263,6 +264,8 @@ x->y; f => g; a >= b && c <= d`,
       fontSize: `${form.size.value}px`,
       lineHeight: form.leading.value,
       fontFeatureSettings: features.map(([tag, v]) => `"${tag}" ${v}`).join(', ') || 'normal',
+      // Blurring evens out the strokes, so dark spots stand out
+      filter: +form.blur.value ? `blur(${form.blur.value}px)` : '',
     });
     text.style.fontFamily = '"Nordwand Mono", monospace';
     other.style.fontFamily = `"${form.compare.value}", monospace`;

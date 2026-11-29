@@ -15,6 +15,7 @@ class LowercaseWGlyph(Glyph):
     inner_height = 1
     width_ratio = 1.27
     stroke_ratio = 1
+    inner_stroke_ratio = 0.92
     inner_stroke_dampening = 0.7
     inner_stroke_cutoff = 70
     lower_section_height = 0.5
@@ -35,7 +36,7 @@ class LowercaseWGlyph(Glyph):
             coefficient=self.inner_stroke_dampening,
             stroke=sx,
             default=self.inner_stroke_cutoff,
-        )
+        ) * self.inner_stroke_ratio
         a = radians(self.outer_angle)
         run = b.height * tan(a) + sx / cos(a)
         xi1 = b.x1 + run

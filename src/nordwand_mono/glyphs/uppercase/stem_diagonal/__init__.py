@@ -8,10 +8,11 @@ class StemDiagonalUppercaseGlyph(UppercaseGlyph, ABC):
 
     height = "cap"
     overlap = 0.25
-    inner_stroke_ratio = 0.95
+    inner_stroke_ratio = 0.92
     section_height = 0.5
     inner_stroke_dampening = 0.6
     inner_stroke_cutoff = 70
+    stroke_x_dampening = 0.8
 
     def body(self, dc):
         return dc.body_bounds(
@@ -26,4 +27,4 @@ class StemDiagonalUppercaseGlyph(UppercaseGlyph, ABC):
         """Diagonal stroke, growing slower than `stroke` past the default weight"""
         return max(0, self.inner_stroke_dampening * (stroke - self.inner_stroke_cutoff)) + min(
             self.inner_stroke_cutoff, stroke
-        )
+        ) * self.inner_stroke_ratio

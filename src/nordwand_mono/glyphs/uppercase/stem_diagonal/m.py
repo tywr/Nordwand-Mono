@@ -11,11 +11,12 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
     unicode = "0x4D"
     offset = 0
     mid_overlap = 0.3
-    inner_thickness_ratio = 2.4
-    inner_height = 0.2
+    section_height = 0.5
+    inner_height = 0.25
     width_ratio = 1.16
-    stroke_x_dampening = 0.7
-    inner_stroke_dampening = 0.5
+    stroke_x_ratio = 0.92
+    stroke_x_dampening = 0.8
+    inner_stroke_ratio = 0.92
     ink_traps = True
 
     def draw(self, pen, dc):
@@ -24,7 +25,6 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
         si = self.inner_stroke(sx, dc)
         ov = sx * self.overlap
         ovm = sx * self.mid_overlap
-        delta = self.inner_thickness_ratio * sx
         yi = b.y1 + self.inner_height * b.height
         # Ink trap tips, section_height below the top
         ush = self.section_height * dc.stroke_y
@@ -56,27 +56,6 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
             right_bottom,
             yi,
             direction="bottom-left",
-        )
-        draw_rect(
-            gpen,
-            b.xmid,
-            yi,
-            b.xmid,
-            yi + delta / 2,
-        )
-        draw_rect(
-            gpen,
-            b.x1 + sx,
-            b.y2 - delta,
-            b.x1 + sx,
-            b.y2,
-        )
-        draw_rect(
-            gpen,
-            b.x2 - sx,
-            b.y2 - delta,
-            b.x2 - sx,
-            b.y2,
         )
         cut_glyph = ufoLib2.objects.Glyph()
 

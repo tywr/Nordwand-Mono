@@ -9,6 +9,7 @@ class UppercaseXGlyph(DiagonalUppercaseGlyph):
     name = "uppercase_x"
     unicode = "0x58"
     offset = 0
+    section_height = 0.75
 
     def draw(self, pen, dc):
         b = self.body(dc)
