@@ -1,6 +1,5 @@
 from nordwand_mono.glyphs.cyrillic.uppercase import CyrillicUppercaseGlyph
-from nordwand_mono.draw.rect import draw_rect
-from nordwand_mono.draw.parallelogramm import draw_parallelogramm
+from nordwand_mono.glyphs.cyrillic.lowercase.zhe import draw_zhe
 
 
 class CyrillicUppercaseZheGlyph(CyrillicUppercaseGlyph):
@@ -10,9 +9,11 @@ class CyrillicUppercaseZheGlyph(CyrillicUppercaseGlyph):
     neck_ratio = 0.1
     top_ratio = 0.96
     width_ratio = 1.35
-    branch_stroke_ratio = 1
+    branch_stroke_ratio = 0.86  # was 1: arms and legs lighter than the stem, as in M and W
     inner_stroke_ratio = 1.25
     stroke_dampening = 0.8
+    neck_stroke_ratio = 0.35  # gap to the joints grows with the weight
+    stroke_y_ratio = 0.8  # was 1 (inherited): lighter bar between the joints
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -22,42 +23,8 @@ class CyrillicUppercaseZheGlyph(CyrillicUppercaseGlyph):
             width_ratio=self.width_ratio,
         )
         sy = dc.stroke_y * self.stroke_y_ratio
-        sx = self.branch_stroke_ratio * dc.stroke_x
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
+        sx = max(0, self.stroke_dampening * (dc.stroke_x - dc.default_stroke)) + min(
+            dc.default_stroke, dc.stroke_x
         )
         ymid = dc.cap / 2
-        dn = self.neck_ratio * b.width
-        tx1 = b.x1 + (1 - self.top_ratio) * b.width / 2
-        tx2 = b.x2 - (1 - self.top_ratio) * b.width / 2
-
-        draw_rect(pen, b.xmid - sx / 2, 0, b.xmid + sx / 2, dc.cap)
-
-        _, dr = draw_parallelogramm(
-            pen, sx, tx1, dc.cap, b.xmid - dn, ymid, direction="bottom-right"
-        )
-        draw_parallelogramm(
-            pen,
-            sx,
-            b.x1,
-            0,
-            b.xmid - dn,
-            ymid,
-            direction="top-right",
-            overwrite_section=dr,
-        )
-        _, dl = draw_parallelogramm(
-            pen, sx, tx2, dc.cap, b.xmid + dn, ymid, direction="bottom-left"
-        )
-        draw_parallelogramm(
-            pen,
-            sx,
-            b.x2,
-            0,
-            b.xmid + dn,
-            ymid,
-            direction="top-left",
-            overwrite_section=dl,
-        )
-
-        draw_rect(pen, b.xmid - dn - dl, ymid - sy / 2, b.xmid + dn + dr, ymid + sy / 2)
+        draw_zhe(pen, dc, self, b, dc.cap, ymid, sx, sy)
