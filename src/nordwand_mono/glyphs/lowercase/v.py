@@ -12,7 +12,7 @@ class LowercaseVGlyph(Glyph):
     width_ratio = 1.15
     stroke_ratio = 1.0
     overlap = 0.25
-    lower_section_height = 1
+    lower_section_height = 0.5  # was 1: as in V, W and w
 
     def draw(self, pen, dc):
         b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
