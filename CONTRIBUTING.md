@@ -82,6 +82,49 @@ make lab         # serves http://localhost:8001/lab/
 
 When you add glyphs, add them to the matching sample in `lab/index.html` as well.
 
+## Checking colour
+
+Glyphs that pack more strokes into the cell than their neighbours (M, W, m, #) read as dark spots in running text, and joints where strokes pile up (the K's arm and leg, the V's point) read as knots. The colour scripts put numbers on both, so a change can be checked against the rest of the font and against other monospace fonts:
+
+- **density**: the glyph's ink area divided by the average of its group (capitals, lowercase, digits or symbols);
+- **hot spot**: the densest point of the outline blurred at about one stem width, relative to the same point in H (n for lowercase). This is the knot you see when you squint.
+
+`src/nordwand_mono/scripts/colour.py` explains the measures. The reference fonts are not part of the repository: download a few you trust, for example JetBrains Mono, Source Code Pro and IBM Plex Mono, into `ext-fonts/`, which git ignores.
+
+| Script | Use |
+| --- | --- |
+| `colour_audit` | Lists the glyphs of a built font that are darker, lighter or knottier than in the reference fonts. With `--before`, reports what changed since another build |
+| `glyph_colour` | Measures one glyph straight from its class, at several weights, with any class attribute overridden: the quick loop for tuning a shape without building |
+| `outline_overlay` | Draws two builds' outlines on top of each other, the old one in red |
+| `colour_heatmap` | Draws where each glyph's ink concentrates, for several fonts on one scale |
+| `squint_test` | Sets running text in several fonts, sharp and blurred |
+| `colour_proof` | Builds an HTML page comparing two builds at screen sizes, with control strings, a flip toggle and a blur slider |
+
+```sh
+# which glyphs stand out, against references of the same weight
+uv run python -m nordwand_mono.scripts.colour_audit fonts/ttf/NordwandMono-Regular.ttf \
+    --ref ext-fonts/JetBrainsMono-Regular.ttf --ref ext-fonts/SourceCodePro-Regular.ttf
+
+# try settings on a glyph before building
+uv run python -m nordwand_mono.scripts.glyph_colour uppercase_m \
+    --set inner_stroke_ratio=0.75 -w 300,400,700 --ref "ext-fonts/JetBrainsMono-{style}.ttf"
+```
+
+To compare a branch with `main`, build `main` in a separate worktree and point the scripts at both builds:
+
+```sh
+git worktree add /tmp/main main && (cd /tmp/main && make install build-font)
+make build-font
+uv run python -m nordwand_mono.scripts.colour_audit fonts/ttf/NordwandMono-Regular.ttf \
+    --before /tmp/main/fonts/ttf/NordwandMono-Regular.ttf --ref ext-fonts/JetBrainsMono-Regular.ttf
+uv run python -m nordwand_mono.scripts.outline_overlay \
+    /tmp/main/fonts/ttf/NordwandMono-Regular.ttf fonts/ttf/NordwandMono-Regular.ttf --chars "MWK" -o overlay.png
+uv run python -m nordwand_mono.scripts.colour_proof /tmp/main/fonts/ttf fonts/ttf --labels "main,this branch"
+uv run python -m nordwand_mono.scripts.serve proof 8002   # http://localhost:8002/
+```
+
+Each script's `--help` lists its options.
+
 ## Submitting a change
 
 1. Fork the repository and create a branch from `main`.
