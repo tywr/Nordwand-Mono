@@ -14,7 +14,7 @@ class UppercaseWGlyph(DiagonalUppercaseGlyph):
     outer_angle = 5.2  # Outer branches' edges, in degrees from vertical
     inner_height = 1
     width_ratio = 1.27
-    inner_stroke_ratio = 0.9
+    inner_stroke_ratio = 0.8  # was 0.9: four strokes in one cell read as a dark spot
     thin_boost = 0.1
     stroke_dampening = 0.8
 
