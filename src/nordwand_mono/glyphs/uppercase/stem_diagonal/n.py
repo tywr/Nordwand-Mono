@@ -11,6 +11,8 @@ class UppercaseNGlyph(StemDiagonalUppercaseGlyph):
     unicode = "0x4E"
     offset = 0
     width_ratio = 1.04
+    # Diagonal lighter than the stems (was 0.95, inherited), as in M and W
+    inner_stroke_ratio = 0.8
 
     def draw(self, pen, dc):
         b = self.body(dc)
