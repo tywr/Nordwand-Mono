@@ -9,7 +9,7 @@ class StemDiagonalUppercaseGlyph(UppercaseGlyph, ABC):
     height = "cap"
     overlap = 0.25
     inner_stroke_ratio = 0.95
-    section_height = 1
+    section_height = 0.5
     inner_stroke_dampening = 0.6
     inner_stroke_cutoff = 70
 

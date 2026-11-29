@@ -11,7 +11,7 @@ class LowercaseVGlyph(Glyph):
     offset = 0
     width_ratio = 1.1
     overlap = 0.25
-    lower_section_height = 1
+    lower_section_height = 0.5
     expand_factor = 1.1
     stroke_x_ratio = 0.96
     stroke_x_dampening = 0.8

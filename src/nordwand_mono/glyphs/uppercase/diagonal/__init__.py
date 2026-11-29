@@ -11,7 +11,7 @@ class DiagonalUppercaseGlyph(UppercaseGlyph, ABC):
     height = "cap"
     branch_stroke_ratio = 1
     overlap = 0.25
-    section_height = 1
+    section_height = 0.5
     expand_factor=1.2
 
     def body(self, dc):

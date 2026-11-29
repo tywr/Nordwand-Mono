@@ -13,7 +13,7 @@ class LowercaseYGlyph(Glyph):
     offset = 0
     width_ratio = 1.12
     stroke_ratio = 1.0
-    lower_section_height = 1.2
+    lower_section_height = 0.6
     stroke_x_dampening = 0.8
     expand_factor = 1.1
 

@@ -10,7 +10,7 @@ class LowercaseXGlyph(Glyph):
     unicode = "0x78"
     offset = 0
     width_ratio = 1.08
-    inner_section_height = 0.85
+    inner_section_height = 0.8
     top_width_ratio = 1
     expand_factor=1.1
     stroke_x_ratio = 0.94

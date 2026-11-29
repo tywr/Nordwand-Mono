@@ -10,7 +10,7 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
     width_ratio = 1.18
     mid_len = 0.75
     taper1 = 0.5
-    taper2 = 1.0
+    taper2 = 0.8
     min_taper = 0.1
     min_taper_2 = 0.15
     ending_thickness = 0.75
