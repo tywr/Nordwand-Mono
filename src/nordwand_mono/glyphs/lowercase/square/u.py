@@ -7,7 +7,6 @@ class LowercaseUGlyph(SquareLowercaseGlyph):
     name = "lowercase_u"
     unicode = "0x75"
     offset = 0
-    stroke_y_ratio = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

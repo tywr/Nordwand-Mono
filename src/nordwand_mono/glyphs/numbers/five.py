@@ -11,15 +11,15 @@ from nordwand_mono.utils.pens import NullPen
 
 class FiveGlyph(NumberGlyph):
     name = "five"
-    offset = -9
+    offset = 4
     unicode = "0x35"
-    width_ratio = 1.06
+    width_ratio = 1.03
     stroke_ratio = 0.88
     loop_ratio = 0.67
     junction_ratio = 0.45
     cap_offset = 0.07
     tilt = 0.22
-    taper = 0.8
+    taper = 1.0
     hx_ratio = 0.9
     hy_ratio = 0.9
     opening = 0.27

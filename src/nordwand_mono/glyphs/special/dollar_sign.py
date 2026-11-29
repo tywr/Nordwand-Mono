@@ -8,7 +8,8 @@ class DollarSignGlyph(Glyph):
     offset = 0
     width_ratio = 1
     overflow_ratio = 0.2
-    stroke_x_dampening = 0.5
+    stroke_x_ratio = 0.8
+    stroke_x_dampening = 0.8
 
     def draw_s(self, pen, dc):
         """The S the bars go through, overridable by projects reusing it."""
@@ -27,7 +28,7 @@ class DollarSignGlyph(Glyph):
         draw_rect(
             pen,
             b.xmid - sx / 2,
-            b.y2 - dc.stroke_y / 2,
+            b.y2 - sx / 2,
             b.xmid + sx / 2,
             b.y2 + dh,
         )
@@ -36,5 +37,5 @@ class DollarSignGlyph(Glyph):
             b.xmid - sx / 2,
             b.y1 - dh,
             b.xmid + sx / 2,
-            b.y1 + dc.stroke_y / 2,
+            b.y1 + sx / 2,
         )

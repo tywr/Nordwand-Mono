@@ -24,7 +24,8 @@ class TwoGlyph(NumberGlyph):
     name = "two"
     unicode = "0x32"
     offset = 0
-    diag_stroke_ratio = 1.0
+    diag_stroke_ratio = 0.95
+    diag_dampening_ratio = 1.0
     width_ratio = 1.02
     loop_y_left_ratio = 0.7
     loop_y_right_ratio = 0.53
@@ -48,6 +49,7 @@ class TwoGlyph(NumberGlyph):
         )
         ec = self.extra_cut(dc)
         sx, sy = self.get_strokes(dc)
+        sd = self.get_thinned_stroke(dc, coefficient=self.diag_dampening_ratio, stroke=sx * self.diag_stroke_ratio)
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         xc = b.x1 + self.diag_x_ratio * b.width
         yc_offset = self.offset_coef_1 * (dc.stroke_x - dc.default_stroke)
@@ -84,7 +86,7 @@ class TwoGlyph(NumberGlyph):
         # Right part
         params = draw_loop(
             pen,
-            sx,
+            sd,
             sy,
             b.x1,
             yl2,
@@ -100,9 +102,9 @@ class TwoGlyph(NumberGlyph):
 
         xd, yd = xc, yc
         for _ in range(10):
-            theta, _ = draw_parallelogramm(pen, sx, xb1, b.y1 + sy, xd, yd, no_draw=True)
-            xd, yd = xc + sx / 2 * cos(theta), yc - sx / 2 * sin(theta)
-        theta, delta = draw_parallelogramm(pen, sx, xb1, b.y1 + sy, xd, yd)
+            theta, _ = draw_parallelogramm(pen, sd, xb1, b.y1 + sy, xd, yd, no_draw=True)
+            xd, yd = xc + sd / 2 * cos(theta), yc - sd / 2 * sin(theta)
+        theta, delta = draw_parallelogramm(pen, sd, xb1, b.y1 + sy, xd, yd)
 
         inner, outer = params["inner"], params["outer"]
         xd2, yd2 = xd - delta * cos(theta) ** 2, yd + delta * cos(theta) * sin(theta)

@@ -16,8 +16,7 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
     ending_thickness = 0.75
     min_width = 74
     hx_ratio = 1
-    stroke_x_ratio = 1
-    stroke_y_ratio = 1
+    stroke_x_ratio = 0.95
     stroke_x_dampening = 0.72
     mid_stroke_dampening = 0.72
 

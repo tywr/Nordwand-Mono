@@ -9,7 +9,6 @@ class LowercaseY2Glyph(TailedLowercaseGlyph, SquareLowercaseGlyph):
     unicode = "0x79"
     default_italic = True
     offset = 0
-    stroke_y_ratio = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

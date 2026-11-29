@@ -8,7 +8,6 @@ class LowercaseHGlyph(SquareLowercaseGlyph):
     name = "lowercase_h"
     unicode = "0x68"
     offset = 0
-    stroke_y_ratio = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

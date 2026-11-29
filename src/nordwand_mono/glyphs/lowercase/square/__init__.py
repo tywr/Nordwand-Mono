@@ -7,5 +7,6 @@ class SquareLowercaseGlyph(Glyph, ABC):
 
     taper = 0.65
     width_ratio = 0.99
-    loop_ratio = 0.75
+    loop_ratio = 0.85
     handle_shift = 0.02
+    stroke_y_ratio = 1.02

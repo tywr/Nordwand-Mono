@@ -8,6 +8,7 @@ class EightGlyph(NumberGlyph):
     offset = 0
     height_ratio = 0.52
     loop_width_ratio = 0.88
+    loop_width_shift_coef = 0.25
     extra_overshoot = 0.000
     hx_ratio = 0.9
     hy_ratio = 0.9
@@ -31,7 +32,7 @@ class EightGlyph(NumberGlyph):
         yo = self.middle_offset_coef * (sx - dc.default_stroke)
         ymid = b.y1 + b.height * self.height_ratio + yo
         wtop = self.loop_width_ratio * b.width
-        dtop = (b.width - wtop) / 2
+        dtop = (b.width - wtop) / 2 - self.loop_width_shift_coef * max(0, sx - dc.default_stroke) / 2
         ov = self.extra_overshoot * b.height
 
         # Top loop

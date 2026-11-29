@@ -14,7 +14,7 @@ class LowercaseSGlyph(Glyph):
     mid_height = 0.508
     opening1 = 0.265
     opening2 = 0.74
-    thinning = 1
+    thinning = 0.85
     left_offset = 0.04
     right_offset = 0.03
     curve_thinning = 0.018

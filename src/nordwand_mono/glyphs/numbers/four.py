@@ -6,7 +6,7 @@ from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 class FourGlyph(NumberGlyph):
     name = "four"
     unicode = "0x34"
-    offset = -7
+    offset = 10
     diag_stroke_dampening = 1
     slant_ratio = 0.8
     horizontal_ratio = 0.735
