@@ -15,7 +15,7 @@ class QuestionMarkGlyph(Glyph):
     opening = 0.74
     hx_ratio = 1
     gap = 0.33
-    gap_shift_ratio = 0.75
+    gap_shift_ratio = 0.33
     curve_height = 0.4
     curve_thinning_shift_ratio = 0.15
     curve_thinning = 0.02

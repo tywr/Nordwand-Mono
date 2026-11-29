@@ -8,7 +8,7 @@ class ExclamationMarkGlyph(Glyph):
     offset = 0
     width_ratio = 1
     gap = 0.33
-    gap_shift_ratio = 0.75
+    gap_shift_ratio = 0.33
     height_overflow = 0.05
     stroke_x_ratio = 1.15
     taper = 0.8
