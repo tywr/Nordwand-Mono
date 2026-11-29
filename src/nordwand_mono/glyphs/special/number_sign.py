@@ -7,8 +7,11 @@ class NumberSignGlyph(InfiniteLigatureGlyph):
     unicode = "0x23"
     offset = 0
     width_ratio = 1.32
-    gap = 0.42
+    gap = 0.47  # was 0.42: crossings further apart
     height = 1
+    # Four full-weight crossings make # the darkest character in the font, so
+    # its strokes are drawn lighter than the letters'
+    stroke_ratio = 0.82  # reference monospace fonts use 0.63-0.87 of the H stem
 
     def _geometry(self, dc):
         b = dc.body_bounds(
@@ -26,7 +29,7 @@ class NumberSignGlyph(InfiniteLigatureGlyph):
         return ym1, ym2
 
     def horizontal_bar_stroke(self, dc):
-        return dc.stroke_y
+        return self.stroke_ratio * dc.stroke_y
 
     def horizontal_bar_bounds(self, dc):
         b, _, _, _, _, _, _ = self._geometry(dc)
@@ -34,6 +37,6 @@ class NumberSignGlyph(InfiniteLigatureGlyph):
 
     def draw_non_horizontal(self, pen, dc):
         _, xm1, xm2, _, _, y1, y2 = self._geometry(dc)
-        sx = dc.stroke_x / 2
+        sx = self.stroke_ratio * dc.stroke_x / 2
         draw_rect(pen, xm1 - sx, y1, xm1 + sx, y2)
         draw_rect(pen, xm2 - sx, y1, xm2 + sx, y2)
