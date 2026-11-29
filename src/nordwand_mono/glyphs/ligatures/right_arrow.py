@@ -1,5 +1,4 @@
 from nordwand_mono.glyphs import LigatureGlyph
-from nordwand_mono.draw.chevron import draw_chevron
 from nordwand_mono.glyphs.special.greater_than_sign import GreaterThenSignGlyph
 from nordwand_mono.glyphs.special.hyphen_minus import HyphenMinusGlyph
 from nordwand_mono.draw.rect import draw_rect
@@ -19,19 +18,12 @@ class RightArrowGlyph(LigatureGlyph):
     # Notch where the two cells meet, like the junctions of `----` (dlig),
     # showing the ligature stands for two characters
     dent = True
-    width_ratio = 0.88
-    overlap = 0.6
     side_offset = 0.05
-    span = GreaterThenSignGlyph.span
     gap = 0.0
-    stroke_ratio = 1
+    head_class = GreaterThenSignGlyph
 
     def draw(self, pen, dc, join_left=False):
-        b = dc.body_bounds(
-            offset=self.offset, height="x_height", width_ratio=self.width_ratio
-        )
         ymid = dc.math
-        h = dc.parenthesis_length * self.span
         s = dc.stroke_x
         x1 = self.side_offset * dc.window_width
         hyphen = HyphenMinusGlyph()
@@ -40,15 +32,9 @@ class RightArrowGlyph(LigatureGlyph):
             s = hyphen.horizontal_bar_stroke(dc)
             x1 = s * dc.ligature_junction_width / 2
         g = self.gap * dc.window_width
-        _, delta = draw_chevron(
-            pen,
-            self.stroke_ratio * dc.stroke_x,
-            b.x2 + dc.window_width,
-            b.x1 + dc.window_width,
-            ymid,
-            h,
-        )
-        x2 = b.x2 + dc.window_width - delta - g
+        # The head of the > sign, in the second cell
+        x_tip, _, _, delta = self.head_class().draw_head(pen, dc, dc.window_width)
+        x2 = x_tip - delta - g
         if not self.dent:
             draw_rect(pen, x1, ymid - s / 2, x2, ymid + s / 2)
             return

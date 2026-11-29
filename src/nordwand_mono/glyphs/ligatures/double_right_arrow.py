@@ -1,5 +1,4 @@
 from nordwand_mono.glyphs import LigatureGlyph
-from nordwand_mono.draw.chevron import draw_chevron
 from nordwand_mono.draw.polygon import draw_polygon
 from nordwand_mono.draw.rect import draw_rect
 from nordwand_mono.glyphs.special.greater_than_sign import GreaterThenSignGlyph
@@ -20,34 +19,22 @@ class RightArrowGlyph(LigatureGlyph):
     # Notch where the two cells meet, like the junctions of `====` (dlig),
     # showing the ligature stands for two characters
     dent = True
-    width_ratio = 0.88
-    overlap = 0.6
     side_offset = 0.05
-    span = GreaterThenSignGlyph.span
-    gap = 0.4
-    rect_stroke_ratio = 0.92
-    stroke_ratio = 1
+    head_class = GreaterThenSignGlyph
 
     def draw(self, pen, dc, join_left=False):
-        b = dc.body_bounds(
-            offset=self.offset, height="x_height", width_ratio=self.width_ratio
-        )
         ymid = dc.math
-        h = dc.parenthesis_length * self.span
-        s = dc.stroke_x * self.rect_stroke_ratio
-        g = self.gap * dc.window_width
-        so = self.side_offset * dc.window_width
-        x1 = so
-        heights = (ymid + g / 2, ymid - g / 2)
+        # Bars spaced and stroked like the `=` sign
         equals = EqualsSignGlyph()
+        s = equals.horizontal_bar_stroke(dc)
+        heights = equals.horizontal_bar_heights(dc)
+        x1 = self.side_offset * dc.window_width
         if join_left:
-            # Start where the junction of the `=` before ends, with its bars
-            x1 = equals.horizontal_bar_stroke(dc) * dc.ligature_junction_width / 2
-            heights = equals.horizontal_bar_heights(dc)
-        x_tip = b.x2 + dc.window_width
-        x_back = b.x1 + dc.window_width
-        _, delta = draw_chevron(
-            pen, self.stroke_ratio * dc.stroke_x, x_tip, x_back, ymid, h
+            # Start where the junction of the `=` before ends
+            x1 = s * dc.ligature_junction_width / 2
+        # The head of the > sign, in the second cell
+        x_tip, x_back, h, delta = self.head_class().draw_head(
+            pen, dc, dc.window_width
         )
 
         def x_end(y):
