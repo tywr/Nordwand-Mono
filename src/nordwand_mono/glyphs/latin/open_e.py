@@ -35,6 +35,7 @@ class OpenEGlyph(Glyph, ABC):
     cap = False
     number = False
     mid_stroke_alt = False  # Thinner middle bar, like the bar of the e
+    thinning = 1
 
     def body(self, dc):
         return dc.body_bounds(
@@ -96,7 +97,7 @@ class OpenEGlyph(Glyph, ABC):
         # Ending of the top loop, from the opening to the middle of the top
         draw_corner(
             pen,
-            sx,
+            self.get_thinned_stroke(dc),
             sy,
             xt1,
             yc2,
@@ -126,7 +127,7 @@ class OpenEGlyph(Glyph, ABC):
         # bottom
         draw_corner(
             pen,
-            sx,
+            self.get_thinned_stroke(dc),
             sy,
             b.x1,
             yc1,

@@ -6,7 +6,6 @@ from nordwand_mono.draw.arch import draw_arch
 from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 from nordwand_mono.draw.loop import draw_loop
 from nordwand_mono.draw.rect import draw_rect
-from nordwand_mono.draw.corner import draw_corner
 from nordwand_mono.utils.pens import NullPen
 
 
@@ -27,6 +26,7 @@ class FiveGlyph(NumberGlyph):
     top_loop_offset = 0
     offset_coef_1 = 0.6
     offset_coef_2 = -0.4
+    loop_stroke_y_dampening = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -53,20 +53,32 @@ class FiveGlyph(NumberGlyph):
 
         base_glyph = ufoLib2.objects.Glyph()
 
-        # Bottom loop
-        draw_corner(
-            pen,
+        params = draw_arch(
+            base_glyph.getPen(),
             sx,
-            sy,
-            b.x2,
-            (b.y1 + b.height * self.loop_ratio) / 2,
-            b.xmid,
+            self.get_thinned_stroke(dc, coefficient=self.loop_stroke_y_dampening, stroke=sy),
+            xt1,
             b.y1,
-            hx,
+            b.x2,
+            b.y1 + b.height * self.loop_ratio,
+            hx * (b.x2 - xt1) / b.width,
             hy * self.loop_ratio,
-            orientation="bottom-left",
+            taper=taper,
+            side="left",
+            cut="bottom",
         )
-        params = draw_loop(
+
+        (x1, _), (x2, _) = params["inner"].intersection_y(y=yj)
+        xj = min(x1, x2)
+
+
+        _, delta = draw_parallelogramm(NullPen(), sd, xj, yj, xj + oj, b.y2)
+
+        draw_parallelogramm(base_glyph.getPen(), sd, xj - delta, yj, xj + oj - delta, b.y2)
+        draw_rect(base_glyph.getPen(), xj + oj - 2 * delta, b.y2 - sy, xc, b.y2)
+
+        # Bottom part of the loop
+        draw_loop(
             base_glyph.getPen(),
             sx,
             sy,
@@ -76,25 +88,20 @@ class FiveGlyph(NumberGlyph):
             b.y1 + b.height * self.loop_ratio,
             hx,
             hy * self.loop_ratio,
-            cut="top",
+            quarter="bottom-right"
         )
-        params = draw_arch(
+        draw_loop(
             base_glyph.getPen(),
-            sx,
+            max(sd, sx),
             sy,
-            xt1,
+            b.x1,
             b.y1,
             b.x2,
             b.y1 + b.height * self.loop_ratio,
             hx,
             hy * self.loop_ratio,
-            taper=taper,
-            side="left",
-            cut="bottom",
+            quarter="bottom-left"
         )
-
-        (x1, _), (x2, _) = params["inner"].intersection_y(y=yj)
-        xj = min(x1, x2)
 
         # Remove the left-middle part
         cut_glyph = ufoLib2.objects.Glyph()
@@ -105,11 +112,8 @@ class FiveGlyph(NumberGlyph):
             b.xmid,
             yj,
         )
+        # params["inner"].draw(cut_glyph.getPen())
 
         result = BooleanGlyph(base_glyph).difference(BooleanGlyph(cut_glyph))
         result.draw(pen)
 
-        _, delta = draw_parallelogramm(NullPen(), sd, xj, yj, xj + oj, b.y2)
-
-        draw_parallelogramm(pen, sd, xj - delta, yj, xj + oj - delta, b.y2)
-        draw_rect(pen, xj + oj - 2 * delta, b.y2 - sy, xc, b.y2)

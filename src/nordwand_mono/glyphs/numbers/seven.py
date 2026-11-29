@@ -8,6 +8,7 @@ class SevenGlyph(NumberGlyph):
     unicode = "0x37"
     offset = -10
     offset_foot = 0.22
+    offset_coef = 0.4
     width_ratio = 0.97
     stroke_ratio = 1.00
 
@@ -15,9 +16,9 @@ class SevenGlyph(NumberGlyph):
         b = dc.body_bounds(
             offset=self.offset, height="cap", width_ratio=self.width_ratio, number=True
         )
-        _, sy = self.get_strokes(dc)
-        ox = self.offset_foot * b.width
-        s = self.stroke_ratio * dc.stroke_x
+        s, sy = self.get_strokes(dc)
+        xo = self.offset_coef * (dc.default_stroke - s)
+        ox = self.offset_foot * b.width + xo
 
         # Top bar
         draw_rect(pen, b.x1, b.y2 - sy, b.x2, b.y2)

@@ -23,6 +23,7 @@ class LowercaseAGlyph(Glyph):
     cap_left_hx_ratio = 1.05
     cap_left_hy_ratio = 1
     bowl_top_ratio = 1.05
+    bowl_top_shift_coefficient = 0.000
     thinning = 1
     extra_cut_ratio = 0.2
     stroke_y_dampening = 0.7
@@ -40,14 +41,16 @@ class LowercaseAGlyph(Glyph):
 
     def draw_bowl(self, pen, dc, b, sx, sy, ymid, ytmid, taper):
         sa = dc.stroke_alt
+        to = self.bowl_top_shift_coefficient * max(0, sx - dc.default_stroke)
+        tr = self.bowl_top_ratio + to
         kx, ky = b.hx / (b.width / 2), b.hy / (b.height / 2)
 
-        def corner(x1, y1, x2, y2):
+        def corner(x1, y1, x2, y2, kx, ky):
             """Quarter from (x1, y1), its tangent vertical, to (x2, y2), its
             tangent horizontal."""
             pen.curveTo((x1, y1 + ky * (y2 - y1)), (x2 + kx * (x1 - x2), y2), (x2, y2))
 
-        def side(x1, y1, x2, y2):
+        def side(x1, y1, x2, y2, kx=kx):
             """Quarter from (x1, y1), its tangent horizontal, to (x2, y2), its
             tangent vertical."""
             pen.curveTo((x1 + kx * (x2 - x1), y1), (x2, y2 + ky * (y1 - y2)), (x2, y2))
@@ -59,12 +62,12 @@ class LowercaseAGlyph(Glyph):
         xo2 = b.x2 - sx + taper * sx
         x_om = b.xmid - (b.x2 - xo2) / 2
         pen.moveTo((b.x1, y_ol))
-        corner(b.x1, y_ol, x_om, b.y1)
+        corner(b.x1, y_ol, x_om, b.y1, kx, ky)
         side(x_om, b.y1, xo2, ytmid)
         pen.lineTo((xo2, y_top))
-        x_ot = b.x1 + self.bowl_top_ratio * (x_om - b.x1)
+        x_ot = b.x1 + tr * (x_om - b.x1)
         pen.lineTo((x_ot, y_top))
-        side(x_ot, y_top, b.x1, y_ol)
+        side(x_ot, y_top, b.x1, y_ol, kx)
         pen.closePath()
 
         # Inside
@@ -73,10 +76,10 @@ class LowercaseAGlyph(Glyph):
         y_it = ymid - sa / 2
         y_il = (y_im + y_it) / 2
         pen.moveTo((xi1, y_il))
-        corner(xi1, y_il, x_im, y_it)
+        corner(xi1, y_il, x_im, y_it, kx, ky)
         pen.lineTo((xi2, y_it))
         pen.lineTo((xi2, ytmid))
-        corner(xi2, ytmid, x_im, y_im)
+        corner(xi2, ytmid, x_im, y_im, kx, ky)
         side(x_im, y_im, xi1, y_il)
         pen.closePath()
 

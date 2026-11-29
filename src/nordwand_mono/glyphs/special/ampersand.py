@@ -15,6 +15,7 @@ class AmpersandGlyph(Glyph):
     unicode = "0x26"
     offset = 70
     width_ratio = 1.2
+    top_loop_y_left_shift_coef = 1.0
     top_loop_x_ratio = 0.7
     top_loop_y_left_ratio = 0.4
     top_loop_y_right_ratio = 0.55
@@ -29,14 +30,15 @@ class AmpersandGlyph(Glyph):
     stroke_x_dampening = 0.7
     stroke_y_dampening = 0.8
 
-    def draw_hook(self, pen, b, sx, sy):
+    def draw_hook(self, pen, b, sx, sy, stroke_default=90):
         """Top half-loop blending into the branch going down to the bottom
         right. Returns the middle of the stroke of the branch, sampled from
         the left of the half-loop to the bottom."""
 
         # Top half of the loop
+        yo = self.top_loop_y_left_shift_coef * max(0, sx - stroke_default)
         xl = b.x1 + self.top_loop_x_ratio * b.width
-        yl = b.y2 - self.top_loop_y_left_ratio * b.height
+        yl = b.y2 - self.top_loop_y_left_ratio * b.height - yo
         yr = b.y2 - self.top_loop_y_right_ratio * b.height
         ymid = (yl + b.y2) / 2
         params = draw_loop(
@@ -48,7 +50,7 @@ class AmpersandGlyph(Glyph):
             xl,
             b.y2,
             b.hx * self.top_loop_x_ratio,
-            b.hy * self.top_loop_y_left_ratio,
+            b.hy * (b.y2 - yl) / b.height,
             quarter="top-left",
         )
         draw_loop(
@@ -157,7 +159,7 @@ class AmpersandGlyph(Glyph):
 
         glyph = ufoLib2.objects.Glyph()
         # Draw the top hook and compute the junction
-        xm, _ = self.draw_hook(glyph.getPen(), b, sx, sy)
+        xm, _ = self.draw_hook(glyph.getPen(), b, sx, sy, dc.default_stroke)
         (xj, yj) = self.branch_point(b, sx, sy, 1 - self.junction_ratio)
 
         # Bottom loop
@@ -200,7 +202,7 @@ class AmpersandGlyph(Glyph):
         cut_glyph = ufoLib2.objects.Glyph()
         draw_rect(
             cut_glyph.getPen(),
-            b.xmid,
+            b.xmid - 10,
             yc1,
             b.x2 + 10,
             yc2,

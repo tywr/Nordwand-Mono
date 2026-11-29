@@ -11,7 +11,7 @@ class OneGlyph(NumberGlyph):
     branch_offset = 0.04
     width_ratio = 1.08
     rl_ratio = 0.51
-    diag_stroke_ratio = 0.95
+    branch_shift_ratio = -0.75
     serif = True
 
     def draw(self, pen, dc):
@@ -21,7 +21,7 @@ class OneGlyph(NumberGlyph):
         sx, sy = self.get_strokes(dc)
         xb = b.x1 + self.branch_offset * b.width
         xmid = b.x1 + self.rl_ratio * b.width
-        yo = -0.75 * (sx - dc.default_stroke)
+        yo = self.branch_shift_ratio * (sx - dc.default_stroke)
 
         # Vertical stem (centered)
         draw_rect(pen, xmid - sx / 2, b.y1, xmid + sx / 2, b.y2)
@@ -32,7 +32,7 @@ class OneGlyph(NumberGlyph):
 
         draw_parallelogramm_vertical(
             pen,
-            self.diag_stroke_ratio * dc.stroke_x,
+            sy,
             xb,
             b.y1 + b.height * (1 - self.branch_height) + yo,
             xmid - sx / 2,
