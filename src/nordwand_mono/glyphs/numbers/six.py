@@ -39,7 +39,7 @@ class SixGlyph(NumberGlyph):
         s = self.stroke_ratio * sx
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         xo = self.offset_coef_2 * (sx - dc.default_stroke)
-        yo = self.offset_coef_1 * (sx - dc.default_stroke)
+        yo = self.offset_coef_1 * max(0, sx - dc.default_stroke)
 
         ymid = b.y1 + self.loop_ratio * b.height + yo
         xc = b.x1 + self.cap_x * b.width + xo

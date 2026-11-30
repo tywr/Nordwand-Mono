@@ -11,11 +11,12 @@ class LowercaseEthGlyph(SixGlyph):
     name = "lowercase_eth"
     unicode = "0xF0"
     offset = 0
-    cap_x = 0.9
+    cap_x = 0.85
     crossbar_offset = 0.2
     crossbar_stroke_dampening = 0.6
-    crossbar_stroke_ratio = 0.8
+    crossbar_stroke_ratio = 0.7
     crossbar_width = 0.6
+    angle = None
 
     def body(self, dc):
         return dc.body_bounds(
@@ -54,11 +55,15 @@ class LowercaseEthGlyph(SixGlyph):
         xs = xt + delta / 2 + r * cos(theta)
         ys = yt - r * sin(theta)
 
+        if self.angle:
+            alpha = self.angle
+        else:
+            alpha = degrees(pi/2 - theta)
         draw_rect(
             pen,
             xs - w / 2,
             ys + s / 2,
             xs + w / 2,
             ys - s / 2,
-            rotate=degrees(pi / 2 - theta),
+            rotate=alpha,
         )

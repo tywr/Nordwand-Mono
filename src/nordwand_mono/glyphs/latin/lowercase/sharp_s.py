@@ -10,24 +10,26 @@ class SharpSGlyph(Glyph):
     upper_ratio = 0.7
     mid_ratio = 0.52
     width_ratio = 1.06
-    offset_lower_bar = 0.10
+    offset_lower_bar = 0.24
     reach_upper_bar = 0.9
     tail_reach = 0.0
     stroke_x_ratio = 1.00
     stroke_y_ratio = 1.00
+    hx_ratio = 1
+    hy_ratio = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset,
-            height="cap",
+            height="ascent",
             uppercase=True,
             overshoot_top=True,
             width_ratio=self.width_ratio,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        hx, hy = b.hx, b.hy
+        sx, sy = self.get_strokes(dc)
+        hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         ymid = b.y1 + self.mid_ratio * b.height
-        o = self.offset_lower_bar * b.width + sx
+        o = self.offset_lower_bar * b.width + sx / 2
         yt = -self.tail_reach * b.height
 
         lower_x1 = b.x1
@@ -35,7 +37,6 @@ class SharpSGlyph(Glyph):
         lower_width = lower_x2 - lower_x1
         upper_width = self.upper_ratio * lower_width
         delta = lower_width - upper_width
-        upper_x1 = lower_x1 + delta / 2
         upper_x2 = lower_x2 - delta / 2
 
         # Left stem
@@ -49,9 +50,9 @@ class SharpSGlyph(Glyph):
             ymid - sy / 2,
             upper_x2,
             b.y2,
-            hx * (upper_x2 - upper_x1) / b.width,
-            hy * (1 - self.mid_ratio),
-            taper=0.75,
+            hx * (upper_x2 - b.x1) / b.width,
+            hy * (b.y2 - ymid + sy / 2) / b.height,
+            taper=0.5,
             side="bottom",
             cut="left",
         )
@@ -63,9 +64,9 @@ class SharpSGlyph(Glyph):
             ymid - sy / 2,
             upper_x2,
             b.y2,
-            hx * (upper_x2 - upper_x1) / b.width,
-            hy * (1 - self.mid_ratio),
-            taper=0.75,
+            hx * (upper_x2 - b.x1) / b.width,
+            hy * (b.y2 - ymid + sy / 2) / b.height,
+            taper=0.5,
             side="bottom",
             cut="bottom",
         )
@@ -79,8 +80,8 @@ class SharpSGlyph(Glyph):
             0,
             lower_x2,
             ymid + sy / 2,
-            hx,
-            hy * self.mid_ratio,
+            hx * (lower_x2 - lower_x1) / b.width,
+            hy * (ymid + sy / 2) / b.height,
             taper=0.75,
             cut="left",
             side="top",
