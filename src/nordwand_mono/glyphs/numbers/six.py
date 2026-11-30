@@ -45,6 +45,8 @@ class SixGlyph(NumberGlyph):
         xc = b.x1 + self.cap_x * b.width + xo
         xj = b.x1 + self.joint_x * sx
 
+        self.xc = xc
+
         # Bottom loop
         params = draw_arch(
             pen,
@@ -69,18 +71,7 @@ class SixGlyph(NumberGlyph):
             NullPen(), s, b.x1, (b.y1 + ymid) / 2, xc, b.y2, direction="top-right"
         )
         theta = atan((yj - b.y2) / (xj - xc))
-
-        ihy = params["inner"].hy
-        # draw_polygon(
-        #     pen,
-        #     points=[
-        #         (xj, yj),
-        #         (xj - sx / 2, yj),
-        #         (b.x1, (b.y1 + ymid) / 2),
-        #         (b.x1 + sx, (b.y1 + ymid) / 2),
-        #         (b.x1 + sx, (b.y1 + b.ymid) / 2 + ihy),
-        #     ],
-        # )
+        self.delta, self.theta = delta, theta
 
         lp = ((b.y2 - yj) ** 2 + (xj - xc) ** 2) ** 0.5
         dx = lp * cos(theta)
