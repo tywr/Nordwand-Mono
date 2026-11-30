@@ -42,9 +42,37 @@ class UppercaseBGlyph(BowlUppercaseGlyph):
             hy * (1 - self.mid_ratio),
             taper=0.5,
             side="bottom",
-            cut="left",
+            quarter="top-right"
+        )
+        draw_arch(
+            pen,
+            sx,
+            smy,
+            upper_x1,
+            ymid - smy / 2,
+            upper_x2,
+            b.y2,
+            hx * (upper_x2 - upper_x1) / b.width,
+            hy * (1 - self.mid_ratio),
+            taper=0.5,
+            side="bottom",
+            quarter="bottom-right"
         )
         # Lower loop (full width)
+        draw_arch(
+            pen,
+            sx,
+            smy,
+            lower_x1,
+            0,
+            lower_x2,
+            ymid + smy / 2,
+            hx,
+            hy * self.mid_ratio,
+            taper=0.75,
+            side="top",
+            quarter="top-right"
+        )
         draw_arch(
             pen,
             sx,
@@ -57,7 +85,7 @@ class UppercaseBGlyph(BowlUppercaseGlyph):
             hy * self.mid_ratio,
             taper=0.75,
             side="top",
-            cut="left",
+            quarter="bottom-right"
         )
 
         # Connecting bars
