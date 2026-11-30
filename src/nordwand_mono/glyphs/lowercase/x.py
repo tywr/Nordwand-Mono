@@ -19,16 +19,16 @@ class LowercaseXGlyph(Glyph):
 
     def draw(self, pen, dc):
         b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio, expand_factor=self.expand_factor)
-        s, _ = self.get_strokes(dc)
-        ish = self.inner_section_height * dc.stroke_y
-        isw = self.inner_section_width * dc.stroke_x
+        sx, sy = self.get_strokes(dc)
+        ish = self.inner_section_height * sy
+        isw = self.inner_section_width * sx
         w = self.top_width_ratio * b.width
         xt1, xt2 = b.xmid - w / 2, b.xmid + w / 2
 
         glyph = ufoLib2.objects.Glyph()
         gpen = glyph.getPen()
-        _, delta = draw_parallelogramm(gpen, s, b.x1, b.y1, xt2, b.y2)
-        draw_parallelogramm(gpen, s, b.x2, b.y1, xt1, b.y2, direction="top-left")
+        _, delta = draw_parallelogramm(gpen, sx, b.x1, b.y1, xt2, b.y2)
+        draw_parallelogramm(gpen, sx, b.x2, b.y1, xt1, b.y2, direction="top-left")
         # Where the centers of the diagonals cross, on b.xmid: at b.ymid with
         # the top as wide as the bottom, higher as the top narrows
         yc = b.y1 + b.height * (b.width - delta) / (b.width + w - 2 * delta)

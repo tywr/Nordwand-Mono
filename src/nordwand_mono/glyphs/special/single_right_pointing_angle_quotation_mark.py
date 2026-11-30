@@ -7,7 +7,7 @@ class SingleRightPointingAngleQuotationMarkGlyph(Glyph):
     unicode = "0x203A"
     offset = 0
     width_ratio = 0.55
-    span = 0.6
+    span = 0.8
     stroke_ratio = 1
 
     def chevrons(self, b):

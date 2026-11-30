@@ -8,7 +8,7 @@ class SectionSignGlyph(Glyph):
     unicode = "0xA7"
     offset = 0
     width_ratio = 0.95
-    height_ratio = 1.4  # Total height, relative to the cap height
+    descent_ratio = 0.5  # Bottom, relative to the descent
     loop_ratio = 0.42  # Middle loop height, relative to the total height
     taper = 1
 
@@ -17,12 +17,13 @@ class SectionSignGlyph(Glyph):
             offset=self.offset, height="cap", width_ratio=self.width_ratio
         )
         sx, sy = dc.stroke_x, dc.stroke_y
-        height = self.height_ratio * dc.cap
-        y_top = dc.cap / 2 + height / 2
-        y_bottom = dc.cap / 2 - height / 2
+        y_top = dc.cap + dc.v_overshoot_cap
+        y_bottom = self.descent_ratio * dc.descent
+        height = y_top - y_bottom
+        y_mid = (y_top + y_bottom) / 2
         loop_h = self.loop_ratio * height
-        loop_y1 = dc.cap / 2 - loop_h / 2
-        loop_y2 = dc.cap / 2 + loop_h / 2
+        loop_y1 = y_mid - loop_h / 2
+        loop_y2 = y_mid + loop_h / 2
 
         def hy(h):
             return dc.hy * (h - sy) / dc.x_height
