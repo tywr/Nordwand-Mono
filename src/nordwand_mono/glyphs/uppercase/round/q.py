@@ -14,6 +14,7 @@ class UppercaseQGlyph(RoundUppercaseGlyph):
     tail_x_end = 1.0
     tail_y_start = 0.5
     tail_x_start = 0.01
+    tail_stroke_ratio = 0.9
     tail_stroke_dampening = 0.8
 
     def draw(self, pen, dc):
@@ -25,7 +26,7 @@ class UppercaseQGlyph(RoundUppercaseGlyph):
         xe = b.x1 + self.tail_x_end * b.width
         s = max(0, self.tail_stroke_dampening * (sx - dc.default_stroke)) + min(
             dc.default_stroke, sx
-        )
+        ) * self.tail_stroke_ratio
 
         loop = draw_loop(
             pen,

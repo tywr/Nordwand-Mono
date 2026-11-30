@@ -9,12 +9,12 @@ class LowercaseVGlyph(Glyph):
     name = "lowercase_v"
     unicode = "0x76"
     offset = 0
-    width_ratio = 1.1
+    width_ratio = 1.08
     overlap = 0.25
-    lower_section_height = 0.5
-    expand_factor = 1.1
-    stroke_x_ratio = 0.96
-    stroke_x_dampening = 0.8
+    lower_section_height = 0.9
+    expand_factor = 1.2
+    stroke_x_ratio = 0.98
+    stroke_x_dampening = 1.0
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

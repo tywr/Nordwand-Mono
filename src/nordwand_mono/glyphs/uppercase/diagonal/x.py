@@ -9,12 +9,16 @@ class UppercaseXGlyph(DiagonalUppercaseGlyph):
     name = "uppercase_x"
     unicode = "0x58"
     offset = 0
-    section_height = 0.75
+    section_height = 0.65
+    section_width = 0.55
+    stroke_x_ratio = 1.1
+    expand_factor = 1.25
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        s = self.branch_stroke_ratio * dc.stroke_x
+        s, _ = self.get_strokes(dc)
         ish = self.section_height * dc.stroke_y
+        isw = self.section_width * dc.stroke_x
 
         glyph = ufoLib2.objects.Glyph()
         gpen = glyph.getPen()
@@ -30,5 +34,8 @@ class UppercaseXGlyph(DiagonalUppercaseGlyph):
             cpen,
             points=[(b.x2 - delta, b.y1), (b.x1 + delta, b.y1), (b.xmid, b.ymid - ish)],
         )
+        # Same on the sides, between the outer edges of the diagonals
+        draw_polygon(cpen, points=[(b.x1, b.y1), (b.x1, b.y2), (b.xmid - isw, b.ymid)])
+        draw_polygon(cpen, points=[(b.x2, b.y2), (b.x2, b.y1), (b.xmid + isw, b.ymid)])
         res = BooleanGlyph(glyph).difference(BooleanGlyph(cut_glyph))
         res.draw(pen)

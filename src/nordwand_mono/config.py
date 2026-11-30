@@ -143,7 +143,7 @@ class DrawConfig(FontConfig):
         ratio_hx = [1.05, 1.03, 1.02, 1.005, 1, 0.995, 0.99, 0.98, 0.95]
         ratio_hy = [1.05, 1.03, 1.02, 1.005, 1, 0.995, 0.99, 0.98, 0.95]
         # Absolute values
-        tapers = [1, 0.8, 0.6, 0.4, 0.35, 0.2, 0.19, 0.17, 0.15]
+        tapers = [1, 0.8, 0.6, 0.46, 0.45, 0.44, 0.33, 0.25, 0.2]
 
         def at(values):
             i = min(max(bisect_right(ws, w), 1), len(ws) - 1)

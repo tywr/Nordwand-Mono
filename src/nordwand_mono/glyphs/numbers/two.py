@@ -24,8 +24,8 @@ class TwoGlyph(NumberGlyph):
     name = "two"
     unicode = "0x32"
     offset = 0
-    diag_stroke_ratio = 0.95
-    diag_dampening_ratio = 1.0
+    diag_stroke_ratio = 0.92
+    diag_dampening_ratio = 0.9
     width_ratio = 1.02
     loop_y_left_ratio = 0.7
     loop_y_right_ratio = 0.53

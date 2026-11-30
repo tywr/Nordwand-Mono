@@ -29,6 +29,7 @@ class AmpersandGlyph(Glyph):
     opening2 = 0.75
     stroke_x_dampening = 0.7
     stroke_y_dampening = 0.8
+    thinning = 0.85
 
     def draw_hook(self, pen, b, sx, sy, stroke_default=90):
         """Top half-loop blending into the branch going down to the bottom
@@ -190,11 +191,23 @@ class AmpersandGlyph(Glyph):
             yj,
             b.hx * (x2r - x1) / b.width,
             b.hy * (yj - b.y1) / b.height,
-            cut="top",
+            quarter="bottom-left"
+        )
+        draw_loop(
+            glyph.getPen(),
+            self.get_thinned_stroke(dc),
+            sy,
+            x1,
+            b.y1,
+            x2r,
+            yj,
+            b.hx * (x2r - x1) / b.width,
+            b.hy * (yj - b.y1) / b.height,
+            quarter="bottom-right"
         )
         draw_rect(
             glyph.getPen(),
-            x2r - sx,
+            x2r - self.get_thinned_stroke(dc),
             (b.y1 + yj) / 2,
             x2r,
             yc2,

@@ -15,9 +15,9 @@ class LowercaseKGlyph(Glyph):
     mid_ratio = 0.58
     upper_branch_offset = 0.055
     stroke_ratio = 1.0
-    branch_overlap = 0.88
+    branch_overlap = 0.9
     upper_branch_shift_ratio = 0.1
-    cut_shift_ratio = -0.9
+    cut_shift_ratio = -0.45
     expand_factor = 1.1
 
     def draw(self, pen, dc, draw_stem=True):

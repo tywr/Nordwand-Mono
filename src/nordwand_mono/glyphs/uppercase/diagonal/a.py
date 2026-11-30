@@ -11,6 +11,7 @@ class UppercaseAGlyph(DiagonalUppercaseGlyph):
     offset = 0
     bar_height = 0.39
     bar_shift_coef = 0.2
+    stroke_y_ratio = 0.97
 
     def draw_branches(self, pen, dc, b):
         """Both branches meeting at the apex, with the crotch cut below it.

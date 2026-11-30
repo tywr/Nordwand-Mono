@@ -13,10 +13,10 @@ class FourGlyph(NumberGlyph):
     vertical_ratio = 0.34
     mid_bar_ratio = 0.61
     width_ratio = 1.16
-    stroke_ratio = 1.00
+    stroke_x_dampening = 0.8
     slant_offset_coef = 0.1
     vertical_offset_coef = 0.45
-    horizontal_offset_coef = -0.25
+    horizontal_offset_coef = -0.35
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

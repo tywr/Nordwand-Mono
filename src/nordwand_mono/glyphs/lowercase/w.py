@@ -18,7 +18,7 @@ class LowercaseWGlyph(Glyph):
     inner_stroke_ratio = 0.92
     inner_stroke_dampening = 0.7
     inner_stroke_cutoff = 70
-    lower_section_height = 0.5
+    lower_section_height = 0.85
     stroke_x_ratio = 0.95
     stroke_x_dampening = 0.8
     expand_factor = 1.1

@@ -8,11 +8,13 @@ class UppercaseBGlyph(BowlUppercaseGlyph):
     unicode = "0x42"
     upper_ratio = 0.88  # Upper loop width as a fraction of the lower loop width
     mid_ratio = 0.515
+    mid_stroke_ratio = 0.98
     stroke_y_dampening = 0.8
 
     def draw(self, pen, dc):
         b = self.body(dc)
         sx, sy = self.get_strokes(dc)
+        smy = sy * self.mid_stroke_ratio
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         ymid = b.y1 + self.mid_ratio * b.height
 
@@ -64,7 +66,7 @@ class UppercaseBGlyph(BowlUppercaseGlyph):
         draw_rect(
             pen,
             b.x1,
-            ymid - sy / 2,
+            ymid - smy / 2,
             b.xmid,
-            ymid + sy / 2,
+            ymid + smy / 2,
         )

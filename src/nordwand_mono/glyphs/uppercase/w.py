@@ -10,15 +10,14 @@ class UppercaseWGlyph(UppercaseGlyph):
     name = "uppercase_w"
     unicode = "0x57"
     offset = 0
-    overlap = 0.5
-    outer_angle = 5.2  # Outer branches' edges, in degrees from vertical
-    inner_height = 1
+    overlap = 0.6
+    outer_angle = 5.2
+    inner_height = 1.0
     width_ratio = 1.27
     stroke_x_ratio = 1.0
-    inner_stroke_ratio = 0.92
-    inner_stroke_dampening = 0.7
-    inner_stroke_cutoff = 70
-    lower_section_height = 0.5
+    inner_stroke_ratio = 0.88
+    inner_stroke_dampening = 1.0
+    lower_section_height = 0.95
     stroke_x_dampening = 0.8
     expand_factor = 1.1
 
@@ -36,7 +35,6 @@ class UppercaseWGlyph(UppercaseGlyph):
                 dc,
                 coefficient=self.inner_stroke_dampening,
                 stroke=sx,
-                default=self.inner_stroke_cutoff,
             )
             * self.inner_stroke_ratio
         )

@@ -7,10 +7,10 @@ class StemDiagonalUppercaseGlyph(UppercaseGlyph, ABC):
     diagonals leave the stems"""
 
     height = "cap"
-    overlap = 0.25
-    inner_stroke_ratio = 0.92
+    overlap = 0.33
+    inner_stroke_ratio = 0.85
     section_height = 0.5
-    inner_stroke_dampening = 0.6
+    inner_stroke_dampening = 0.8
     inner_stroke_cutoff = 70
     stroke_x_dampening = 0.8
 

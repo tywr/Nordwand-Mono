@@ -7,11 +7,11 @@ class DiagonalUppercaseGlyph(UppercaseGlyph, ABC):
     where they cross, so the vertex keeps `section_height` of solid stroke
     instead of thickening"""
 
-    width_ratio = 1.15
+    width_ratio = 1.18
     height = "cap"
     branch_stroke_ratio = 1
     overlap = 0.25
-    section_height = 0.5
+    section_height = 0.95
     expand_factor=1.2
 
     def body(self, dc):

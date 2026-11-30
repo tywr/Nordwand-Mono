@@ -11,7 +11,7 @@ class SixGlyph(NumberGlyph):
     unicode = "0x36"
     offset = 5
     loop_ratio = 0.64
-    taper = 0.75
+    taper = 0.65
     cap_x = 0.69
     joint_x = 1.4
     hx_ratio = 0.9

@@ -13,6 +13,7 @@ class UppercaseRGlyph(BowlUppercaseGlyph):
     hy_ratio = 1
     accent_x_offset = -40
     stroke_y_dampening = 0.8
+    leg_stroke_ratio = 0.95
     leg_stroke_dampening = 0.8
 
     def draw(self, pen, dc):
@@ -25,7 +26,7 @@ class UppercaseRGlyph(BowlUppercaseGlyph):
         w = self.loop_width * b.width
         s = max(0, self.leg_stroke_dampening * (sx - dc.default_stroke)) + min(
             dc.default_stroke, sx
-        )
+        ) * self.leg_stroke_ratio
 
         # Left stem
         draw_rect(pen, b.x1, b.y1, b.x1 + sx, b.y2)

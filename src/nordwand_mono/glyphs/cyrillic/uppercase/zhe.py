@@ -7,12 +7,15 @@ class CyrillicUppercaseZheGlyph(CyrillicUppercaseGlyph):
     name = "cyrillic_uppercase_zhe"
     unicode = "0x0416"
     offset = 0
-    neck_ratio = 0.1
+    neck_ratio = 0.05
     top_ratio = 0.96
     width_ratio = 1.35
-    branch_stroke_ratio = 1
+    branch_stroke_ratio = 1.0
     inner_stroke_ratio = 1.25
-    stroke_dampening = 0.8
+    stroke_x_ratio = 0.92
+    stroke_y_ratio = 0.92
+    stroke_x_dampening = 0.75
+    stroke_y_dampening = 0.8
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -21,24 +24,21 @@ class CyrillicUppercaseZheGlyph(CyrillicUppercaseGlyph):
             uppercase=True,
             width_ratio=self.width_ratio,
         )
-        sy = dc.stroke_y * self.stroke_y_ratio
-        sx = self.branch_stroke_ratio * dc.stroke_x
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
+        sx, sy = self.get_strokes(dc)
+        s = sx * self.branch_stroke_ratio
         ymid = dc.cap / 2
-        dn = self.neck_ratio * b.width
+        dn = self.neck_ratio * b.width + sx / 2
         tx1 = b.x1 + (1 - self.top_ratio) * b.width / 2
         tx2 = b.x2 - (1 - self.top_ratio) * b.width / 2
 
         draw_rect(pen, b.xmid - sx / 2, 0, b.xmid + sx / 2, dc.cap)
 
         _, dr = draw_parallelogramm(
-            pen, sx, tx1, dc.cap, b.xmid - dn, ymid, direction="bottom-right"
+            pen, s, tx1, dc.cap, b.xmid - dn, ymid, direction="bottom-right"
         )
         draw_parallelogramm(
             pen,
-            sx,
+            s,
             b.x1,
             0,
             b.xmid - dn,
@@ -47,11 +47,11 @@ class CyrillicUppercaseZheGlyph(CyrillicUppercaseGlyph):
             overwrite_section=dr,
         )
         _, dl = draw_parallelogramm(
-            pen, sx, tx2, dc.cap, b.xmid + dn, ymid, direction="bottom-left"
+            pen, s, tx2, dc.cap, b.xmid + dn, ymid, direction="bottom-left"
         )
         draw_parallelogramm(
             pen,
-            sx,
+            s,
             b.x2,
             0,
             b.xmid + dn,

@@ -2,6 +2,7 @@
 """Visualize a single glyph (by slug name) or a text string."""
 
 import math
+import numpy as np
 import argparse
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
@@ -375,8 +376,51 @@ def visualize_glyph(
     plt.show()
 
 
+def ink_density(paths, x1, x2, y1, y2, sigma, step=5):
+    """Ink coverage of the paths on a grid of `step` units, blurred by a
+    gaussian of `sigma` units: about the grey seen at reading distance, 1 where
+    all is ink."""
+    xs = np.arange(x1, x2, step)
+    ys = np.arange(y1, y2, step)
+    grid = np.stack(np.meshgrid(xs, ys), axis=-1).reshape(-1, 2)
+    # Even-odd over every contour, as contains_points fills the counters
+    ink = np.zeros(len(grid), dtype=bool)
+    for path in paths:
+        for polygon in path.to_polygons(closed_only=False):
+            ink ^= Path(polygon).contains_points(grid)
+    ink = ink.reshape(len(ys), len(xs)).astype(float)
+    # Separable gaussian, on both axes
+    r = np.arange(-3 * sigma, 3 * sigma + step, step)
+    kernel = np.exp(-(r**2) / (2 * sigma**2))
+    kernel /= kernel.sum()
+    for axis in (0, 1):
+        ink = np.apply_along_axis(np.convolve, axis, ink, kernel, mode="same")
+    return ink
+
+
+def glyph_path(glyph, dc, italic, x=0):
+    """The glyph's outline as a matplotlib Path, shifted by x."""
+    raw_path = pathops.Path()
+    glyph.draw(pathops.PathPen(raw_path), dc=dc)
+    simplified = pathops.simplify(raw_path, clockwise=False, keep_starting_points=True)
+    if italic and glyph.italic_skew:
+        simplified = italicize_path(
+            simplified, fc.window_width * glyph.number_characters
+        )
+    rec = RecordingPen()
+    simplified.draw(TransformPen(rec, (1, 0, 0, 1, x, 0)))
+    return recording_to_mpl_path(rec)
+
+
 def visualize_text(
-    text, point_size=None, guides=False, dc=None, italic=False, variants=None
+    text,
+    point_size=None,
+    guides=False,
+    dc=None,
+    italic=False,
+    variants=None,
+    heatmap=None,
+    heatmap_ref="n",
 ):
     if dc is None:
         dc = DrawConfig()
@@ -431,6 +475,7 @@ def visualize_text(
     fig, ax = plt.subplots(1, 1, figsize=(max(6, len(text) * 1.5), 4), dpi=200)
 
     cursor_x = 0
+    paths = []
     i = 0
     while i < len(text):
         glyph = None
@@ -469,33 +514,39 @@ def visualize_text(
                 i += 1
                 continue
 
-        raw_path = pathops.Path()
-        glyph.draw(pathops.PathPen(raw_path), dc=dc)
-        simplified = pathops.simplify(
-            raw_path, clockwise=False, keep_starting_points=True
-        )
-        if italic and glyph.italic_skew:
-            simplified = italicize_path(
-                simplified, fc.window_width * glyph.number_characters
-            )
-
-        rec = RecordingPen()
-        simplified.draw(rec)
-
-        offset_ops = []
-        for op, args in rec.value:
-            if op == "closePath" or op == "endPath":
-                offset_ops.append((op, args))
-            else:
-                offset_ops.append((op, tuple((x + cursor_x, y) for x, y in args)))
-        rec.value = offset_ops
-
-        path = recording_to_mpl_path(rec)
-        patch = mpatches.PathPatch(path, facecolor="#222222", edgecolor="none")
-        ax.add_patch(patch)
+        path = glyph_path(glyph, dc, italic, cursor_x)
+        paths.append(path)
+        # Faded under the heatmap, to keep the shapes readable
+        color = "#bbbbbb" if heatmap else "#222222"
+        ax.add_patch(mpatches.PathPatch(path, facecolor=color, edgecolor="none"))
 
         cursor_x += fc.window_width * glyph.number_characters
         i += consumed
+
+    if heatmap:
+        y1, y2 = fc.window_descent - 50, fc.window_ascent + 50
+        extent = (-50, cursor_x + 80, y1, y2)
+        density = ink_density(paths, *extent, sigma=heatmap)
+        # Baseline: a density, or the darkest grey of a reference glyph (the
+        # junction of the `n` by default), so only what is darker shows
+        try:
+            baseline = float(heatmap_ref)
+        except ValueError:
+            ref = glyph_path(glyph_map[heatmap_ref], dc, italic)
+            baseline = ink_density(
+                [ref], -50, fc.window_width + 50, y1, y2, heatmap
+            ).max()
+        im = ax.imshow(
+            np.ma.masked_less_equal(density, baseline),
+            cmap="YlOrRd",
+            origin="lower",
+            extent=extent,
+            vmin=baseline,
+            vmax=1,
+            zorder=2,
+        )
+        fig.colorbar(im, ax=ax, fraction=0.02, label="ink density")
+        print(f"Baseline ({heatmap_ref}): {baseline:.3f}, max: {density.max():.3f}")
 
     if guides:
         for i in range(len(text) + 1):
@@ -576,6 +627,22 @@ if __name__ == "__main__":
         "--guides", action="store_true", help="Show helper lines (text mode)"
     )
     parser.add_argument(
+        "--heatmap",
+        type=float,
+        nargs="?",
+        const=40,
+        metavar="SIGMA",
+        help="Show the ink density blurred over SIGMA units (default 40) "
+        "instead of the glyphs, to find dark spots (text mode)",
+    )
+    parser.add_argument(
+        "--heatmap-ref-value",
+        default="n",
+        metavar="CHAR|DENSITY",
+        help="Heatmap baseline, shown only above it: the darkest density of "
+        "this character (default 'n'), or a density between 0 and 1",
+    )
+    parser.add_argument(
         "-v",
         "--variants",
         default="",
@@ -644,6 +711,8 @@ if __name__ == "__main__":
             dc=configs[0],
             italic=italic,
             variants=variants,
+            heatmap=args.heatmap,
+            heatmap_ref=args.heatmap_ref_value,
         )
     else:
         if not args.slug:

@@ -13,3 +13,5 @@ class RoundLowercaseGlyph(Glyph, ABC):
     hx_ratio = 1
 
     thinning = 0.85
+
+    stroke_x_dampening = 0.99

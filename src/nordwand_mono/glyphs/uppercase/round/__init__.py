@@ -11,6 +11,7 @@ class RoundUppercaseGlyph(UppercaseGlyph, ABC):
     right_hx_ratio = 1.1
     stroke_y_ratio = 1.02
     stroke_x_ratio = 1.01
+    stroke_x_dampening = 0.99
 
     def body(self, dc):
         return dc.body_bounds(

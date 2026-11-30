@@ -10,11 +10,12 @@ class UppercaseNGlyph(StemDiagonalUppercaseGlyph):
     name = "uppercase_n"
     unicode = "0x4E"
     offset = 0
-    width_ratio = 1.04
+    width_ratio = 1.06
     ink_traps = True
-    stroke_x_dampening = 0.8
-    section_height = 0.5
-    inner_stroke_ratio = 0.85
+    overlap = 0.2
+    stroke_x_dampening = 0.82
+    section_height = 0.95
+    inner_stroke_ratio = 0.82
 
     def draw(self, pen, dc):
         b = self.body(dc)

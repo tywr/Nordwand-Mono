@@ -8,13 +8,14 @@ class PlusSignGlyph(Glyph):
     offset = 0
     width_ratio = 1
     side_offset = 0.05
-    stroke_ratio = 0.92
+    stroke_x_ratio = 0.92
+    stroke_x_dampening = 0.7
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset, height="cap", width_ratio=self.width_ratio
         )
-        s = dc.stroke_x * self.stroke_ratio
+        s, _ = self.get_strokes(dc)
         so = self.side_offset * dc.window_width
         x1, x2 = so, dc.window_width - so
         w = (x2 - x1)

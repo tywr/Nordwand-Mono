@@ -10,13 +10,15 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
     name = "uppercase_m"
     unicode = "0x4D"
     offset = 0
-    mid_overlap = 0.3
-    section_height = 0.5
+    overlap = 0.15
+    mid_overlap = 0.15
+    section_height = 0.95
     inner_height = 0.25
-    width_ratio = 1.16
+    width_ratio = 1.18
     stroke_x_ratio = 0.92
-    stroke_x_dampening = 0.8
-    inner_stroke_ratio = 0.92
+    stroke_x_dampening = 0.75
+    inner_stroke_ratio = 0.88
+    inner_stroke_dampening = 0.4
     ink_traps = True
 
     def draw(self, pen, dc):

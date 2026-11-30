@@ -363,8 +363,12 @@ class LowercaseYHookGlyph(FlagHookedGlyph, LowercaseYGlyph):
     hook_length = 0.12
 
     def branch_top(self, dc):
-        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
-        s = self.stroke_ratio * dc.stroke_x
+        b = dc.body_bounds(
+            offset=self.offset,
+            width_ratio=self.width_ratio,
+            expand_factor=self.expand_factor,
+        )
+        s, _ = self.get_strokes(dc)
         return b.x2, self.section(s, b), b.y2, b.width
 
 

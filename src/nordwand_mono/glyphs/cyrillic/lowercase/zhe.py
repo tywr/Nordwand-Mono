@@ -7,35 +7,35 @@ class CyrillicLowercaseZheGlyph(Glyph):
     name = "cyrillic_lowercase_zhe"
     unicode = "0x0436"
     offset = 0
-    neck_ratio = 0.1
+    neck_ratio = 0.05
     top_ratio = 0.96
-    width_ratio = 1.35
-    branch_stroke_ratio = 1
-    stroke_dampening = 0.8
+    width_ratio = 1.2
+    branch_stroke_ratio = 1.0
+    stroke_x_ratio = 0.88
+    stroke_y_ratio = 0.88
+    stroke_x_dampening = 0.75
+    stroke_y_dampening = 0.8
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset,
             width_ratio=self.width_ratio,
         )
-        sy = dc.stroke_y
-        sx = self.branch_stroke_ratio * dc.stroke_x
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
+        sx, sy = self.get_strokes(dc)
+        s = sx * self.branch_stroke_ratio
         ymid = (b.y1 + b.y2) / 2
-        dn = self.neck_ratio * b.width
+        dn = self.neck_ratio * b.width + sx / 2
         tx1 = b.x1 + (1 - self.top_ratio) * b.width / 2
         tx2 = b.x2 - (1 - self.top_ratio) * b.width / 2
 
         draw_rect(pen, b.xmid - sx / 2, 0, b.xmid + sx / 2, b.y2)
 
         _, dr = draw_parallelogramm(
-            pen, sx, tx1, b.y2, b.xmid - dn, ymid, direction="bottom-right"
+            pen, s, tx1, b.y2, b.xmid - dn, ymid, direction="bottom-right"
         )
         draw_parallelogramm(
             pen,
-            sx,
+            s,
             b.x1,
             0,
             b.xmid - dn,
@@ -44,11 +44,11 @@ class CyrillicLowercaseZheGlyph(Glyph):
             overwrite_section=dr,
         )
         _, dl = draw_parallelogramm(
-            pen, sx, tx2, b.y2, b.xmid + dn, ymid, direction="bottom-left"
+            pen, s, tx2, b.y2, b.xmid + dn, ymid, direction="bottom-left"
         )
         draw_parallelogramm(
             pen,
-            sx,
+            s,
             b.x2,
             0,
             b.xmid + dn,
