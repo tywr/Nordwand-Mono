@@ -78,4 +78,4 @@ class RightCurlyBracketGlyph(Glyph):
 
         # Same height as the curves' meeting tip (each ends 0.25 * sp past
         # ymid with a 0.75 * sp stroke), so the protrusion continues it flush
-        draw_rect(pen, b.xmid, ymid - sp / 2, b.x2, ymid + sp / 2)
+        draw_rect(pen, x2, ymid - sp / 2, b.x2, ymid + sp / 2)
