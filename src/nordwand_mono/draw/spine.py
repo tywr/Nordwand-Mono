@@ -1,3 +1,8 @@
+from dataclasses import dataclass, field
+from math import hypot
+
+from fontTools.misc.bezierTools import calcCubicArcLength, splitCubicAtT
+
 from nordwand_mono.utils.pens import NullPen
 from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 
@@ -8,6 +13,77 @@ ORIENTATIONS = {
     "bottom-right": (1, -1),
     "bottom-left": (-1, -1),
 }
+
+# fontTools' default arc length tolerance is off by a few tenths of a unit
+ARC_TOLERANCE = 1e-6
+
+
+def _cubic_point_at(p0, p1, p2, p3, d):
+    """Point at an arc length d along a cubic, by bisection on t."""
+    lo, hi = 0.0, 1.0
+    for _ in range(30):
+        t = (lo + hi) / 2
+        half = splitCubicAtT(p0, p1, p2, p3, t)[0]
+        if calcCubicArcLength(*half, tolerance=ARC_TOLERANCE) < d:
+            lo = t
+        else:
+            hi = t
+    return splitCubicAtT(p0, p1, p2, p3, (lo + hi) / 2)[0][-1]
+
+
+@dataclass
+class Spine:
+    """What draw_spine drew, in the glyph's frame. `outer` and `inner` are
+    the edges of the spine from the side of the bowl to the end of the
+    branch: a cubic (4 points) where the side bends, then the end of the
+    straight branch. The outer edge starts at (x2, y2) and the inner one
+    ends at (xc, yc)."""
+
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+    xc: float
+    yc: float
+    hx: float
+    hy: float
+    stroke: float
+    junction_ratio: float
+    k: float
+    orientation: str
+    delta: float  # horizontal width of the end of the branch
+    outer: tuple
+    inner: tuple
+    outer_length: float = field(init=False)
+    inner_length: float = field(init=False)
+
+    def __post_init__(self):
+        self.outer_length = self._length("outer")
+        self.inner_length = self._length("inner")
+
+    def _length(self, side):
+        cubic, end = getattr(self, side)
+        return calcCubicArcLength(*cubic, tolerance=ARC_TOLERANCE) + hypot(
+            end[0] - cubic[3][0], end[1] - cubic[3][1]
+        )
+
+    @property
+    def length(self):
+        return self.outer_length
+
+    def point(self, dx, side="outer"):
+        """Point at a distance dx along the `side` ("outer" or "inner")
+        edge, from the side of the bowl (dx=0, (x2, y2) on the outer edge)
+        to the end of the branch."""
+        cubic, end = getattr(self, side)
+        if not 0 <= dx <= getattr(self, f"{side}_length"):
+            raise ValueError(f"dx={dx} is off the {side} edge of the spine")
+        curve_length = calcCubicArcLength(*cubic, tolerance=ARC_TOLERANCE)
+        if dx <= curve_length:
+            return _cubic_point_at(*cubic, dx)
+        (tx, ty), (ax, ay) = cubic[3], end
+        u = (dx - curve_length) / hypot(ax - tx, ay - ty)
+        return (tx + u * (ax - tx), ty + u * (ay - ty))
 
 
 def draw_spine(
@@ -37,7 +113,10 @@ def draw_spine(
     `junction`, from 0 to 1, places the point where the curve turns into the
     straight branch, from that corner (sharp, all straight) up to the end of
     the branch (all curve). `k` is the length of the rounding handles, as a
-    share of their distance to the corner."""
+    share of their distance to the corner.
+
+    Returns the Spine, to find points along it."""
+    args = (x1, y1, x2, y2, xc, yc, hx, hy, stroke, junction, k, orientation)
     fx, fy = ORIENTATIONS[orientation]
     # Draw the top-right spine, mirrored into it and back
     x1, x2, xc = fx * x1, fx * x2, fx * xc
@@ -100,6 +179,29 @@ def draw_spine(
             pen.curveTo(*seg)
     pen.closePath()
 
+    def mirror(*points):
+        return tuple((fx * x, fy * y) for x, y in points)
+
+    outer = (
+        mirror(
+            (x2, y2),
+            (x2, y2 + k * (qy - y2)),
+            (tx + k * (qx - tx), ty + k * (qy - ty)),
+            (tx, ty),
+        ),
+        *mirror((ax, ay)),
+    )
+    inner = (
+        mirror(
+            (qxi, y2),
+            (qxi, y2 + k * (qyi - y2)),
+            (txi + k * (qxi - txi), tyi + k * (qyi - tyi)),
+            (txi, tyi),
+        ),
+        *mirror((axi, ayi)),
+    )
+    return Spine(*args, delta, outer, inner)
+
 
 if __name__ == "__main__":
     from fontTools.pens.areaPen import AreaPen
@@ -107,9 +209,21 @@ if __name__ == "__main__":
     # Every orientation is counter-clockwise (positive area)
     for orientation, (fx, fy) in ORIENTATIONS.items():
         pen = AreaPen()
-        draw_spine(
+        spine = draw_spine(
             pen, 80, 76, fx * 300, fy * -10, fx * 64, fy * 220,
             fx * 420, fy * 730, 120, 100, 80, 0.7, orientation=orientation,
         )
         assert pen.value > 0, (orientation, pen.value)
+        # The edges run from (x2, y2) on the outer one to (xc, yc) on the inner
+        x, y = spine.point(0)
+        assert abs(x - fx * 64) < 1e-3 and abs(y - fy * 220) < 1e-3
+        x, y = spine.point(spine.inner_length, side="inner")
+        assert abs(x - fx * 420) < 1e-3 and abs(y - fy * 730) < 1e-3
+        # Points are evenly spaced along the edge: n equal steps add up to
+        # its length
+        n = 200
+        points = [spine.point(spine.length * i / n) for i in range(n + 1)]
+        steps = [hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:])]
+        assert abs(sum(steps) - spine.length) < 0.5, (sum(steps), spine.length)
+        assert max(steps) - min(steps) < 1e-2, (min(steps), max(steps))
     print("ok")
