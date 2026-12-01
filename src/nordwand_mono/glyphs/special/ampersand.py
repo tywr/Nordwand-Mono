@@ -7,7 +7,7 @@ from nordwand_mono.draw.spine import draw_spine
 class AmpersandGlyph(Glyph):
     name = "ampersand"
     unicode = "0x26"
-    width_ratio = 1.6
+    width_ratio = 1.7
     offset = -5
 
     opening1 = 0.5
@@ -20,22 +20,23 @@ class AmpersandGlyph(Glyph):
 
     # Top parameters
     top_loop_y_left_shift_coef = 1.0
-    top_loop_x_ratio = 0.55
-    top_loop_y_left_ratio = 0.55
-    top_loop_y_right_ratio = 0.6
+    top_loop_x_ratio = 0.52
+    top_loop_y_left_ratio = 0.44
+    top_loop_y_right_ratio = 0.5
     spine_junction = 0.7
     spine_k_ratio = 0.8
 
     # Bottom parameters
     bottom_mid_x_ratio = 0.5
-    bottom_right_y_ratio = 0.75
-    bottom_right_x_offset = 0.12
-    bottom_left_x_ratio = 0.1
-    bottom_left_y_ratio = 0.6
-    bottom_junction_height = 0.14
+    bottom_left_x_ratio = 0.13
+    bottom_left_y_ratio = 0.7
+    bottom_right_y_ratio = 0.8
+    bottom_right_x_offset = 0.13
+    bottom_junction_height = 0.2
+    bottom_junction_hy_ratio = 0.8
+    bottom_junction_hx_ratio = 0.85
     bottom_right_hx_ratio = 1.0
     bottom_right_hy_ratio = 1.0
-    bottom_junction_hy_ratio = 1.0
 
 
     def draw(self, pen, dc):
@@ -104,7 +105,7 @@ class AmpersandGlyph(Glyph):
         # Bottom loop, going left from (xb1, yb1), and the leg on its right
         bhx = b.hx * 2 * (xbm - xbl) / b.width
         bhy = b.hy * (ybl - ybm) / b.height
-        bottom = draw_loop(
+        bottom_left = draw_loop(
             pen,
             sx,
             sy,
@@ -116,7 +117,7 @@ class AmpersandGlyph(Glyph):
             bhy,
             quarter="bottom-left",
         )
-        bottom = draw_loop(
+        draw_loop(
             pen,
             self.get_thinned_stroke(dc),
             sy,
@@ -141,11 +142,12 @@ class AmpersandGlyph(Glyph):
         xo, yo = spine.point(dx=dx)
         xi, yi = spine.point(dx=dx + sy)
 
-        rx = bottom["inner"].hx / bottom["outer"].hx
-        ry = bottom["inner"].hy / bottom["outer"].hy
-        ohx = 0.5 * b.hx * (xbm - xo) / b.width
-        ohy = self.bottom_junction_hy_ratio * b.hy * (yo - ybm) / b.height
-        ihx, ihy = rx * ohx, ry * ohy
+        outer, inner = bottom_left["outer"], bottom_left["inner"]
+        rx = outer.hx / (outer.xmid - outer.x1)
+        ohx = self.bottom_junction_hx_ratio * rx * (xo - xbl)
+        ihx = self.bottom_junction_hx_ratio * rx * (xi - xbl - sx)
+        ohy = self.bottom_junction_hy_ratio * outer.hy * ((xo - xbl) / (outer.xmid - outer.x1)) ** 0.5
+        ihy = self.bottom_junction_hy_ratio * inner.hy * ((xi - xbl - sx) / (inner.xmid - inner.x1)) ** 0.5
 
 
         pen.moveTo((xo, yo))
