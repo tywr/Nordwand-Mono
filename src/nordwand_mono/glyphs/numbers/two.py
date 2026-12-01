@@ -1,11 +1,8 @@
-from math import cos, sin, hypot
-
 import ufoLib2
 from booleanOperations.booleanGlyph import BooleanGlyph
 
 from nordwand_mono.glyphs.numbers import NumberGlyph
 from nordwand_mono.draw.rect import draw_rect
-from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 from nordwand_mono.draw.loop import draw_loop
 from nordwand_mono.draw.spine import draw_spine
 
@@ -30,11 +27,13 @@ class TwoGlyph(NumberGlyph):
     width_ratio = 1.04
     loop_y_left_ratio = 0.6
     loop_y_right_ratio = 0.55
+    loop_y_right_shift_coef = -0.2
+    top_right_hx_ratio = 1.0
+    top_right_hx_shift_coef = 0.0
     top_right_offset = 0.01
     bottom_left_offset = 0.01
+    bottom_left_y_offset = 0.01
     opening = 0.69
-    offset_coef_1 = 0.3
-    offset_coef_2 = -0.4
     spine_junction_ratio = 0.7
     spine_k_ratio = 0.8
 
@@ -53,7 +52,11 @@ class TwoGlyph(NumberGlyph):
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         xt2 = b.x2 - b.width * self.top_right_offset
         xb1 = b.x1 + b.width * self.bottom_left_offset
+        yb1 = b.y1 + sy - b.height * self.bottom_left_y_offset
         yl1 = b.y2 - self.loop_y_left_ratio * b.height - ec
+        yo = self.loop_y_right_shift_coef * max(0, sx - dc.default_stroke)
+        yr = b.y2 - self.loop_y_right_ratio * b.height / 2 + yo
+        hxo = self.top_right_hx_shift_coef * max(0, sx - dc.default_stroke)
 
         loop_glyph = ufoLib2.objects.Glyph()
         thy = hy * (b.y2 - yl1) / b.height
@@ -79,11 +82,7 @@ class TwoGlyph(NumberGlyph):
         )
         BooleanGlyph(loop_glyph).difference(BooleanGlyph(cut_glyph)).draw(pen)
 
-        # Bottom bar
-        draw_rect(pen, xb1, 0, b.x2, sy)
-
-        yl = b.y2 - self.loop_y_right_ratio * b.height / 2
-        draw_spine(
+        spine = draw_spine(
             pen,
             sd,
             sx,
@@ -91,13 +90,16 @@ class TwoGlyph(NumberGlyph):
             b.xmid,
             b.y2,
             xt2,
-            yl, 
+            yr, 
             xb1,
-            b.y1 + sy,
-            b.hx * (xt2 - b.x1) / b.width,
+            yb1,
+            b.hx * (xt2 - b.x1) / b.width * self.top_right_hx_ratio + hxo,
             0.5 * (b.hy + thy) * self.loop_y_right_ratio,
             junction=self.spine_junction_ratio,
             k=self.spine_k_ratio,
             orientation="bottom-left"
         )
         
+        # Bottom bar
+        draw_rect(pen, xb1, 0, b.x2, yb1)
+        draw_rect(pen, xb1 + spine.delta / 2, 0, b.x2, sy)

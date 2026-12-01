@@ -1,12 +1,6 @@
-import ufoLib2
-from booleanOperations.booleanGlyph import BooleanGlyph
-from bisect import bisect
-from math import atan, cos, sin, dist, hypot
-from nordwand_mono.utils.pens import NullPen
 from nordwand_mono.glyphs import Glyph
 from nordwand_mono.draw.loop import draw_loop
 from nordwand_mono.draw.rect import draw_rect
-from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 from nordwand_mono.draw.spine import draw_spine
 
 
@@ -38,9 +32,10 @@ class AmpersandGlyph(Glyph):
     bottom_right_x_offset = 0.12
     bottom_left_x_ratio = 0.1
     bottom_left_y_ratio = 0.6
-    bottom_junction_height = 0.16
-    leg_junction = 0.7
-    leg_k = 0.8
+    bottom_junction_height = 0.14
+    bottom_right_hx_ratio = 1.0
+    bottom_right_hy_ratio = 1.0
+    bottom_junction_hy_ratio = 1.0
 
 
     def draw(self, pen, dc):
@@ -56,7 +51,6 @@ class AmpersandGlyph(Glyph):
         s = self.get_thinned_stroke(dc, self.stroke_dampening) * self.stroke_ratio
         ec = self.extra_cut(dc)
         yc1 = b.y1 + self.opening1 * b.height + ec
-        yc2 = b.y1 + self.opening2 * b.height - ec
         xr = b.xmid + self.top_loop_x_ratio * b.width / 2
         yr = b.y2 - self.top_loop_y_right_ratio * b.height
         xl = b.xmid - self.top_loop_x_ratio * b.width / 2
@@ -90,7 +84,7 @@ class AmpersandGlyph(Glyph):
             b.x2,
             0,
             b.hx * 2 * (b.xmid - xl) / b.width,
-            (thy + b.hy) * (b.y2 - yl) / b.height,
+            2 * b.hy * (b.y2 - yl) / b.height,
             junction=self.spine_junction,
             k=self.spine_k_ratio,
             orientation="bottom-right",
@@ -130,16 +124,16 @@ class AmpersandGlyph(Glyph):
             ybm,
             xbr,
             ybr,
-            bhx,
-            bhy,
+            bhx * self.bottom_right_hx_ratio,
+            bhy * self.bottom_right_hy_ratio,
             quarter="bottom-right",
         )
         draw_rect(
             pen,
             xbr - self.get_thinned_stroke(dc),
-            (ybm + ybr) / 2,
+            min(yc1 , (ybm + ybr) / 2),
             xbr,
-            yc1
+            yc1,
         )
 
         # Junction from hook to the bottom loop
@@ -150,7 +144,7 @@ class AmpersandGlyph(Glyph):
         rx = bottom["inner"].hx / bottom["outer"].hx
         ry = bottom["inner"].hy / bottom["outer"].hy
         ohx = 0.5 * b.hx * (xbm - xo) / b.width
-        ohy = b.hy * (yo - ybm) / b.height
+        ohy = self.bottom_junction_hy_ratio * b.hy * (yo - ybm) / b.height
         ihx, ihy = rx * ohx, ry * ohy
 
 

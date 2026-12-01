@@ -137,7 +137,7 @@ class DrawConfig(FontConfig):
         widths = [390, 380, 370, 362, 360, 359, 355, 350, 345]
         # Multipliers of the 400 values
         sxs = [25, 38, 54, 80, 85, 94, 106, 122, 143]
-        sys = [22, 33, 65, 66, 70, 78, 84, 84, 107]
+        sys = [22, 33, 46, 66, 70, 78, 84, 84, 107]
         salts = [22, 33, 65, 66, 70, 78, 84, 86, 88]
         # Optical corrections on top of the weight-independent curve shape
         ratio_hx = [1.05, 1.03, 1.02, 1.005, 1, 0.995, 0.99, 0.98, 0.95]
