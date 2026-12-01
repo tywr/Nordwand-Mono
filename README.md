@@ -38,7 +38,7 @@ See [stylistic sets](doc/stylistic_sets.md) for details and for instructions on 
 
 ### Ligatures
 
-The font includes minimal `->` and `=>` ligatures. Runs of `=`, `-`, `_` and `#` can use joining forms, so their horizontal bars connect across runs of any length. Joining forms are disabled by default and are enabled with the `dlig` feature.
+The font includes minimal `->`, `<-`, `<->`, `=>` and `<=>` ligatures; `<=` stays as is. Runs of `=`, `-`, `_` and `#` can use joining forms, so their horizontal bars connect across runs of any length, together with the arrows at their ends (`<---->`, `<====>`, but not `<====`). Joining forms are disabled by default and are enabled with the `dlig` feature.
 
 ## Installation
 

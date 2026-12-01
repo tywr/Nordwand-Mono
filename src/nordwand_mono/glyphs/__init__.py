@@ -191,18 +191,34 @@ class LigatureGlyph(Glyph):
     # (e.g. `--->` with dlig): it then gets a JoinedLigatureForm, drawn with
     # draw(pen, dc, join_left=True)
     joinable = False
+    # Whether it can start a run of its last component on its right (e.g.
+    # `<---` with dlig): it then gets a JoinedLigatureForm, drawn with
+    # draw(pen, dc, join_right=True)
+    joinable_right = False
+    # Whether its first component opens a run of its second one (e.g. `<` in
+    # `<==` or `<===>` with dlig, but not in `<=` alone): it then gets a
+    # RunHeadForm, drawn with draw_run_head(pen, dc)
+    run_head = False
 
     @property
     @abstractmethod
     def components(self) -> list[str]: ...
 
     def ligature_forms(self):
-        return [JoinedLigatureForm(self)] if self.joinable else []
+        forms = []
+        if self.joinable:
+            forms.append(JoinedLigatureForm(self))
+        if self.joinable_right:
+            forms.append(JoinedLigatureForm(self, side="right"))
+        if self.run_head:
+            forms.append(RunHeadForm(self))
+        return forms
 
 
 class JoinedLigatureForm(Glyph):
     """Form of a joinable :class:`LigatureGlyph` that follows a run of its
-    first component, which is an :class:`InfiniteLigatureGlyph`."""
+    first component, or with side="right" precedes a run of its last one,
+    which is an :class:`InfiniteLigatureGlyph`."""
 
     generated_only = True
     name = None
@@ -213,15 +229,47 @@ class JoinedLigatureForm(Glyph):
     italic_only = False
     feature_tags = ("dlig",)
 
-    def __init__(self, source):
+    def __init__(self, source, side="left"):
         self.source = source
         self.source_name = source.name
-        self.joins = source.components[0]
-        self.name = f"{source.name}_joined"
+        self.side = side
+        if side == "left":
+            self.joins = source.components[0]
+            self.name = f"{source.name}_joined"
+        else:
+            self.joins = source.components[-1]
+            self.name = f"{source.name}_joined_right"
         self.number_characters = source.number_characters
 
     def draw(self, pen, dc):
-        self.source.draw(pen, dc, join_left=True)
+        self.source.draw(pen, dc, **{f"join_{self.side}": True})
+
+
+class RunHeadForm(Glyph):
+    """One-cell form of the first component of a :class:`LigatureGlyph` with
+    `run_head` (e.g. `<` of `<=>`), opening a run of at least two of its
+    second component, or one ending in a joinable ligature (e.g. `<==`,
+    `<===>`)."""
+
+    generated_only = True
+    name = None
+    unicode = None
+    offset = 0
+    number_characters = 1
+    font_feature = None
+    default_italic = False
+    italic_only = False
+    feature_tags = ("dlig",)
+
+    def __init__(self, source):
+        self.source = source
+        self.source_name = source.name
+        self.replaces = source.components[0]
+        self.joins = source.components[1]
+        self.name = f"{source.name}_head"
+
+    def draw(self, pen, dc):
+        self.source.draw_run_head(pen, dc)
 
 
 class ContextualLigatureGlyph(LigatureGlyph):
