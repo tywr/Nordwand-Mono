@@ -17,8 +17,8 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
     min_width = 74
     hx_ratio = 1
     stroke_x_ratio = 0.95
-    stroke_x_dampening = 0.72
-    mid_stroke_dampening = 0.72
+    stroke_x_dampening = 0.75
+    mid_stroke_dampening = 0.7
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -34,9 +34,7 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
         hy = b.hy * self.loop_ratio
         sx, sy = self.get_strokes(dc)
         y1 = b.y1 + (1 - self.loop_ratio) * b.height
-        smx = max(0, self.mid_stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
+        smx = self.get_thinned_stroke(dc, self.mid_stroke_dampening, stroke=sx)
 
         xl2 = b.xmid + smx / 2
         draw_arch(

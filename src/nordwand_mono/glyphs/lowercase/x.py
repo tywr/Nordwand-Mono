@@ -14,7 +14,7 @@ class LowercaseXGlyph(Glyph):
     inner_section_width = 0.45
     top_width_ratio = 1
     expand_factor=1.2
-    stroke_x_ratio = 1.1
+    stroke_x_ratio = 1.05
     stroke_x_dampening = 1.0
 
     def draw(self, pen, dc):

@@ -10,18 +10,17 @@ class LowercaseWGlyph(Glyph):
     name = "lowercase_w"
     unicode = "0x77"
     offset = 0
-    overlap = 0.5
-    outer_angle = 7.5
+    overlap = 0.66
+    outer_angle = 8
     inner_height = 1
     width_ratio = 1.27
     stroke_ratio = 1
-    inner_stroke_ratio = 0.92
-    inner_stroke_dampening = 0.7
-    inner_stroke_cutoff = 70
-    lower_section_height = 0.85
+    lower_section_height = 1.0
+    inner_stroke_dampening = 0.75
+    inner_stroke_ratio = 0.88
     stroke_x_ratio = 0.95
-    stroke_x_dampening = 0.8
-    expand_factor = 1.1
+    stroke_x_dampening = 0.75
+    expand_factor = 1.05
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -31,12 +30,14 @@ class LowercaseWGlyph(Glyph):
         )
         lsh = self.lower_section_height * dc.stroke_y
         sx, _ = self.get_strokes(dc)
-        si = self.get_thinned_stroke(
-            dc,
-            coefficient=self.inner_stroke_dampening,
-            stroke=sx,
-            default=self.inner_stroke_cutoff,
-        ) * self.inner_stroke_ratio
+        si = (
+            self.get_thinned_stroke(
+                dc,
+                coefficient=self.inner_stroke_dampening,
+                stroke=sx,
+            )
+            * self.inner_stroke_ratio
+        )
         a = radians(self.outer_angle)
         run = b.height * tan(a) + sx / cos(a)
         xi1 = b.x1 + run

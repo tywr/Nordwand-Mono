@@ -12,7 +12,8 @@ class LowercaseW2Glyph(Glyph):
     offset = 0
     tail_ratio = 0.2
     mid_ratio = 0.47
-    stroke_dampening = 0.8
+    stroke_x_dampening = 0.75
+    stroke_x_ratio = 0.95
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -21,10 +22,7 @@ class LowercaseW2Glyph(Glyph):
             overshoot_bottom=True,
         )
         xmid = b.x1 + self.mid_ratio * b.width
-        sy = dc.stroke_y
-        sx = max(0, self.stroke_dampening * (dc.stroke_x - dc.default_stroke)) + min(
-            dc.default_stroke, dc.stroke_x
-        )
+        sx, sy = self.get_strokes(dc)
         xt = b.x2 - self.tail_ratio * b.width - sx / 2
 
         draw_rect(
