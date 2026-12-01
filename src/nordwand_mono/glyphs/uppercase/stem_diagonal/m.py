@@ -16,9 +16,9 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
     inner_height = 0.25
     width_ratio = 1.18
     stroke_x_ratio = 0.92
-    stroke_x_dampening = 0.75
+    stroke_x_dampening = 0.8
     inner_stroke_ratio = 0.88
-    inner_stroke_dampening = 0.4
+    inner_stroke_dampening = 0.55
     ink_traps = True
 
     def draw(self, pen, dc):
