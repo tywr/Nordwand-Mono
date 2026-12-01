@@ -18,9 +18,10 @@ class LeftCurlyBracketGlyph(RightCurlyBracketGlyph):
         sx, sy = dc.stroke_x, dc.stroke_y
         sp = dc.stroke_x * self.protusion_stroke_ratio
         y1, y2 = ymid - dc.parenthesis_length / 2, ymid + dc.parenthesis_length / 2
-        x1, x2, xmid = b.x1 + pl, b.x2, (b.x1 + pl + b.x2) / 2
+        x1, x2 = b.x2 - self.body_ratio * b.width, b.x2
+        xmid = (x1 + x2) / 2
         l4 = dc.parenthesis_length / 4
-        hx = (1 - self.peak_ratio) * b.hx
+        hx = self.body_ratio * b.hx
         hy = b.hy
 
         draw_square_corner(
@@ -73,4 +74,4 @@ class LeftCurlyBracketGlyph(RightCurlyBracketGlyph):
             orientation="top-left",
         )
 
-        draw_rect(pen, b.x1, ymid - sp / 2, x1, ymid + sp / 2)
+        draw_rect(pen, x1 - pl, ymid - sp / 2, x1, ymid + sp / 2)

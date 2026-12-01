@@ -6,7 +6,6 @@ from nordwand_mono.utils.pens import NullPen
 from nordwand_mono.glyphs import Glyph
 from nordwand_mono.draw.loop import draw_loop
 from nordwand_mono.draw.rect import draw_rect
-from nordwand_mono.draw.arch import draw_arch
 from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 
 
@@ -30,6 +29,7 @@ class AmpersandGlyph(Glyph):
     stroke_x_dampening = 0.7
     stroke_y_dampening = 0.8
     thinning = 0.85
+    taper = 0.75
 
     def draw_hook(self, pen, b, sx, sy, stroke_default=90):
         """Top half-loop blending into the branch going down to the bottom
@@ -144,6 +144,24 @@ class AmpersandGlyph(Glyph):
         (xa, ya), (xb, yb) = spine[i - 1], spine[i]
         return xa + r * (xb - xa), ya + r * (yb - ya)
 
+    def bowl(self, b, start, left, bottom, right):
+        """Three cubics from `start` (horizontal tangent) through the `left`
+        and `right` sides (vertical tangents) via the `bottom`, with the
+        superellipse handles of the body."""
+        kx, ky = 2 * b.hx / b.width, 2 * b.hy / b.height
+
+        def quarter(p0, p3, horizontal_first):
+            dx, dy = p3[0] - p0[0], p3[1] - p0[1]
+            if horizontal_first:
+                return p0, (p0[0] + kx * dx, p0[1]), (p3[0], p3[1] - ky * dy), p3
+            return p0, (p0[0], p0[1] + ky * dy), (p3[0] - kx * dx, p3[1]), p3
+
+        return [
+            quarter(start, left, True),
+            quarter(left, bottom, False),
+            quarter(bottom, right, True),
+        ]
+
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset,
@@ -163,55 +181,31 @@ class AmpersandGlyph(Glyph):
         xm, _ = self.draw_hook(glyph.getPen(), b, sx, sy, dc.default_stroke)
         (xj, yj) = self.branch_point(b, sx, sy, 1 - self.junction_ratio)
 
-        # Bottom loop
-        w = self.bottom_loop_x_ratio * b.width
-        x1, x2 = xj - w / 2, xj + w / 2
+        # Bottom loop: one stroke from the branch, around the bottom and up
+        # to the right terminal, its lowest point centered between its sides
+        st = self.get_thinned_stroke(dc)
+        x1 = xj - self.bottom_loop_x_ratio * b.width / 2
         x2r = b.x2 - self.bottom_right_offset * b.width
-        draw_arch(
-            glyph.getPen(),
-            sx,
-            sy,
-            x1,
-            b.y1,
-            x2,
-            yj,
-            b.hx * w / b.width,
-            b.hy * (yj - b.y1) / b.height,
-            taper=0.75,
-            quarter="top-left",
-            side="top",
+        xc, ys = (x1 + x2r) / 2, (b.y1 + yj) / 2
+        outer = self.bowl(b, (xj, yj), (x1, ys), (xc, b.y1), (x2r, ys))
+        inner = self.bowl(
+            b,
+            (xj, yj - self.taper * sy),
+            (x1 + sx, ys),
+            (xc, b.y1 + sy),
+            (x2r - st, ys),
         )
-        draw_loop(
-            glyph.getPen(),
-            sx,
-            sy,
-            x1,
-            b.y1,
-            x2r,
-            yj,
-            b.hx * (x2r - x1) / b.width,
-            b.hy * (yj - b.y1) / b.height,
-            quarter="bottom-left"
-        )
-        draw_loop(
-            glyph.getPen(),
-            self.get_thinned_stroke(dc),
-            sy,
-            x1,
-            b.y1,
-            x2r,
-            yj,
-            b.hx * (x2r - x1) / b.width,
-            b.hy * (yj - b.y1) / b.height,
-            quarter="bottom-right"
-        )
-        draw_rect(
-            glyph.getPen(),
-            x2r - self.get_thinned_stroke(dc),
-            (b.y1 + yj) / 2,
-            x2r,
-            yc2,
-        )
+        bowl_pen = glyph.getPen()
+        bowl_pen.moveTo(outer[0][0])
+        for seg in outer:
+            bowl_pen.curveTo(*seg[1:])
+        bowl_pen.lineTo((x2r, yc2))
+        bowl_pen.lineTo((x2r - st, yc2))
+        bowl_pen.lineTo(inner[-1][-1])
+        for seg in reversed(inner):
+            bowl_pen.curveTo(seg[2], seg[1], seg[0])
+        bowl_pen.closePath()
+
         cut_glyph = ufoLib2.objects.Glyph()
         draw_rect(
             cut_glyph.getPen(),
