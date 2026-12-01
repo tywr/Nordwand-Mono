@@ -12,11 +12,15 @@ class LowercaseEthGlyph(SixGlyph):
     unicode = "0xF0"
     offset = 0
     cap_x = 0.85
-    crossbar_offset = 0.2
+    taper = 0.2
+    crossbar_offset = 0.15
     crossbar_stroke_dampening = 0.6
     crossbar_stroke_ratio = 0.7
-    crossbar_width = 0.6
-    angle = None
+    crossbar_width = 0.7
+    spine_k_ratio = 0.85
+    stroke_ratio = 0.92
+    stroke_dampening = 0.8
+    angle = 22
 
     def body(self, dc):
         return dc.body_bounds(
@@ -45,25 +49,26 @@ class LowercaseEthGlyph(SixGlyph):
             self.get_thinned_stroke(dc, coefficient=self.crossbar_stroke_dampening)
             * self.crossbar_stroke_ratio
         )
-        # Mirror the xc-value
-        xt, yt = b.x1 + (b.x2 - self.xc), b.y2
-        delta, theta = self.delta, self.theta
-
-        r = self.crossbar_offset * b.height
         w = self.crossbar_width * b.width
-
-        xs = xt + delta / 2 + r * cos(theta)
-        ys = yt - r * sin(theta)
-
-        if self.angle:
-            alpha = self.angle
-        else:
-            alpha = degrees(pi/2 - theta)
+        dx = self.crossbar_offset * b.height
+        # The spine is in the frame of the 6: move from its outer edge to the
+        # middle of the branch, then mirror like the 6
+        xs, ys = self.spine.point(dx=self.spine.length - dx)
+        xs += self.spine.stroke / 2 * cos(self.spine.theta)
+        ys -= self.spine.stroke / 2 * sin(self.spine.theta)
+        xs = dc.window_width - xs
+        # Mirror the xc-value
+        # xt, yt = b.x1 + (b.x2 - self.xc), b.y2
+        #
+        #
+        # xs = xt + self.spine.delta / 2 + r * cos(self.spine.theta)
+        # ys = yt - r * sin(self.spine.theta)
+        #
         draw_rect(
             pen,
             xs - w / 2,
             ys + s / 2,
             xs + w / 2,
             ys - s / 2,
-            rotate=alpha,
+            rotate=self.angle,
         )

@@ -52,6 +52,7 @@ class Spine:
     k: float
     orientation: str
     delta: float  # horizontal width of the end of the branch
+    theta: float  # angle of the branch from vertical, in radians
     outer: tuple
     inner: tuple
     outer_length: float = field(init=False)
@@ -88,6 +89,7 @@ class Spine:
 
 def draw_spine(
     pen,
+    stroke,
     sx,
     sy,
     x1,
@@ -98,10 +100,10 @@ def draw_spine(
     yc,
     hx,
     hy,
-    stroke,
     junction,
     k=0.55,
     orientation="top-right",
+    inner_hy=None,
 ):
     """Quarter of a bowl, from its bottom or top (x1, y1) to its side
     (x2, y2), going on into a slanted branch up to (xc, yc), heading towards
@@ -113,7 +115,9 @@ def draw_spine(
     `junction`, from 0 to 1, places the point where the curve turns into the
     straight branch, from that corner (sharp, all straight) up to the end of
     the branch (all curve). `k` is the length of the rounding handles, as a
-    share of their distance to the corner.
+    share of their distance to the corner. `inner_hy` replaces the handle
+    leaving the inner side towards the branch, e.g. to match the handle of
+    the inner curve of the bowl the spine runs into.
 
     Returns the Spine, to find points along it."""
     args = (x1, y1, x2, y2, xc, yc, hx, hy, stroke, junction, k, orientation)
@@ -123,7 +127,9 @@ def draw_spine(
     y1, y2, yc = fy * y1, fy * y2, fy * yc
 
     yq = y2 + hy
-    _, delta = draw_parallelogramm(NullPen(), stroke, x2, yq, xc, yc, no_draw=True)
+    theta, delta = draw_parallelogramm(
+        NullPen(), stroke, x2, yq, xc, yc, no_draw=True
+    )
 
     def edge(x, y, d):
         # Corner (x, y) on the side, the top of the branch shifted by d, and
@@ -142,13 +148,15 @@ def draw_spine(
     # Inner quarter handles, scaled down with the quarter
     hxi = hx * (x1 - x2 - sx) / (x1 - x2)
     hyi = hy * (y2 - y1 - sy) / (y2 - y1)
+    if inner_hy is None:
+        inner_hy = k * (qyi - y2)
 
     # Counter-clockwise: up the inner edge, down the outer one
     start = (x1, y1 + sy)
     segments = [
         [(x1 - hxi, y1 + sy), (qxi, y2 - hyi), (qxi, y2)],
         [
-            (qxi, y2 + k * (qyi - y2)),
+            (qxi, y2 + inner_hy),
             (txi + k * (qxi - txi), tyi + k * (qyi - tyi)),
             (txi, tyi),
         ],
@@ -194,13 +202,13 @@ def draw_spine(
     inner = (
         mirror(
             (qxi, y2),
-            (qxi, y2 + k * (qyi - y2)),
+            (qxi, y2 + inner_hy),
             (txi + k * (qxi - txi), tyi + k * (qyi - tyi)),
             (txi, tyi),
         ),
         *mirror((axi, ayi)),
     )
-    return Spine(*args, delta, outer, inner)
+    return Spine(*args, delta, theta, outer, inner)
 
 
 if __name__ == "__main__":
@@ -210,8 +218,8 @@ if __name__ == "__main__":
     for orientation, (fx, fy) in ORIENTATIONS.items():
         pen = AreaPen()
         spine = draw_spine(
-            pen, 80, 76, fx * 300, fy * -10, fx * 64, fy * 220,
-            fx * 420, fy * 730, 120, 100, 80, 0.7, orientation=orientation,
+            pen, 80, 80, 76, fx * 300, fy * -10, fx * 64, fy * 220,
+            fx * 420, fy * 730, 120, 100, 0.7, orientation=orientation,
         )
         assert pen.value > 0, (orientation, pen.value)
         # The edges run from (x2, y2) on the outer one to (xc, yc) on the inner
