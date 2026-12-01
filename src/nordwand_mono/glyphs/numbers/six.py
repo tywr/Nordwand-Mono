@@ -1,5 +1,3 @@
-from nordwand_mono.utils.pens import NullPen
-from math import cos, sin, atan
 from nordwand_mono.glyphs.numbers import NumberGlyph
 from nordwand_mono.draw.loop import draw_loop
 from nordwand_mono.draw.arch import draw_arch
