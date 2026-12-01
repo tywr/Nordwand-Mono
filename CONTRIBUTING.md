@@ -93,12 +93,7 @@ Glyphs that pack more strokes into the cell than their neighbours (M, W, m, #) r
 
 | Script | Use |
 | --- | --- |
-| `colour_audit` | Lists the glyphs of a built font that are darker, lighter or knottier than in the reference fonts. With `--before`, reports what changed since another build |
-| `glyph_colour` | Measures one glyph straight from its class, at several weights, with any class attribute overridden: the quick loop for tuning a shape without building |
-| `outline_overlay` | Draws two builds' outlines on top of each other, the old one in red |
 | `colour_heatmap` | Draws where each glyph's ink concentrates, for several fonts on one scale |
-| `squint_test` | Sets running text in several fonts, sharp and blurred |
-| `colour_proof` | Builds an HTML page comparing two builds at screen sizes, with control strings, a flip toggle and a blur slider |
 
 ```sh
 # which glyphs stand out, against references of the same weight
@@ -110,17 +105,19 @@ uv run python -m nordwand_mono.scripts.glyph_colour uppercase_m \
     --set inner_stroke_ratio=0.75 -w 300,400,700 --ref "ext-fonts/JetBrainsMono-{style}.ttf"
 ```
 
+The previewer can also show the ink density of a text straight from the glyph classes, without building. `--heatmap` blurs the outlines over SIGMA units (40 by default) and colours only what is darker than the darkest point of `n`; `--heatmap-ref-value` sets another reference character, or a density between 0 and 1:
+
+```sh
+uv run python -m nordwand_mono.visualize -t "nMWm#n" --heatmap
+uv run python -m nordwand_mono.visualize -t "HMWKH" --heatmap 30 --heatmap-ref-value H
+```
+
 To compare a branch with `main`, build `main` in a separate worktree and point the scripts at both builds:
 
 ```sh
 git worktree add /tmp/main main && (cd /tmp/main && make install build-font)
-make build-font
-uv run python -m nordwand_mono.scripts.colour_audit fonts/ttf/NordwandMono-Regular.ttf \
-    --before /tmp/main/fonts/ttf/NordwandMono-Regular.ttf --ref ext-fonts/JetBrainsMono-Regular.ttf
-uv run python -m nordwand_mono.scripts.outline_overlay \
-    /tmp/main/fonts/ttf/NordwandMono-Regular.ttf fonts/ttf/NordwandMono-Regular.ttf --chars "MWK" -o overlay.png
-uv run python -m nordwand_mono.scripts.colour_proof /tmp/main/fonts/ttf fonts/ttf --labels "main,this branch"
-uv run python -m nordwand_mono.scripts.serve proof 8002   # http://localhost:8002/
+make build
+uv run python -m nordwand_mono.scripts.colour_heatmap fonts/ttf/NordwandMono-Regular.ttf ext-fonts/JetBrainsMono-Regular.ttf --labels "main,this branch,JetBrains Mono" --chars "MWNKkm#" -o tmp/heatmap.png
 ```
 
 Each script's `--help` lists its options.
