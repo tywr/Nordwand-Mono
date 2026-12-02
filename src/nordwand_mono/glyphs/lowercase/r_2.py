@@ -26,7 +26,7 @@ class LowercaseR2Glyph(Glyph):
             width_ratio=self.width_ratio,
             overshoot_top=True,
         )
-        sx, sy = dc.stroke_x, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         stx = sx * min(1, dc.taper * self.taper)
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         ys = b.y2 - self.loop_y_ratio * b.height
@@ -37,7 +37,7 @@ class LowercaseR2Glyph(Glyph):
         draw_loop(
             pen,
             stx,
-            sy,
+            sx,
             x1,
             ys,
             x2,
@@ -47,7 +47,7 @@ class LowercaseR2Glyph(Glyph):
             quarter="top-left",
         )
         # Top part
-        draw_rect(pen, (x1 + x2) / 2, b.y2 - sy, b.x2, b.y2)
+        draw_rect(pen, (x1 + x2) / 2, b.y2 - sx, b.x2, b.y2)
 
         # Left stem
         draw_rect(pen, xmid - sx / 2, 0, xmid + sx / 2, dc.x_height)
