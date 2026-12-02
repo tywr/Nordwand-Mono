@@ -12,7 +12,7 @@ class RightCurlyBracketGlyph(Glyph):
     peak_ratio = 0.35
     # Width of the curved body, fixed so peak_ratio only sizes the protrusion
     body_ratio = 0.65
-    protusion_stroke_ratio = 1.1
+    protusion_stroke_ratio = 1.0
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

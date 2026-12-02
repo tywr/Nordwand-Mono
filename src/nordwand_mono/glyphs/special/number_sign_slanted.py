@@ -14,19 +14,22 @@ class NumberSignSlantedGlyph(NumberSignGlyph):
     alternative_character_comment = "Number sign with slanted bars"
     # Horizontal run of the slanted bars, ratio of the body width
     slant = 0.16
-    stroke_ratio = 1
+    stroke_x_ratio = 0.8
+    stroke_y_ratio = 1.0
+    stroke_x_dampening = 0.8
+    stroke_y_dampening = 0.8
 
     def draw(self, pen, dc):
         b, xm1, xm2, _, _, y1, y2 = self._geometry(dc)
-        s = self.stroke_ratio * dc.stroke_x
+        sx, sy = self.get_strokes(dc)
         d = self.slant * b.width
         # Horizontal width of a band of perpendicular thickness s
-        delta = s * hypot(d, y2 - y1) / (y2 - y1)
+        delta = sx * hypot(d, y2 - y1) / (y2 - y1)
         for xm in (xm1, xm2):
             x1 = xm - (d + delta) / 2
-            draw_parallelogramm(pen, s, x1, y1, x1 + d + delta, y2)
+            draw_parallelogramm(pen, sx, x1, y1, x1 + d + delta, y2)
 
-        stroke = self.horizontal_bar_stroke(dc)
+        sy = self.horizontal_bar_stroke(dc)
         x1, x2 = self.horizontal_bar_bounds(dc)
         for y in self.horizontal_bar_heights(dc):
-            draw_rect(pen, x1, y - stroke / 2, x2, y + stroke / 2)
+            draw_rect(pen, x1, y - sy / 2, x2, y + sy / 2)
