@@ -16,6 +16,7 @@ class LowercaseRGlyph(LowercaseNGlyph):
     tail_cut_ratio = 0.44
     extra_cut_ratio = 0.2
     thinning = 0.85
+    expand_factor = 0.9
 
     def draw(self, pen, dc):
         b = self.body(dc)

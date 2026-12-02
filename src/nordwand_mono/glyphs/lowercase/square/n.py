@@ -13,6 +13,7 @@ class LowercaseNGlyph(SquareLowercaseGlyph):
             offset=self.offset,
             overshoot_top=True,
             width_ratio=self.width_ratio,
+            expand_factor=self.expand_factor,
         )
 
     def draw(self, pen, dc):
