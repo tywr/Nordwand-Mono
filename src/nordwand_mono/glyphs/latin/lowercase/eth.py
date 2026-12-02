@@ -1,4 +1,4 @@
-from math import cos, sin, pi, degrees
+from math import cos, sin
 from fontTools.misc.transform import Transform
 from fontTools.pens.transformPen import TransformPen
 from nordwand_mono.glyphs.numbers.six import SixGlyph

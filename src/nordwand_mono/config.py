@@ -216,6 +216,7 @@ class DrawConfig(FontConfig):
         uppercase=False,
         min_margin=None,
         expand_factor=1,
+        height_offset = 0
     ):
         """
         Abstraction for storing common metrics relative to the body
@@ -230,7 +231,7 @@ class DrawConfig(FontConfig):
         x1 = self.window_width / 2 - width / 2 - expand_factor * self.stroke_x / 2 + offset
         y1 = 0
         x2 = self.window_width / 2 + width / 2 + expand_factor * self.stroke_x / 2 + offset
-        y2 = getattr(self, height)
+        y2 = getattr(self, height) + height_offset
 
         # For some wide characters (w, m, W, M) we fix a minimum margin
         # for bolder weights
