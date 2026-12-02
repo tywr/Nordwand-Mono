@@ -8,7 +8,8 @@ class GreekLowercasePsiGlyph(SquareLowercaseGlyph):
     unicode = "0x3C8"
     offset = 0
     width_ratio = 1.1
-    stroke_dampening = 0.8
+    stroke_x_ratio = 0.95
+    stroke_x_dampening = 0.75
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -16,9 +17,7 @@ class GreekLowercasePsiGlyph(SquareLowercaseGlyph):
             overshoot_bottom=True,
             width_ratio=self.width_ratio,
         )
-        sx = max(0, self.stroke_dampening * (dc.stroke_x - dc.default_stroke)) + min(
-            dc.default_stroke, dc.stroke_x
-        )
+        sx, sy = self.get_strokes(dc)
         yl = b.y1 + self.loop_ratio * b.height
         ym = (yl + b.y1) / 2
 
@@ -26,7 +25,7 @@ class GreekLowercasePsiGlyph(SquareLowercaseGlyph):
         draw_loop(
             pen,
             sx,
-            dc.stroke_y,
+            sy,
             b.x1,
             b.y1,
             b.x2,

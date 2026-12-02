@@ -12,9 +12,9 @@ class RightDescenderGlyph:
     right_offset = 0.12  # Room for the descender, relative to the body width
     descent_ratio = 0.75
     base_kwargs = {}  # Passed to the base draw, e.g. {"draw_descender": False}
-    # Thin the descender at heavy weights, like the stems of Ш and Ж
+    # Draw the descender with the glyph's own strokes (`get_strokes`), thinned
+    # at heavy weights like the stems of Ш and Ж
     damp_descender = False
-    descender_stroke_dampening = 0.8
 
     def draw(self, pen, dc):
         width_ratio, offset = self.width_ratio, self.offset
@@ -26,12 +26,11 @@ class RightDescenderGlyph:
             super().draw(pen, dc, **self.base_kwargs)
         finally:
             self.width_ratio, self.offset = width_ratio, offset
-        sx = dc.stroke_x * getattr(self, "stroke_x_ratio", 1)
         if self.damp_descender:
-            sx = max(0, self.descender_stroke_dampening * (sx - dc.default_stroke)) + min(
-                dc.default_stroke, sx
-            )
-        sy = dc.stroke_y * getattr(self, "stroke_y_ratio", 1)
+            sx, sy = self.get_strokes(dc)
+        else:
+            sx = dc.stroke_x * getattr(self, "stroke_x_ratio", 1)
+            sy = dc.stroke_y * getattr(self, "stroke_y_ratio", 1)
         draw_right_descender(
             pen, sx, sy, rx - sx, b.x2, self.descent_ratio * dc.descent
         )

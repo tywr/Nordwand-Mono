@@ -11,7 +11,8 @@ class GreekUppercasePsiGlyph(UppercaseUGlyph):
     arch_raise_ratio = 0.22
     width_ratio = 1.16
     inner_stroke_ratio = 1.3
-    stroke_dampening = 0.8
+    stroke_x_ratio = 0.95
+    stroke_x_dampening = 0.75
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -20,13 +21,10 @@ class GreekUppercasePsiGlyph(UppercaseUGlyph):
             width_ratio=self.width_ratio,
             uppercase=True,
         )
+        sx, sy = self.get_strokes(dc)
         y1 = b.y1 + self.arch_raise_ratio * b.height
         h = b.y2 - y1
         y2 = y1 + self.loop_ratio * h
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
         hx = self.hx_ratio * b.hx
         hy = self.hy_ratio * b.hy * self.loop_ratio * h / b.height
         draw_loop(pen, sx, sy, b.x1, y1, b.x2, y2, hx, hy, cut="top")
