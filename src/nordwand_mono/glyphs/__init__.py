@@ -36,6 +36,8 @@ class Glyph(ABC):
     # Extra cut ratio
     extra_cut_ratio = 0.66
     thinning = 1
+    # Expand factor
+    expand_factor = 1
 
     @abstractmethod
     def draw(self, pen, dc) -> None: ...

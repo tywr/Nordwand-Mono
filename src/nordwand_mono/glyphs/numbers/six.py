@@ -9,17 +9,18 @@ class SixGlyph(NumberGlyph):
     unicode = "0x36"
     offset = 5
     loop_ratio = 0.64
-    taper = 0.3
+    taper_shift = 12
     cap_x = 0.69
     joint_x = 1.4
     stroke_ratio = 1.0
-    stroke_dampening = 1.0
     control_coef_1 = 0.66
     control_coef_2 = 0.15
     offset_coef_1 = 0.11
-    offset_coef_2 = 0.45
+    offset_coef_2 = 0.3
     spine_junction = 0.7
     spine_k_ratio = 0.75
+    stroke_x_dampening = 0.8
+    stroke_dampening = 0.8
 
     def body(self, dc):
         return dc.body_bounds(
@@ -39,6 +40,7 @@ class SixGlyph(NumberGlyph):
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         xo = self.offset_coef_2 * (sx - dc.default_stroke)
         yo = self.offset_coef_1 * (sx - dc.default_stroke)
+        taper = self.taper_shift / (1 + sx)
 
         ymid = b.y1 + self.loop_ratio * b.height + yo
         xc = b.x1 + self.cap_x * b.width + xo
@@ -56,7 +58,7 @@ class SixGlyph(NumberGlyph):
             ymid,
             hx,
             hy * (ymid - b.y1) / b.height,
-            taper=self.taper * dc.taper,
+            taper=taper,
             side="left",
             cut="bottom",
         )
