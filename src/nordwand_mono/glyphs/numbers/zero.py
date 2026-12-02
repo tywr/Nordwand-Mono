@@ -9,7 +9,7 @@ class ZeroGlyph(NumberGlyph):
     offset = 0
     slash = 0.2
     width_ratio = 1.06
-    dot_ratio = 1.5
+    dot_ratio = 1.3
     hx_ratio = 0.9
     hy_ratio = 1
     hm_ratio = 0.05
