@@ -567,8 +567,8 @@ stroke_y: 70</pre>
     </div>
     <div class="feature">
       <h2>Minimal Ligatures</h2>
-      <p style="font-variant-ligatures: none">Ligatures are a bad thing right? Only -&gt;, =&gt; and &lt;- join by default. Continuous lines and arrows like <span style="white-space: nowrap">--->,</span> ===> or ### are opt-in, through the dlig feature for crisp code comments.</p>
-      <div class="feature-sample"><span>-&gt; =&gt;</span> <span style="font-feature-settings: 'dlig' 1">---> ===> ####</span></div>
+      <p style="font-variant-ligatures: none">Ligatures are a bad thing, right? The only ones are the arrows -&gt;, =&gt; and &lt;-, which join through the ss02 feature. Continuous lines like <span style="white-space: nowrap">----,</span> ==== or #### are opt-in through the dlig feature, for crisp code comments, and with ss02 they extend the arrows: <span style="white-space: nowrap">---&gt;,</span> ===&gt;.</p>
+      <div class="feature-sample"><span style="font-feature-settings: 'ss02' 1">-&gt; =&gt; &lt;-</span> <span style="font-feature-settings: 'ss02' 1, 'dlig' 1">---&gt; ===&gt; ####</span></div>
     </div>
     <div class="feature">
       <h2>Free and Open Source</h2>

@@ -23,7 +23,7 @@ class TwoGlyph(NumberGlyph):
     unicode = "0x32"
     offset = 0
     diag_stroke_ratio = 0.92
-    diag_dampening_ratio = 0.85
+    diag_dampening_ratio = 0.75
     width_ratio = 1.04
     loop_y_left_ratio = 0.6
     loop_y_right_ratio = 0.55
@@ -102,4 +102,4 @@ class TwoGlyph(NumberGlyph):
         
         # Bottom bar
         draw_rect(pen, xb1, 0, b.x2, yb1)
-        draw_rect(pen, xb1 + spine.delta / 2, 0, b.x2, sy)
+        draw_rect(pen, xb1 + spine.delta / 2, 0, b.x2, dc.stroke_y)

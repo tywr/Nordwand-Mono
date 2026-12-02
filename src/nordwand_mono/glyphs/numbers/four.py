@@ -7,16 +7,16 @@ class FourGlyph(NumberGlyph):
     name = "four"
     unicode = "0x34"
     offset = 10
-    diag_stroke_dampening = 1
     slant_ratio = 0.8
     horizontal_ratio = 0.735
     vertical_ratio = 0.34
     mid_bar_ratio = 0.61
     width_ratio = 1.16
-    stroke_x_dampening = 0.8
     slant_offset_coef = 0.1
     vertical_offset_coef = 0.45
     horizontal_offset_coef = -0.35
+    diag_stroke_dampening = 0.85
+    stroke_x_dampening = 0.85
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -39,7 +39,7 @@ class FourGlyph(NumberGlyph):
         draw_parallelogramm(pen, s, b.x1, ymid, xtop - sx / 2, b.y2)
 
         # Horizontal line
-        draw_rect(pen, b.x1, ymid - sy, b.x2, ymid)
+        draw_rect(pen, b.x1, ymid - dc.stroke_y, b.x2, ymid)
 
         # Vertical line
         draw_rect(pen, xmid - sx / 2, b.y1, xmid + sx / 2, ybar)

@@ -14,7 +14,9 @@ class EightGlyph(NumberGlyph):
     hy_ratio = 0.9
     width_ratio = 1.08
     middle_offset_coef = 0.0
-    stroke_y_dampening = 0.8
+    stroke_x_dampening = 0.85
+    stroke_y_dampening = 0.9
+    thinning = 0.85
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

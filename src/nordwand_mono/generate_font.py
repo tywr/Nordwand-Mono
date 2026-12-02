@@ -491,8 +491,9 @@ def build_gsub(glyph_names, ligature_glyphs, alternate_glyphs, cmap):
     def in_order(names):
         return sorted(names, key=glyph_order.get)
 
-    def add_single_pass(mapping, backtrack, lookahead):
-        # Chain lookup applying `mapping` to one glyph in its context
+    def add_single_pass(mapping, backtrack, lookahead, indices=None):
+        # Chain lookup applying `mapping` to one glyph in its context, added
+        # to `indices` (by default the infinite ligatures' feature)
         nested_subst = SingleSubst()
         nested_subst.mapping = mapping
         nested_lookup = Lookup()
@@ -518,10 +519,15 @@ def build_gsub(glyph_names, ligature_glyphs, alternate_glyphs, cmap):
             )
         ]
         chain_lookup.SubTableCount = 1
-        infinite_lookup_indices.append(len(lookups))
+        if indices is None:
+            indices = infinite_lookup_indices
+        indices.append(len(lookups))
         lookups.append(chain_lookup)
 
     infinite_lookup_indices = []
+    # Run heads (e.g. `<` of `<==`) draw an arrow head, so they have the
+    # features of their arrow rather than the infinite ligatures' one
+    run_head_lookup_indices = {}
 
     def add_opener_passes():
         # After the start pass, so a run head (e.g. `<`) only opens a run of
@@ -533,9 +539,15 @@ def build_gsub(glyph_names, ligature_glyphs, alternate_glyphs, cmap):
             openers = openers_by_source.get(source_name, [])
             heads = [o for o in openers if isinstance(o, RunHeadForm)]
             if heads:
+                indices = []
                 add_single_pass(
-                    {h.replaces: h.name for h in heads}, [], [in_order([start] + closers)]
+                    {h.replaces: h.name for h in heads},
+                    [],
+                    [in_order([start] + closers)],
+                    indices,
                 )
+                for tag in ligature_feature_tags(heads[0].source):
+                    run_head_lookup_indices.setdefault(tag, []).extend(indices)
             right_joined = [o for o in openers if isinstance(o, JoinedLigatureForm)]
             if right_joined:
                 add_single_pass(
@@ -582,6 +594,8 @@ def build_gsub(glyph_names, ligature_glyphs, alternate_glyphs, cmap):
     if infinite_lookup_indices:
         for tag in ligature_feature_tags(infinite_forms[0]):
             add_feature(tag, infinite_lookup_indices)
+    for tag, lookup_indices in sorted(run_head_lookup_indices.items()):
+        add_feature(tag, lookup_indices)
 
     gsub.LookupList = LookupList()
     gsub.LookupList.LookupCount = len(lookups)

@@ -10,3 +10,5 @@ class NumberGlyph(Glyph, ABC):
     stroke_y_ratio = 1.00
     hx_ratio = 0.9
     hy_ratio = 0.9
+    stroke_x_dampening = 0.9
+    stroke_y_dampening = 0.95

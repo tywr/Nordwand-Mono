@@ -8,10 +8,8 @@ class ZeroGlyph(NumberGlyph):
     unicode = "0x30"
     offset = 0
     slash = 0.2
-    width_ratio = 1.06
+    width_ratio = 1.08
     dot_ratio = 1.3
-    hx_ratio = 0.9
-    hy_ratio = 1
     hm_ratio = 0.05
     x_offset = 0.1
     y_offset = 0.4

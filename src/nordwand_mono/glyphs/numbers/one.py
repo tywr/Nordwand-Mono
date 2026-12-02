@@ -13,6 +13,8 @@ class OneGlyph(NumberGlyph):
     rl_ratio = 0.51
     branch_shift_ratio = -0.75
     serif = True
+    stroke_x_dampening = 1
+    stroke_y_dampening = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

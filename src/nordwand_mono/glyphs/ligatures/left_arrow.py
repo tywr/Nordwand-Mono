@@ -12,10 +12,7 @@ class LeftArrowGlyph(LigatureGlyph):
 
     name = "left_arrow_liga"
     components = ["less_than_sign", "hyphen_minus"]
-    feature_tags = (
-        "liga",
-        "ss02",
-    )
+    feature_tags = ("ss02",)
     number_characters = 2
     joinable_right = True
     mirrored_class = RightArrowGlyph

@@ -19,7 +19,8 @@ class SixGlyph(NumberGlyph):
     offset_coef_2 = 0.3
     spine_junction = 0.7
     spine_k_ratio = 0.75
-    stroke_x_dampening = 0.8
+    stroke_x_dampening = 0.85
+    stroke_y_dampening = 0.85
     stroke_dampening = 0.8
 
     def body(self, dc):
