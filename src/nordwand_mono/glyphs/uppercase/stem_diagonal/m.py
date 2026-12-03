@@ -10,13 +10,13 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
     name = "uppercase_m"
     unicode = "0x4D"
     offset = 0
-    overlap = 0.5
+    overlap = 0.25
     mid_overlap = 0.25
     section_height = 1.0
     inner_height = 0.25
     width_ratio = 1.18
-    stroke_x_ratio = 0.92
-    stroke_x_dampening = 0.9
+    stroke_x_ratio = 0.95
+    stroke_x_dampening = 0.75
     inner_stroke_ratio = 0.88
     inner_stroke_dampening = 0.5
     ink_traps = True
