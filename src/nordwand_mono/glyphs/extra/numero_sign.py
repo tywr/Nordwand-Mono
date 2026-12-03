@@ -24,8 +24,9 @@ class NumeroSignGlyph(UppercaseGlyph):
         # The counter keeps its size and the ring grows with the stroke
         s = self.ring_stroke_ratio * dc.stroke_x
         ring = self.counter_ratio * dc.window_width + 2 * s
-        x1 = margin + self.offset
-        x2 = dc.window_width - margin + self.offset
+        offset = dc.weighted(self.offset)
+        x1 = margin + offset
+        x2 = dc.window_width - margin + offset
 
         # Ring, its top on the cap height and its right side on the margin.
         # Handles scaled from the lowercase o bowl to the ring's size.

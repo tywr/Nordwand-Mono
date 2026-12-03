@@ -12,11 +12,11 @@ class LowercaseYGlyph(Glyph):
     name = "lowercase_y"
     unicode = "0x79"
     offset = 0
-    width_ratio = 1.12
+    width_ratio = 1.09
     lower_section_height = 1.0
-    stroke_x_ratio = 1.02
-    stroke_x_dampening = 1.0
-    expand_factor = 1.3
+    stroke_x_ratio = 0.95
+    stroke_x_dampening = 1.2
+    expand_factor = 1.45
     crossing_height = 0.05
 
     def tail_end(self, dc):

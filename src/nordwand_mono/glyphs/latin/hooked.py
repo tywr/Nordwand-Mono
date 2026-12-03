@@ -35,7 +35,7 @@ class OuterHookedGlyph:
         width_ratio, offset = self.width_ratio, self.offset
         shift = dc.width * width_ratio * (1 - self.hook_scale) / 2
         self.width_ratio = width_ratio * self.hook_scale
-        self.offset = offset + (shift if self.hook_side == "left" else -shift)
+        self.offset = dc.weighted(offset) + (shift if self.hook_side == "left" else -shift)
         try:
             super().draw(pen, dc)
             self.draw_hook(pen, dc)
@@ -74,7 +74,7 @@ class EdgeHookedGlyph(OuterHookedGlyph):
         else:
             x1, x2, edge = b.x1, b.x2 - room, b.x2
         self.width_ratio = (x2 - x1 - dc.stroke_x) / dc.width
-        self.offset = offset + (x1 + x2 - b.x1 - b.x2) / 2
+        self.offset = dc.weighted(offset) + (x1 + x2 - b.x1 - b.x2) / 2
         try:
             super(OuterHookedGlyph, self).draw(pen, dc, **self.base_kwargs)
             self.draw_hook(pen, dc, edge)

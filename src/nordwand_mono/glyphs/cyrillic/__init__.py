@@ -21,7 +21,7 @@ class RightDescenderGlyph:
         b = dc.body_bounds(offset=offset, width_ratio=width_ratio)
         rx = b.x2 - self.right_offset * b.width
         self.width_ratio = (rx - b.x1 - dc.stroke_x) / dc.width
-        self.offset = offset + (rx - b.x2) / 2
+        self.offset = dc.weighted(offset) + (rx - b.x2) / 2
         try:
             super().draw(pen, dc, **self.base_kwargs)
         finally:

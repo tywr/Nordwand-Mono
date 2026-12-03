@@ -43,7 +43,7 @@ class TradeMarkSignGlyph(Glyph):
 
         gap = self.gap * dc.window_width
         total = sum(s * (x2 - x1) for _, (x1, _, x2, _) in letters) + gap
-        x = (dc.window_width - total) / 2 + self.offset
+        x = (dc.window_width - total) / 2 + dc.weighted(self.offset)
         for rec, (x1, _, x2, y2) in letters:
             t = Transform(s, 0, 0, s, x - s * x1, dc.cap - s * y2)
             rec.replay(TransformPen(pen, t))

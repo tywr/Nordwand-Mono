@@ -32,7 +32,7 @@ class GreekLowercaseDeltaGlyph(SixGlyph):
         # The rotation mirrors the offset around the middle of the cell, so
         # draw the 6 on the other side
         offset = self.offset
-        self.offset = -offset
+        self.offset = -dc.weighted(offset)
         try:
             rotate = Transform(-1, 0, 0, 1, dc.window_width, 0)
             super().draw(TransformPen(pen, rotate), dc)

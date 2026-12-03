@@ -9,13 +9,13 @@ class LowercaseXGlyph(Glyph):
     name = "lowercase_x"
     unicode = "0x78"
     offset = 0
-    width_ratio = 1.05
+    width_ratio = 1.00
     inner_section_height = 0.8
-    inner_section_width = 0.45
+    inner_section_width = 1.0
     top_width_ratio = 1
-    expand_factor=1.2
-    stroke_x_ratio = 1.05
-    stroke_x_dampening = 1.0
+    expand_factor=1.5
+    stroke_x_ratio = 0.85
+    stroke_x_dampening = 1.3
 
     def draw(self, pen, dc):
         b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio, expand_factor=self.expand_factor)

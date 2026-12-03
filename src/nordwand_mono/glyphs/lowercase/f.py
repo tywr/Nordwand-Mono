@@ -11,7 +11,7 @@ class LowercaseFBase(Glyph):
     left into the descender ("hook")."""
 
     unicode = "0x66"
-    offset = -40
+    offset = {400: -40, 700: -38}
     rl_ratio = 0.57
     width_ratio = 1.2
     low_bar = False

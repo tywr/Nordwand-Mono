@@ -28,7 +28,7 @@ class OrdinalIndicatorGlyph(Glyph):
             self.source,
             self.scale,
             self.stroke_ratio,
-            dc.window_width / 2 + self.offset,
+            dc.window_width / 2 + dc.weighted(self.offset),
             self.top_ratio * dc.cap,
         )
 

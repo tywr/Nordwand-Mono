@@ -7,8 +7,8 @@ With --rebuild (`make lab`), a background loop watches the .py sources: when
 one changes, the OTF fonts are rebuilt, then /events tells the open pages,
 which load the new fonts in place. A request under /fonts/otf/ waits for a
 build in progress. A failed build answers 500 with its traceback.
-/offsets.json?italic=0|1 gives each glyph's `offset` in the sources, which
-the font does not keep, for the gallery.
+/offsets.json?italic=0|1&weight=W gives each glyph's `offset` in the
+sources at that weight, which the font does not keep, for the gallery.
 """
 
 import functools
@@ -20,6 +20,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 
 import nordwand_mono
 
@@ -34,15 +35,17 @@ FAILED = None
 BUILDS = 0
 ANNOUNCED = 0
 REBUILT = threading.Condition()
-# (BUILDS, italic) -> JSON of the glyph offsets
+# (BUILDS, italic, weight) -> JSON of the glyph offsets
 OFFSETS = {}
 # A fresh interpreter, for the sources as they are now
 OFFSETS_SCRIPT = """
 import json, sys
+from nordwand_mono.config import weighted
 from nordwand_mono.generate_font import discover_glyphs, select_style_glyphs
 active, _ = select_style_glyphs(discover_glyphs(), sys.argv[1] == "1")
+offsets = {g.name: weighted(g.offset, int(sys.argv[2])) for g in active}
 # ponytail: a composed glyph on a composed base has no plain offset, left out
-print(json.dumps({g.name: g.offset for g in active if isinstance(g.offset, (int, float))}))
+print(json.dumps({k: v for k, v in offsets.items() if isinstance(v, (int, float))}))
 """
 log = logging.getLogger("serve")
 
@@ -108,18 +111,19 @@ class RebuildHandler(NoCacheHandler):
         if path == "/events":
             return self.events()
         if path == "/offsets.json":
-            return self.offsets("italic=1" in self.path)
+            query = urllib.parse.parse_qs(self.path.partition("?")[2])
+            return self.offsets(query.get("italic") == ["1"], int(query.get("weight", ["400"])[0]))
         error = path.startswith("/fonts/otf/") and ensure_built()
         if error:
             self.send_error(500, "Build failed", error)
             return
         super().do_GET()
 
-    def offsets(self, italic):
-        key = (BUILDS, italic)
+    def offsets(self, italic, weight):
+        key = (BUILDS, italic, weight)
         if key not in OFFSETS:
             run = subprocess.run(
-                [sys.executable, "-c", OFFSETS_SCRIPT, "1" if italic else "0"],
+                [sys.executable, "-c", OFFSETS_SCRIPT, "1" if italic else "0", str(weight)],
                 cwd=ROOT,
                 capture_output=True,
             )

@@ -105,7 +105,7 @@ uv run python -m nordwand_mono.scripts.glyph_colour uppercase_m \
     --set inner_stroke_ratio=0.75 -w 300,400,700 --ref "ext-fonts/JetBrainsMono-{style}.ttf"
 ```
 
-The previewer can also show the ink density of a text straight from the glyph classes, without building. `--heatmap` blurs the outlines over SIGMA units (40 by default) and colours only what is darker than the darkest point of `n`; `--heatmap-ref-value` sets another reference character, or a density between 0 and 1:
+The previewer can also show the ink density of a text straight from the glyph classes, without building. `--heatmap` blurs the outlines over SIGMA units (40 by default) and colours only what is darker than the darkest point of `t`, where its bar crosses the stem; `--heatmap-ref-value` sets another reference character, or a density between 0 and 1:
 
 ```sh
 uv run python -m nordwand_mono.visualize -t "nMWm#n" --heatmap

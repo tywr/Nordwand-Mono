@@ -1,4 +1,5 @@
 import dataclasses
+from bisect import bisect_right
 from dataclasses import dataclass
 from nordwand_mono.utils.bounds import BodyBounds
 
@@ -93,6 +94,22 @@ WEIGHT_NAMES = {
 }
 
 
+def weighted(value, w):
+    """`value` at weight `w`: a number as is, or a {weight: value} dict
+    linearly interpolated between its weights, and held at its first and last
+    values beyond them, e.g. {400: 100, 700: 80} gives 100 at 100 and 90 at 550."""
+    if not isinstance(value, dict):
+        return value
+    ws = sorted(value)
+    if w <= ws[0]:
+        return value[ws[0]]
+    if w >= ws[-1]:
+        return value[ws[-1]]
+    i = bisect_right(ws, w)
+    a, b = ws[i - 1], ws[i]
+    return value[a] + (w - a) / (b - a) * (value[b] - value[a])
+
+
 def weight_name(w):
     """Style name of weight `w`: its config `name`, else the standard one."""
     name = FontConfig.weights.get(w, {}).get("name") or WEIGHT_NAMES.get(w)
@@ -126,6 +143,8 @@ class DrawConfig(FontConfig):
     h_overshoot: int = FontConfig.h_overshoot
 
     italic: bool = False
+    # For the values set per weight, see `weighted`
+    font_weight: int = 400
 
     @classmethod
     def weight(cls, w=400):
@@ -134,7 +153,6 @@ class DrawConfig(FontConfig):
         Each metric is tabulated at the weights in `ws`; weights in between
         are linearly interpolated.
         """
-        from bisect import bisect_right
 
         ws = [100, 200, 300, 375, 400, 450, 500, 600, 700]
         widths = [390, 380, 370, 362, 360, 359, 355, 350, 345]
@@ -179,6 +197,7 @@ class DrawConfig(FontConfig):
             square_corner_gx=cls.square_corner_gx,
             square_corner_gy=cls.square_corner_gy,
             accent_width=accent_width,
+            font_weight=w,
         )
 
     @classmethod
@@ -194,7 +213,12 @@ class DrawConfig(FontConfig):
             if key != "name":
                 setattr(dc, key, value)
         dc.italic = italic
+        dc.font_weight = w
         return dc
+
+    def weighted(self, value):
+        """`value` at this weight: a number, or a {weight: value} dict."""
+        return weighted(value, self.font_weight)
 
     @classmethod
     def for_italic(cls):
@@ -228,6 +252,7 @@ class DrawConfig(FontConfig):
         For most capital letters, it's a centered rectangle of length
         `width` and height `ascent`.
         """
+        offset = self.weighted(offset)
         width = self.width * width_ratio
         if height not in ["x_height", "ascent", "cap"]:
             raise ValueError(f"Value {height} should be `x_height`, `ascent` or `cap`")

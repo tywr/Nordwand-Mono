@@ -6,9 +6,9 @@ from nordwand_mono.draw.square_corner import draw_square_corner
 class LowercaseLGlyph(Glyph):
     name = "lowercase_l"
     unicode = "0x6C"
-    offset = -11
-    width_ratio = 1.16
-    mid_ratio = 0.45
+    offset = {400: -11, 700: -5}
+    width_ratio = 1.34
+    mid_ratio = 0.455
     expand_factor = 0.5
 
     def stem_center(self, dc):
@@ -19,7 +19,7 @@ class LowercaseLGlyph(Glyph):
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
-            offset=self.offset, height="ascent", width_ratio=self.width_ratio
+            offset=self.offset, height="ascent", width_ratio=self.width_ratio, expand_factor=self.expand_factor
         )
         ym4 = b.y1 + b.height / 4
         xmid = self.stem_center(dc)

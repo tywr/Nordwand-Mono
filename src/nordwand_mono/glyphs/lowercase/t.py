@@ -12,9 +12,9 @@ from nordwand_mono.draw.polygon import draw_polygon
 class LowercaseTGlyph(Glyph):
     name = "lowercase_t"
     unicode = "0x74"
-    offset = -50
-    width_ratio = 1.2
-    rl_ratio = 0.58
+    offset = {400: -50, 700: -44}
+    width_ratio = 1.24
+    rl_ratio = 0.57
     up_ratio = 0.39
     # Angle of the cut at the top of the stem, in degrees from the horizontal
     cut_angle = 35
@@ -22,7 +22,7 @@ class LowercaseTGlyph(Glyph):
     # bar; the stem stays on the body's center, see `cross_bar_stem`
     terminal_offset = 0
     centered_stem = True
-    expand_factor = 0.5
+    expand_factor = 0.4
     accent_x_offset = 100
 
     def draw(self, pen, dc):

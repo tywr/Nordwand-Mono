@@ -7,8 +7,6 @@ class LowercaseSGlyph(Glyph):
     unicode = "0x73"
     offset = 0
     width_ratio = 0.95
-    stroke_x_ratio = 1.01
-    stroke_y_ratio = 1.00
     hx_ratio = 1
     hy_ratio = 1
     mid_height = 0.508
@@ -17,11 +15,14 @@ class LowercaseSGlyph(Glyph):
     thinning = 0.85
     left_offset = 0.04
     right_offset = 0.03
-    curve_thinning = 0.018
-    curve_shift_ratio = 0.000
+    curve_thinning = 0.022
+    curve_shift_ratio = 0.002
+    curve_thinning_shift_ratio = 0.07
     curve_ratio = 2.2
+    stroke_x_ratio = 1.00
+    stroke_y_ratio = 1.00
     stroke_x_dampening = 1
-    stroke_y_dampening = 0.7
+    stroke_y_dampening = 0.8
     ending_hx_ratio = 1.15
     extra_cut_ratio = 0.2
 
@@ -49,9 +50,11 @@ class LowercaseSGlyph(Glyph):
         hxt = (1 - self.left_offset - self.right_offset) * hx
         ym1 = (b.y2 + ymid - sy / 2) / 2
         ym2 = (b.y1 + ymid + sy / 2) / 2
-        th = self.curve_thinning * b.height
+        tho = self.curve_thinning_shift_ratio * (sx - dc.default_stroke)
+        th = self.curve_thinning * b.height + tho
         ro = self.curve_shift_ratio * max(0, sx - dc.default_stroke)
         r = self.curve_ratio + ro
+        print(r)
 
         thx, thy, tihx, tihy = draw_corner(
             pen,

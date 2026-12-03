@@ -420,7 +420,7 @@ def visualize_text(
     italic=False,
     variants=None,
     heatmap=None,
-    heatmap_ref="n",
+    heatmap_ref="t",
 ):
     if dc is None:
         dc = DrawConfig()
@@ -637,10 +637,10 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--heatmap-ref-value",
-        default="n",
+        default="t",
         metavar="CHAR|DENSITY",
         help="Heatmap baseline, shown only above it: the darkest density of "
-        "this character (default 'n'), or a density between 0 and 1",
+        "this character (default 't', the darkest where its bar crosses the stem), or a density between 0 and 1",
     )
     parser.add_argument(
         "-v",

@@ -31,7 +31,7 @@ class CircledSignGlyph(Glyph):
         d = (1 - 2 * self.margin) * w
         sx, sy = self.ring_ratio * dc.stroke_x, self.ring_ratio * dc.stroke_y
         ys = self.y_start * dc.x_height
-        cx, cy = w / 2 + self.offset, (ys + dc.cap) / 2
+        cx, cy = w / 2 + dc.weighted(self.offset), (ys + dc.cap) / 2
         draw_loop(
             pen,
             sx,

@@ -190,10 +190,11 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
     }
   }
 
-  // Each glyph's `offset` in the sources, from serve.py: the font has none
+  // Each glyph's `offset` in the sources at this weight, from serve.py: the
+  // font has none
   let offsets = {};
   async function load(rebuilt) {
-    const sources = fetch(`/offsets.json?italic=${+form.italic.checked}&v=${version}`)
+    const sources = fetch(`/offsets.json?italic=${+form.italic.checked}&weight=${form.weight.value}&v=${version}`)
       .then(r => r.ok ? r.json() : {}).catch(() => ({}));
     try {
       font = await loadFont(form.weight.value, form.italic.checked);
