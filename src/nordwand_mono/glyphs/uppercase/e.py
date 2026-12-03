@@ -5,7 +5,7 @@ from nordwand_mono.draw.rect import draw_rect
 class UppercaseEGlyph(UppercaseGlyph):
     name = "uppercase_e"
     unicode = "0x45"
-    offset = 14
+    offset = {400: 3, 700: 5}
     upper_bar_ratio = 1
     mid_bar_ratio = 0.96
     mid_ratio = 0.51

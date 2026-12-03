@@ -5,7 +5,7 @@ from nordwand_mono.draw.corner import draw_corner
 class UppercaseSGlyph(UppercaseGlyph):
     name = "uppercase_s"
     unicode = "0x53"
-    offset = 4
+    offset = 0
     hx_ratio = 1
     hy_ratio = 1
     mid_height = 0.51

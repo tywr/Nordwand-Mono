@@ -7,6 +7,7 @@ from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 class UppercaseRGlyph(BowlUppercaseGlyph):
     name = "uppercase_r"
     unicode = "0x52"
+    offset = {400: 12, 700: 14}
     loop_ratio = 0.605
     loop_width = 0.96
     branch_start = 0.46

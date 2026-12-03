@@ -8,7 +8,7 @@ from nordwand_mono.draw.loop import draw_loop
 class UppercaseGGlyph(RoundUppercaseGlyph):
     name = "uppercase_g"
     unicode = "0x47"
-    offset = 10
+    offset = 1
     opening1 = 0.51
     xmid_ratio = 0.53
     stroke_x_right_dampening = 0.7
@@ -17,6 +17,7 @@ class UppercaseGGlyph(RoundUppercaseGlyph):
     mid_shift_coef = 0.2
     stroke_x_ratio = 1.0
     stroke_x_dampening = 0.95
+    extra_cut_ratio = 0.3
 
 
     def draw(self, pen, dc):

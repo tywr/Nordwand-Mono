@@ -5,7 +5,7 @@ from nordwand_mono.glyphs.uppercase import UppercaseGlyph
 class BowlUppercaseGlyph(UppercaseGlyph, ABC):
     """B, D, P, R: a stem on the left, closed by bowls on its right"""
 
-    offset = 10
+    offset = 11
     width_ratio = 1.01
     height = "cap"
     hx_ratio = 1

@@ -54,7 +54,6 @@ class LowercaseSGlyph(Glyph):
         th = self.curve_thinning * b.height + tho
         ro = self.curve_shift_ratio * max(0, sx - dc.default_stroke)
         r = self.curve_ratio + ro
-        print(r)
 
         thx, thy, tihx, tihy = draw_corner(
             pen,

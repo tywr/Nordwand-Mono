@@ -8,7 +8,7 @@ from booleanOperations.booleanGlyph import BooleanGlyph
 class UppercaseCGlyph(RoundUppercaseGlyph):
     name = "uppercase_c"
     unicode = "0x43"
-    offset = 6
+    offset = 4
     opening1 = 0.29
     width_ratio = 0.99
     accent_x_offset = 4

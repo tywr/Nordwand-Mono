@@ -6,7 +6,7 @@ from nordwand_mono.draw.loop import draw_loop
 class UppercaseJGlyph(UppercaseGlyph):
     name = "uppercase_j"
     unicode = "0x4A"
-    offset = -15
+    offset = {400: -9, 700: -4}
     cap_ratio = 0.85
     hx_ratio = 1
     hy_ratio = 0.45

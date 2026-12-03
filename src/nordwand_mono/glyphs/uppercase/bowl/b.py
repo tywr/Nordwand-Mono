@@ -6,10 +6,11 @@ from nordwand_mono.draw.rect import draw_rect
 class UppercaseBGlyph(BowlUppercaseGlyph):
     name = "uppercase_b"
     unicode = "0x42"
-    upper_ratio = 0.88  # Upper loop width as a fraction of the lower loop width
+    upper_ratio = 0.88
     mid_ratio = 0.515
     mid_stroke_ratio = 0.98
     stroke_y_dampening = 0.8
+    offset = 12
 
     def draw(self, pen, dc):
         b = self.body(dc)

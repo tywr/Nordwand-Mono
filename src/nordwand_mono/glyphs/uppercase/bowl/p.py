@@ -6,7 +6,7 @@ from nordwand_mono.draw.rect import draw_rect
 class UppercasePGlyph(BowlUppercaseGlyph):
     name = "uppercase_p"
     unicode = "0x50"
-    offset = 17
+    offset = 8
     loop_ratio = 0.645
     hy_ratio = 1
 

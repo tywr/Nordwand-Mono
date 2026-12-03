@@ -9,7 +9,7 @@ from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 class UppercaseKGlyph(UppercaseGlyph):
     name = "uppercase_k"
     unicode = "0x4B"
-    offset = 50
+    offset = {400: 42, 700: 37}
     width_ratio = 1.05
     branch_ratio = 0.65
     mid_ratio = 0.55

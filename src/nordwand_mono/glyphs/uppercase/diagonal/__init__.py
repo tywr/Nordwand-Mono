@@ -13,7 +13,7 @@ class DiagonalUppercaseGlyph(UppercaseGlyph, ABC):
     overlap = 0.33
     section_height = 1.0
     expand_factor=1.2
-    stroke_x_dampening = 0.95
+    stroke_x_dampening = 1.0
 
     def body(self, dc):
         return dc.body_bounds(

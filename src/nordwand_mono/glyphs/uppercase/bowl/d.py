@@ -10,6 +10,7 @@ class UppercaseDGlyph(BowlUppercaseGlyph):
     offset = 5
     accent_x_offset = -40
     width_ratio = 1.04
+    offset = 10
 
     def draw(self, pen, dc):
         b = self.body(dc)
