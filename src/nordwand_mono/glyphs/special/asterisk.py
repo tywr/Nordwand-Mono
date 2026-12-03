@@ -8,10 +8,10 @@ class AsteriskGlyph(Glyph):
     unicode = "0x2A"
     offset = 0
     width_ratio = 1.31
-    stroke_x_ratio = 1.0
+    stroke_x_ratio = 1.2
     stroke_x_dampening = 0.7
     # Width of the bars at the center, relative to their ends
-    taper = 0.5
+    taper = 0.36
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

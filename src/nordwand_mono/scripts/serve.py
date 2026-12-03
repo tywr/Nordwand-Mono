@@ -1,7 +1,7 @@
 """Serve a directory (docs/ by default) locally, telling the browser not to
 cache anything so a rebuilt font shows on a plain reload (the font files keep
-the same names). `make lab` serves the repo root on its own port, for its
-index.html, lab/ and gallery/ to load fonts/.
+the same names). `make lab` serves the repo root on its own port, for lab/
+and gallery/ to load fonts/, with lab/home.html at /.
 
 With --rebuild (`make lab`), a background loop watches the .py sources: when
 one changes, the OTF fonts are rebuilt, then /events tells the open pages,
@@ -108,6 +108,9 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 class RebuildHandler(NoCacheHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path == "/":
+            # The menu lives with the lab, the repo root has none
+            self.path = "/lab/home.html"
         if path == "/events":
             return self.events()
         if path == "/offsets.json":

@@ -7,16 +7,16 @@ from nordwand_mono.draw.spine import draw_spine
 class AmpersandGlyph(Glyph):
     name = "ampersand"
     unicode = "0x26"
-    width_ratio = 1.7
-    offset = -5
+    width_ratio = 1.58
+    offset = {400: -6, 700: -14}
 
     opening1 = 0.5
     opening2 = 0.75
-    stroke_x_dampening = 0.7
-    stroke_y_dampening = 0.6
-    stroke_ratio = 0.95
-    stroke_dampening = 0.6
-    thinning = 0.8
+    stroke_x_dampening = 0.8
+    stroke_y_dampening = 0.8
+    stroke_ratio = 0.85
+    stroke_dampening = 0.8
+    thinning = 0.75
 
     # Top parameters
     top_loop_y_left_shift_coef = 1.0
