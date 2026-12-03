@@ -1,3 +1,6 @@
+import copy
+import dataclasses
+
 from fontTools.pens.transformPen import TransformPen
 from nordwand_mono.config import FontConfig as fc
 from nordwand_mono.glyphs.accents.acute import Acute
@@ -32,19 +35,42 @@ class UppercaseTonosGlyph(ComposedGlyph):
     to the right, as a fraction of its width, to make room for it"""
 
     accent_class = Acute
-    shift = 0.0
+    shift = 0.1
+    base_class_ratio = 0.15
     tonos_scale = 0.75
     tonos_height = 1.25
     tonos_stroke = 1.15
-    tonos_shift = 0.0
+    tonos_shift = 0.1
+    width_ratio = 1.35
+
+    def narrowed(self, dc):
+        """`dc` whose body bounds, as the base glyph draws them, lose
+        `base_class_ratio` of their width on the left"""
+        if not self.base_class_ratio:
+            return dc
+        narrow = copy.copy(dc)
+
+        def body_bounds(*args, **kwargs):
+            b = dc.body_bounds(*args, **kwargs)
+            # Handles shrink with the width, for the same curve shape
+            dx = self.base_class_ratio * b.width / 2
+            return dataclasses.replace(
+                b,
+                x1=b.x1 + 2 * dx,
+                x2=b.x2,
+                hx=b.hx * (1 - self.base_class_ratio),
+            )
+
+        narrow.body_bounds = body_bounds
+        return narrow
 
     def draw(self, pen, dc):
         base_class = self._resolve_base_class(dc)
         base = base_class()
-        b = dc.body_bounds(offset=base_class.offset, height="cap", uppercase=True)
+        b = dc.body_bounds(offset=base_class.offset, height="cap", uppercase=True, width_ratio=self.width_ratio)
 
         dx = self.shift * (b.x2 - b.x1)
-        base.draw(TransformPen(pen, (1, 0, 0, 1, dx, 0)), dc)
+        base.draw(TransformPen(pen, (1, 0, 0, 1, dx, 0)), self.narrowed(dc))
 
         # Tonos ending a gap away from the left of the shifted capital
         tonos = self.accent_class()
@@ -164,52 +190,52 @@ class GreekUppercaseAlphaTonosGlyph(UppercaseTonosGlyph):
     name = "greek_uppercase_alpha_tonos"
     unicode = "0x0386"
     base_glyph_class = GreekUppercaseAlphaGlyph
-    shift = 0.05
+    shift = 0.00
+    tonos_shift = 0.15
 
 
 class GreekUppercaseEpsilonTonosGlyph(UppercaseTonosGlyph):
     name = "greek_uppercase_epsilon_tonos"
     unicode = "0x0388"
     base_glyph_class = GreekUppercaseEpsilonGlyph
-    tonos_shift = -0.02
-    shift = 0.15
 
 
 class GreekUppercaseEtaTonosGlyph(UppercaseTonosGlyph):
     name = "greek_uppercase_eta_tonos"
     unicode = "0x0389"
     base_glyph_class = GreekUppercaseEtaGlyph
-    tonos_shift = -0.15
-    shift = 0.15
+    tonos_shift = 0.07
 
 
 class GreekUppercaseIotaTonosGlyph(UppercaseTonosGlyph):
     name = "greek_uppercase_iota_tonos"
     unicode = "0x038A"
     base_glyph_class = GreekUppercaseIotaGlyph
-    tonos_shift = -0.15
-    shift = 0.15
+    tonos_shift = 0.09
 
 
 class GreekUppercaseOmicronTonosGlyph(UppercaseTonosGlyph):
     name = "greek_uppercase_omicron_tonos"
     unicode = "0x038C"
     base_glyph_class = GreekUppercaseOmicronGlyph
-    tonos_shift = -0.15
-    shift = 0.15
+    base_class_ratio = 0.2
+    tonos_shift = 0.1
+    shift = 0.06
 
 
 class GreekUppercaseUpsilonTonosGlyph(UppercaseTonosGlyph):
     name = "greek_uppercase_upsilon_tonos"
     unicode = "0x038E"
     base_glyph_class = GreekUppercaseUpsilonGlyph
-    tonos_shift = -0.15
-    shift = 0.15
+    base_class_ratio = 0.3
+    tonos_shift = 0.08
+    shift = 0.02
 
 
 class GreekUppercaseOmegaTonosGlyph(UppercaseTonosGlyph):
     name = "greek_uppercase_omega_tonos"
     unicode = "0x038F"
     base_glyph_class = GreekUppercaseOmegaGlyph
-    tonos_shift = -0.15
-    shift = 0.15
+    base_class_ratio = 0.2
+    tonos_shift = 0.1
+    shift = 0.06
