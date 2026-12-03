@@ -1,3 +1,4 @@
+import dataclasses
 from math import sqrt
 
 import ufoLib2
@@ -11,11 +12,12 @@ class LowercaseYGlyph(Glyph):
     name = "lowercase_y"
     unicode = "0x79"
     offset = 0
-    width_ratio = 1.08
+    width_ratio = 1.12
     lower_section_height = 1.0
     stroke_x_ratio = 1.02
-    stroke_x_dampening = 0.8
-    expand_factor = 1.2
+    stroke_x_dampening = 1.0
+    expand_factor = 1.3
+    crossing_height = 0.05
 
     def tail_end(self, dc):
         """Height the tail runs down to"""
@@ -35,6 +37,9 @@ class LowercaseYGlyph(Glyph):
 
     def draw(self, pen, dc):
         b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio, expand_factor=self.expand_factor)
+        # The branches span the body above the crossing only
+        yc = b.y1 + self.crossing_height * dc.x_height
+        b = dataclasses.replace(b, y1=yc)
         s, _ = self.get_strokes(dc)
         delta = self.section(s, b)
         ov = delta / 2
@@ -60,7 +65,7 @@ class LowercaseYGlyph(Glyph):
         cut_glyph = ufoLib2.objects.Glyph()
         draw_polygon(
             cut_glyph.getPen(),
-            points=[(b.x1 + delta, b.y2), (b.x2 - delta, b.y2), (b.xmid, b.y1 + lsh)],
+            points=[(b.x1 + delta, b.y2), (b.x2 - delta, b.y2), (b.xmid, yc + lsh)],
         )
         res = BooleanGlyph(glyph).difference(BooleanGlyph(cut_glyph))
         res.draw(pen)

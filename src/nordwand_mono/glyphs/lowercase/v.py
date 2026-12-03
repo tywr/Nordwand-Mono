@@ -10,11 +10,11 @@ class LowercaseVGlyph(Glyph):
     unicode = "0x76"
     offset = 0
     width_ratio = 1.08
-    overlap = 0.33
+    overlap = 0.4
     lower_section_height = 1.0
-    expand_factor = 1.2
     stroke_x_ratio = 0.98
     stroke_x_dampening = 1.0
+    expand_factor = 1.25
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

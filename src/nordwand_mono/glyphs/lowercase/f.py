@@ -11,12 +11,12 @@ class LowercaseFBase(Glyph):
     left into the descender ("hook")."""
 
     unicode = "0x66"
-    offset = -36
-    rl_ratio = 0.59
-    width_ratio = 1.00
+    offset = -40
+    rl_ratio = 0.57
+    width_ratio = 1.2
     low_bar = False
     # Top of the low cross bar, relative to the x-height
-    low_bar_height = 0.92
+    low_bar_height = 0.9
     bottom_right_reach = 0.9
     bottom = None
     cross_bar = True
@@ -26,7 +26,7 @@ class LowercaseFBase(Glyph):
     centered_stem = True
     stroke_y_dampening = 0.65 
     mid_shift_coef = 0
-    expand_factor = 0.9
+    expand_factor = 0.5
 
     def cross_bar_top(self, dc):
         return (self.low_bar_height if self.low_bar else 1) * dc.x_height
