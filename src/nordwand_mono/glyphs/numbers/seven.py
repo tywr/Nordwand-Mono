@@ -6,10 +6,10 @@ from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 class SevenGlyph(NumberGlyph):
     name = "seven"
     unicode = "0x37"
-    offset = -10
-    offset_foot = 0.22
+    offset = 0
+    offset_foot = 0.15
     offset_coef = 0.4
-    width_ratio = 0.97
+    width_ratio = 1.08
     stroke_x_ratio = 1.00
     stroke_y_ratio = 1.00
     stroke_x_dampening = 1

@@ -7,14 +7,14 @@ class FourGlyph(NumberGlyph):
     name = "four"
     unicode = "0x34"
     offset = 10
-    slant_ratio = 0.8
-    horizontal_ratio = 0.735
-    vertical_ratio = 0.34
+    slant_ratio = 0.75
+    horizontal_ratio = 0.72
+    vertical_ratio = 0.31
     mid_bar_ratio = 0.61
     width_ratio = 1.16
-    slant_offset_coef = 0.1
+    slant_offset_coef = 0.45
     vertical_offset_coef = 0.45
-    horizontal_offset_coef = -0.35
+    horizontal_offset_coef = -0.2
     diag_stroke_dampening = 0.85
     stroke_x_dampening = 0.85
 

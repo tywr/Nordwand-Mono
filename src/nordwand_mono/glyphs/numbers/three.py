@@ -13,8 +13,8 @@ class ThreeGlyph(NumberGlyph, OpenEGlyph):
     hy_ratio = 0.9
     width_ratio = 1.06
     mid_length = 0.64
-    opening1 = 0.29
-    opening2 = 0.74
+    opening1 = 0.285
+    opening2 = 0.72
     number = True
     stroke_y_dampening = 0.9
     stroke_x_dampening = 0.9
