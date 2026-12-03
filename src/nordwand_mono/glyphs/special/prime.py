@@ -1,7 +1,6 @@
 from math import radians, tan
 
 from nordwand_mono.glyphs import Glyph
-from nordwand_mono.glyphs.special.quotation_mark import QuotationMarkGlyph
 from nordwand_mono.draw.polygon import draw_polygon
 
 
@@ -13,19 +12,20 @@ class PrimeGlyph(Glyph):
     unicode = "0x2032"
     offset = 0
     width_ratio = 1
-    height_ratio = QuotationMarkGlyph.height_ratio
-    gap = 0.18
-    angle = 18
-    foot_ratio = 0.75
+    height_ratio = 0.66
+    gap = 0.2
+    angle = 12
+    foot_ratio = 0.8
     count = 1
-    stroke_ratio = 1.3
+    stroke_x_ratio = 1.2
+    stroke_x_dampening = 0.75
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset, height="x_height", width_ratio=self.width_ratio
         )
         h = self.height_ratio * b.height
-        s = self.stroke_ratio * dc.stroke_x
+        s, _ = self.get_strokes(dc)
         sf = self.foot_ratio * s
         lean = h * tan(radians(self.angle))
         # Spaced like the bars of `"` when there are several
@@ -51,6 +51,7 @@ class DoublePrimeGlyph(PrimeGlyph):
     name = "double_prime"
     unicode = "0x2033"
     count = 2
+    gap = 0.2
 
 class TriplePrimeGlyph(PrimeGlyph):
     """Seconds and inches."""
@@ -58,3 +59,5 @@ class TriplePrimeGlyph(PrimeGlyph):
     name = "triple_prime"
     unicode = "0x2034"
     count = 3
+    stroke_x_dampening = 0.3
+    gap = 0.15
