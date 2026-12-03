@@ -8,10 +8,13 @@ class Breve(Accent):
     unicode = "0x2D8"
     offset_y = 0
     width = 1
-    stroke_ratio = 1
     # Handles, relative to those of a loop the size of the breve's box
     hx_ratio = 0.5
     hy_ratio = 0.83
+    stroke_x_ratio = 0.8
+    stroke_x_dampening = 0.8
+    stroke_y_ratio = 0.8
+    stroke_y_dampening = 0.8
 
     def draw_at(self, pen, dc, x, y):
         h = self.height * dc.x_height
@@ -25,11 +28,12 @@ class Breve(Accent):
         hx = dc.hx * self.hx_ratio * w / dc.width
         hy = dc.hy * self.hy_ratio * (y2 - y1) / dc.x_height
         oy = self.offset_y * dc.x_height
+        sx, sy = self.get_strokes(dc)
 
         draw_loop(
             pen,
-            self.stroke_ratio * dc.stroke_alt,
-            self.stroke_ratio * dc.stroke_alt,
+            sx,
+            sy,
             x1,
             y1 + oy,
             x2,

@@ -13,15 +13,17 @@ class HookAbove(Accent):
     generated_only = True  # Only used inside composed glyphs
     width = 0.66
     height = 0.4
-    stroke_ratio = 0.9
     shear = 0.75
     optical_offset = 0.1
+    stroke_x_ratio = 0.85
+    stroke_y_ratio = 0.85
+    stroke_x_dampening = 0.75
+    stroke_y_dampening = 0.75
 
     def draw_at(self, pen, dc, x, y):
         w = self.width * dc.accent_width
         h = self.height * dc.x_height
-        sx = self.stroke_ratio * dc.stroke_x
-        sy = self.stroke_ratio * dc.stroke_y
+        sx, sy = self.get_strokes(dc)
         dx = self.optical_offset * w
 
         # The mark spans [x0, x0 + w] x [y0 - h, y0]; center it on (x, y)

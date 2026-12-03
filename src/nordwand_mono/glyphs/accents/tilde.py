@@ -9,15 +9,16 @@ class Tilde(Accent):
 
     name = "accent_tilde"
     unicode = "0x2DC"
-    width = 1  # Relative to the body width, like the breve and circumflex
-    stroke_ratio = 1.0  # Relative to stroke_alt
+    width = 1
+    stroke_x_ratio = 0.7
+    stroke_x_dampening = 0.65
 
     def draw_at(self, pen, dc, x, y):
         tilde = TildeGlyph()
         b = dc.body_bounds(
             offset=tilde.offset, height="x_height", width_ratio=tilde.width_ratio
         )
-        s = dc.stroke_alt * self.stroke_ratio
+        s, _ = self.get_strokes(dc)
         tilde.draw_shape(
             pen,
             dc,

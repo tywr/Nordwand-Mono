@@ -77,7 +77,7 @@ class UppercaseTCedillaGlyph(ComposedGlyph):
         stem_right = b.xmid + base.stroke_x_ratio * dc.stroke_x / 2
         sl = (
             self.accent_class.slant_ratio
-            * self.accent_class.stroke_ratio_x
+            * self.accent_class.stroke_x_ratio
             * dc.stroke_x
         )
         return stem_right - sl / 2 - self.accent_class.x_offset * dc.accent_width

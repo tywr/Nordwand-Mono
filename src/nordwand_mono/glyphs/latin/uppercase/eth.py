@@ -12,8 +12,8 @@ class UppercaseEthGlyph(UppercaseGlyph):
     hy_ratio = 1
     width_ratio = 1.10
     mid_ratio = 0.515
-    bar_width = 0.6
-    bar_offset = 0.09
+    bar_width = 0.7
+    bar_offset = -0.15
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -22,7 +22,7 @@ class UppercaseEthGlyph(UppercaseGlyph):
             width_ratio=self.width_ratio,
             uppercase=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         cut_x = b.x1 + self.arch_start * b.width
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         ymid = b.y1 + self.mid_ratio * b.height
@@ -37,9 +37,9 @@ class UppercaseEthGlyph(UppercaseGlyph):
         draw_rect(pen, b.x1, 0, cut_x, sy)
         draw_rect(
             pen,
-            b.x1 + sx / 2 - bw / 2 + bo,
+            max(0, b.x1 + bo),
             ymid - sy / 2,
-            b.x1 + sx / 2 + bw / 2 + bo,
+            b.x1 + bw + bo,
             ymid + sy / 2,
         )
 

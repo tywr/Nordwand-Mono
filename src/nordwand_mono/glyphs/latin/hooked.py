@@ -59,7 +59,7 @@ class EdgeHookedGlyph(OuterHookedGlyph):
     to b.x2: the hook reaches the edge, and the base is drawn on the rest,
     `hook_scale * b.width` away from it."""
 
-    hook_scale = 0.25
+    hook_scale = 0.3
     base_kwargs = {}  # Passed to the base draw, e.g. {"draw_stem": False}
 
     def hook_bounds(self, dc):
@@ -86,16 +86,13 @@ class TopHookedGlyph(EdgeHookedGlyph):
     """The top of the stem runs out to the edge and curls down (Ɓ Ɗ ɗ)."""
 
     hook_drop = 0.33  # Height of the hook, relative to the body height
-    stroke_dampening = 0.3
+    stroke_x_dampening = 0.75
 
     def draw_hook(self, pen, dc, edge):
         b = self.hook_bounds(dc)
-        sx = dc.stroke_x * getattr(self, "stroke_x_ratio", 1)
-        sy = dc.stroke_y * getattr(self, "stroke_y_ratio", 1)
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
-        y1 = b.y2 - self.hook_drop * b.height
+        sx, sy = self.get_strokes(dc)
+        ec = self.extra_cut(dc)
+        y1 = b.y2 - self.hook_drop * b.height - ec
         if self.hook_side == "left":
             x2, orientation = b.x1 + sx, "top-right"
         else:
@@ -119,8 +116,7 @@ class BottomLeftHookedGlyph(EdgeHookedGlyph):
 
     def draw_hook(self, pen, dc, edge):
         b = self.hook_bounds(dc)
-        sx = dc.stroke_x * getattr(self, "stroke_x_ratio", 1)
-        sy = dc.stroke_y * getattr(self, "stroke_y_ratio", 1)
+        sx, sy = self.get_strokes(dc)
         draw_square_corner(
             pen,
             sx,
@@ -187,14 +183,14 @@ class UppercaseBHookGlyph(TopHookedGlyph, UppercaseBGlyph):
     name = "uppercase_bhook"
     unicode = "0x181"
     offset = -7
-    width_ratio = 1.26
+    width_ratio = 1.45
 
 
 class UppercaseDHookGlyph(TopHookedGlyph, UppercaseDGlyph):
     name = "uppercase_dhook"
     unicode = "0x18A"
     offset = -7
-    width_ratio = 1.26
+    width_ratio = 1.45
 
 
 class UppercaseNLeftHookGlyph(BottomLeftHookedGlyph, UppercaseNGlyph):

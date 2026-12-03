@@ -23,6 +23,7 @@ class LowercaseTGlyph(Glyph):
     terminal_offset = 0
     centered_stem = True
     expand_factor = 0.9
+    accent_x_offset = 100
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

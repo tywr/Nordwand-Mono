@@ -12,7 +12,7 @@ class LowercaseLStrokeGlyph(ComposedGlyph):
     unicode = "0x142"
     base_glyph_class = LowercaseLGlyph
     accent_class = Stroke
-    accent_y = 0.55 * fc.ascent
+    accent_y = 0.48 * fc.ascent
 
     def accent_x(self, dc, base, b):
         return base.stem_center(dc)
@@ -23,7 +23,7 @@ class UppercaseLStrokeGlyph(ComposedGlyph):
     unicode = "0x141"
     base_glyph_class = UppercaseLGlyph
     accent_class = UppercaseStroke
-    accent_y = 0.45 * fc.cap
+    accent_y = 0.48 * fc.cap
 
     def accent_x(self, dc, base, b):
         return base.stem_center(dc)

@@ -4,8 +4,8 @@ from nordwand_mono.glyphs.currencies import CurrencyGlyph
 class YenSignGlyph(CurrencyGlyph):
     name = "yen_sign"
     unicode = "0xA5"
-    # The bars sit on the stem, below the arms
-    horizontal_bar_offset = -0.14
+    vertical_ratio = 0.9
+    horizontal_bar_offset = -0.18
 
     def draw_base(self, pen, dc):
         from nordwand_mono.glyphs.uppercase.diagonal.y import UppercaseYGlyph

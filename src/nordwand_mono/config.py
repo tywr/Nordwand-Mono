@@ -15,13 +15,13 @@ class FontConfig:
     window_descent: int = -290
     window_width: int = 600
 
-    ascent: int = 750
+    ascent: int = 740
     descent: int = -185
     cap: int = 710
     x_height: int = 540
 
     accent: int = 715
-    accent_cap: int = 890
+    accent_cap: int = 870
 
     math: int = 300
 
@@ -138,6 +138,7 @@ class DrawConfig(FontConfig):
 
         ws = [100, 200, 300, 375, 400, 450, 500, 600, 700]
         widths = [390, 380, 370, 362, 360, 359, 355, 350, 345]
+        accent_widths = [360, 360, 360, 360, 360, 360, 360, 360, 390]
         # Multipliers of the 400 values
         sxs = [25, 38, 54, 80, 85, 94, 106, 122, 143]
         sys = [22, 33, 46, 66, 70, 78, 84, 84, 107]
@@ -157,6 +158,7 @@ class DrawConfig(FontConfig):
         taper = at(tapers)
 
         width = at(widths)
+        accent_width = at(accent_widths)
         sx, sy, sa = at(sxs), at(sys), at(salts)
 
         return cls(
@@ -176,6 +178,7 @@ class DrawConfig(FontConfig):
             cap_hy=hy_ratio * cls.cap_hy,
             square_corner_gx=cls.square_corner_gx,
             square_corner_gy=cls.square_corner_gy,
+            accent_width=accent_width,
         )
 
     @classmethod

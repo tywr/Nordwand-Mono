@@ -8,7 +8,7 @@ class OSlashGlyph(RoundLowercaseGlyph):
     unicode = "0xF8"
     offset = 0
     slash_stroke_dampening = 0.3
-    slash_length = 1.6
+    slash_length = 1.55
     slash_stroke = 0.8
 
     def draw(

@@ -75,7 +75,7 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
       <label>Italic <input type="checkbox" name="italic"></label>
       <label>Context <select name="context">
         <option value="">none</option>
-        <option>nn</option><option>oo</option><option>HH</option><option>OO</option><option>00</option><option>нн</option><option>ηη</option>
+        <option value="repeat">repeat</option><option>nn</option><option>oo</option><option>HH</option><option>OO</option><option>00</option><option>нн</option><option>ηη</option>
       </select></label>
       <label>Compare <input type="text" name="ref" list="fonts" placeholder="font family" size="12"></label>
       <datalist id="fonts">
@@ -219,8 +219,12 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
     const os2 = font.tables.os2;
     const upm = font.unitsPerEm;
 
-    // The run: the glyph between two context glyphs on each side
-    const side = [...form.context.value].map(c => font.charToGlyph(c));
+    // The run: the glyph between two context glyphs on each side, or two
+    // copies of itself for its bearings against its own
+    const ch = charOf(g);
+    const repeat = form.context.value === 'repeat';
+    const context = repeat ? ch.repeat(2) : form.context.value;
+    const side = repeat ? [g, g] : [...context].map(c => font.charToGlyph(c));
     const run = [...side, g, ...side];
     const xs = [0];
     for (let i = 1; i < run.length; i++) xs.push(xs[i - 1] + run[i - 1].advanceWidth);
@@ -229,8 +233,7 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
 
     // The compared font, measured at 1000px = 1000 units
     const ref = form.ref.value.trim();
-    const ch = charOf(g);
-    const refText = form.context.value + ch + form.context.value;
+    const refText = context + ch + context;
     let k = 1, refTotal = 0;
     const refFont = size => `${form.italic.checked ? 'italic ' : ''}${form.weight.value} ${size}px "${ref}"`;
     // measureText of `c` in the font set, its ink measured exactly: the
@@ -288,9 +291,10 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
     };
     ctx.lineWidth = 1;
 
-    // Metrics, from OS/2
+    // Metrics, from OS/2; the cell is the win (= hhea) ascent/descent, the
+    // line terminals give each row
     ctx.font = '11px "Nordwand Mono"';
-    for (const [label, v] of [['ASCENT', os2.sTypoAscender], ['CAP', os2.sCapHeight], ['X-HEIGHT', os2.sxHeight], ['BASELINE', 0], ['DESCENT', os2.sTypoDescender]]) {
+    for (const [label, v] of [['CELL TOP', top], ['ASCENT', os2.sTypoAscender], ['CAP', os2.sCapHeight], ['X-HEIGHT', os2.sxHeight], ['BASELINE', 0], ['DESCENT', os2.sTypoDescender], ['CELL BOTTOM', bottom]]) {
       const y = Math.round(baseline - v * s) + .5;
       ctx.strokeStyle = v === 0 ? color('--metric-baseline') : color('--metric');
       line(0, y, w, y);
@@ -327,7 +331,7 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
     // The compared font again, outlined over Nordwand, with its advance
     if (refTotal) {
       const f = refScale();
-      const prefix = ctx.measureText(form.context.value).width * f;
+      const prefix = ctx.measureText(context).width * f;
       const advance = ctx.measureText(ch).width * f;
       ctx.strokeStyle = color('--outline');
       if (form.bearings.checked) {

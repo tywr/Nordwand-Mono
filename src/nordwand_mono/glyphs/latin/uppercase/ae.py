@@ -7,28 +7,24 @@ from nordwand_mono.glyphs.uppercase import UppercaseGlyph
 
 
 class UppercaseAeGlyph(UppercaseGlyph):
-    # Placeholder: plots the same as uppercase 'A' for the moment.
     name = "uppercase_ae"
     unicode = "0xC6"
     offset = 0
     bar_height = 0.35
     overlap = 0.25
-    stroke_x_ratio = 1.02
-    width_ratio = 1.2
+    stroke_x_ratio = 0.95
+    stroke_x_dampening = 0.75
+    width_ratio = 1.3
     mid_ratio = 0.52
     xmid_ratio = 0.55
     branch_stroke_ratio = 0.99
     upper_section_height = 1
-    stroke_dampening = 0.8
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset, height="cap", width_ratio=self.width_ratio
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
+        sx, sy = self.get_strokes(dc)
 
         ov = self.overlap * sx
         hb = self.bar_height * b.height

@@ -2,7 +2,6 @@ from abc import ABC, abstractmethod
 
 
 class Glyph(ABC):
-    accent_x_offset: int = 0
 
     @property
     @abstractmethod
@@ -38,6 +37,9 @@ class Glyph(ABC):
     thinning = 1
     # Expand factor
     expand_factor = 1
+    # Accent variables
+    accent_x_offset: int = 0
+    accent_x_anchor: str = "xmid"
 
     @abstractmethod
     def draw(self, pen, dc) -> None: ...

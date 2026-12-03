@@ -9,6 +9,7 @@ class PoundSignGlyph(CurrencyGlyph):
     unicode = "0xA3"
     mid_ratio = 0.25
     loop_ratio = 0.33
+    vertical_ratio = 0.9
 
     def draw_base(self, pen, dc):
         b = dc.body_bounds(

@@ -171,7 +171,7 @@ class GreekUppercaseEpsilonTonosGlyph(UppercaseTonosGlyph):
     name = "greek_uppercase_epsilon_tonos"
     unicode = "0x0388"
     base_glyph_class = GreekUppercaseEpsilonGlyph
-    tonos_shift = -0.15
+    tonos_shift = -0.02
     shift = 0.15
 
 

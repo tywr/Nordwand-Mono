@@ -15,9 +15,9 @@ class CaronVertical(Accent):
     generated_only = True  # Only used inside composed glyphs
     stroke_x_ratio = 1.0
     stroke_x_dampening = 0.5
-    taper = 0.7
-    height = 0.4
-    lean = 0.2
+    taper = 0.66
+    height = 0.45
+    lean = 0.1
     gap = 0.15
 
     def top_width(self, dc):

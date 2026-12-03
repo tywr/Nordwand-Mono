@@ -12,15 +12,15 @@ class Caron(Accent):
     stroke_ratio = 1
     overlap = 0.5
     lower_section_height = 1
-    stroke_y_ratio = 1.1
-    stroke_y_dampening = 0.45
+    stroke_y_ratio = 1.0
+    stroke_y_dampening = 0.8
 
     def draw_at(self, pen, dc, x, y):
         h = self.height * dc.x_height
         w = self.width * dc.accent_width
         x1, x2, xmid = x - w / 2, x + w / 2, x
         y1, y2 = y - h / 2, y + h / 2
-        s = self.stroke_ratio * dc.stroke_y
+        _, s = self.get_strokes(dc)
         ov = self.overlap * s
         lsh = self.lower_section_height * dc.stroke_y
 

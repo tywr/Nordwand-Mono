@@ -65,6 +65,7 @@ class ComposedGlyph(Glyph, ABC):
     accent_class = None
     accent_y = None  # vertical position for the accent anchor
     accent_x_offset = 0  # horizontal adjustment if needed
+    accent_x_anchor = "xmid"
     keep_dot = False  # Draw the full base (e.g. the dot of ị) instead of draw_base
     accent_attrs = {}  # Overrides attributes of the accent, e.g. second_dy
 
@@ -114,7 +115,12 @@ class ComposedGlyph(Glyph, ABC):
 
     def accent_x(self, dc, base, b):
         """Horizontal anchor of the accent; centered on the body by default."""
-        return b.xmid + base.accent_x_offset
+        if base.accent_x_anchor == "xmid":
+            return b.xmid + base.accent_x_offset
+        elif base.accent_x_anchor == "x1":
+            return b.x1 + base.accent_x_offset + dc.stroke_x / 2
+        elif base.accent_x_anchor == "x2":
+            return b.x2 + base.accent_x_offset - dc.stroke_x / 2
 
     def draw(self, pen, dc):
         base_class = self._resolve_base_class(dc)
