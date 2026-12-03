@@ -10,7 +10,6 @@ class CommercialAtGlyph(Glyph):
     unicode = "0x40"
     offset = 0
     width_ratio = 1.22
-    mid_ratio = 0.4
     bottom_offset_ratio = 0.12
     bottom_reach = 0.66
     inner_ratio_x = 0.66
@@ -35,7 +34,9 @@ class CommercialAtGlyph(Glyph):
         sx, sy = self.get_strokes(dc)
         xb = b.x1 + b.width * self.bottom_reach
         y1 = b.y1 - b.height * self.bottom_offset_ratio
-        ymid = b.y1 + b.height * self.mid_ratio
+        # The a centered in the loop, from its bottom y1 to its top: as much
+        # room above it as below
+        ymid = (y1 + b.y2) / 2
         wi, hi = self.inner_ratio_x * b.width, self.inner_ratio_y * b.height
         xi1, xi2 = b.x2 - wi, b.x2
         yi1, yi2 = ymid - hi / 2, ymid + hi / 2
