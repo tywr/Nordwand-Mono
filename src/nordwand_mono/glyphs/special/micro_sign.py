@@ -1,4 +1,5 @@
-from nordwand_mono.draw.arch import draw_arch
+from fontTools.pens.basePen import NullPen
+from nordwand_mono.draw.loop import draw_loop
 from nordwand_mono.draw.rect import draw_rect
 from nordwand_mono.glyphs.lowercase.square import SquareLowercaseGlyph
 
@@ -6,8 +7,9 @@ from nordwand_mono.glyphs.lowercase.square import SquareLowercaseGlyph
 class MicroSignGlyph(SquareLowercaseGlyph):
     """u-like bowl between a left stem reaching the descender and a right stem.
 
-    The bowl is drawn as two quarter arches, each tapered where it joins its
-    stem.
+    The bowl is one smooth bottom half: its inner curve is the one of a full
+    loop between the stems, its outer curve that loop narrowed on both sides,
+    so it thins to `taper` where it joins each stem.
     """
 
     name = "micro_sign"
@@ -20,24 +22,14 @@ class MicroSignGlyph(SquareLowercaseGlyph):
             overshoot_bottom=True,
             width_ratio=self.width_ratio,
         )
+        sx, sy = dc.stroke_x, dc.stroke_y
         yl = b.y1 + self.loop_ratio * b.height
 
-        for side, cut in (("left", "top,right"), ("right", "top,left")):
-            draw_arch(
-                pen,
-                dc.stroke_x,
-                dc.stroke_y,
-                b.x1,
-                b.y1,
-                b.x2,
-                yl,
-                b.hx,
-                self.loop_ratio * b.hy,
-                taper=self.taper * dc.taper,
-                side=side,
-                cut=cut,
-            )
+        st = self.taper * dc.taper * sx
+        x1 = b.x1 + sx - st
+        x2 = b.x2 - sx + st
+        draw_loop(pen, st, sy, x1, b.y1, x2, yl, b.hx * (x2 - x1) / b.width, self.loop_ratio * b.hy, cut="top")
 
         # Left stem down to the descender, right stem from the baseline
-        draw_rect(pen, b.x1, dc.descent, b.x1 + dc.stroke_x, dc.x_height)
-        draw_rect(pen, b.x2 - dc.stroke_x, 0, b.x2, dc.x_height)
+        draw_rect(pen, b.x1, dc.descent, b.x1 + sx, dc.x_height)
+        draw_rect(pen, b.x2 - sx, 0, b.x2, dc.x_height)

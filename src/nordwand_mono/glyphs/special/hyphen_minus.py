@@ -5,16 +5,20 @@ class HyphenMinusGlyph(InfiniteLigatureGlyph):
     name = "hyphen_minus"
     unicode = "0x2D"
     offset = 0
-    side_offset = 0.2
-    width_ratio = 1
-    stroke_ratio = 0.92
+    width_ratio = 0.55
+    stroke_x_ratio = 1
 
     def horizontal_bar_heights(self, dc):
         return (dc.math,)
 
     def horizontal_bar_stroke(self, dc):
-        return self.stroke_ratio * dc.stroke_x
+        return self.get_strokes(dc)[0]
 
     def horizontal_bar_bounds(self, dc):
-        so = self.side_offset * dc.window_width
-        return so, dc.window_width - so
+        b = dc.body_bounds(
+            offset=self.offset,
+            height="cap",
+            width_ratio=self.width_ratio,
+            expand_factor=self.expand_factor,
+        )
+        return b.x1, b.x2

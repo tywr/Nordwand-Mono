@@ -8,9 +8,10 @@ class RightPointingDoubleAngleQuotationMarkGlyph(
 ):
     name = "right_pointing_double_angle_quotation_mark"
     unicode = "0xBB"
-    width_ratio = 1.2
-    stroke_ratio = 1
+    offset = 5
+    width_ratio = 1.25
     chevron_ratio = 0.55
+    stroke_x_dampening = 0.5
 
     def chevrons(self, b):
         w = (b.x2 - b.x1) * self.chevron_ratio

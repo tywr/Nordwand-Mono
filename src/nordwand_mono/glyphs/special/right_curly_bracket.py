@@ -10,6 +10,10 @@ class RightCurlyBracketGlyph(Glyph):
     offset = 0
     width_ratio = 1.0
     peak_ratio = 0.35
+    stroke_x_ratio = 0.9
+    stroke_y_ratio = 0.95
+    stroke_x_dampening = 0.8
+    stroke_y_dampening = 0.8
     # Width of the curved body, fixed so peak_ratio only sizes the protrusion
     body_ratio = 0.65
     protusion_stroke_ratio = 1.0
@@ -20,8 +24,8 @@ class RightCurlyBracketGlyph(Glyph):
         )
         pl = self.peak_ratio * b.width
         ymid = dc.parenthesis
-        sx, sy = dc.stroke_x, dc.stroke_y
-        sp = dc.stroke_x * self.protusion_stroke_ratio
+        sx, sy = self.get_strokes(dc)
+        sp = sx * self.protusion_stroke_ratio
         y1, y2 = ymid - dc.parenthesis_length / 2, ymid + dc.parenthesis_length / 2
         x1, x2 = b.x1, b.x1 + self.body_ratio * b.width
         xmid = (x1 + x2) / 2

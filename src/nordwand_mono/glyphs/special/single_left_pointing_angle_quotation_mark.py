@@ -8,6 +8,7 @@ class SingleLeftPointingAngleQuotationMarkGlyph(
 ):
     name = "single_left_pointing_angle_quotation_mark"
     unicode = "0x2039"
+    offset = 0
 
     def chevrons(self, b):
         return [(b.x1, b.x2)]

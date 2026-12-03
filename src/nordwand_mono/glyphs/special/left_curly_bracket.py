@@ -15,8 +15,8 @@ class LeftCurlyBracketGlyph(RightCurlyBracketGlyph):
         )
         pl = self.peak_ratio * b.width
         ymid = dc.parenthesis
-        sx, sy = dc.stroke_x, dc.stroke_y
-        sp = dc.stroke_x * self.protusion_stroke_ratio
+        sx, sy = self.get_strokes(dc)
+        sp = sx * self.protusion_stroke_ratio
         y1, y2 = ymid - dc.parenthesis_length / 2, ymid + dc.parenthesis_length / 2
         x1, x2 = b.x2 - self.body_ratio * b.width, b.x2
         xmid = (x1 + x2) / 2
