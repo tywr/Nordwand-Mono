@@ -9,7 +9,7 @@ class NineGlyph(SixGlyph):
 
     name = "nine"
     unicode = "0x39"
-    offset = -4
+    offset = 0
 
     def draw(self, pen, dc):
         # The rotation mirrors the offset around the middle of the cell, so

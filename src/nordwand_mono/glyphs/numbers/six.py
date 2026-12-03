@@ -7,7 +7,7 @@ from nordwand_mono.draw.spine import draw_spine
 class SixGlyph(NumberGlyph):
     name = "six"
     unicode = "0x36"
-    offset = 5
+    offset = 0
     loop_ratio = 0.64
     taper_shift = 12
     cap_x = 0.69

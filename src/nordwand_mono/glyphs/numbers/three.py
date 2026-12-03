@@ -18,3 +18,4 @@ class ThreeGlyph(NumberGlyph, OpenEGlyph):
     number = True
     stroke_y_dampening = 0.9
     stroke_x_dampening = 0.9
+    extra_cut_ratio = 0.3
