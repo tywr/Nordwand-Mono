@@ -48,7 +48,7 @@ class UppercaseBreveTilde(UppercaseBreveStackedAccent):
     first = Breve
     second = Tilde
     second_height = 0.23
-    second_width = 1
+    second_width = 0.8
     second_dy = 0.085
 
 class UppercaseBreveDotBelow(StackedAccent):

@@ -49,6 +49,7 @@ class UppercaseCircumflexTilde(UppercaseCicumflexStackedAccent):
     first = Circumflex
     second = Tilde
     second_height = 0.23
+    second_width = 0.8
     second_dy = 0.085
     second_dx = 0
 
