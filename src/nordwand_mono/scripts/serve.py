@@ -7,6 +7,8 @@ With --rebuild (`make lab`), a background loop watches the .py sources: when
 one changes, the OTF fonts are rebuilt, then /events tells the open pages,
 which load the new fonts in place. A request under /fonts/otf/ waits for a
 build in progress. A failed build answers 500 with its traceback.
+/offsets.json?italic=0|1 gives each glyph's `offset` in the sources, which
+the font does not keep, for the gallery.
 """
 
 import functools
@@ -32,6 +34,16 @@ FAILED = None
 BUILDS = 0
 ANNOUNCED = 0
 REBUILT = threading.Condition()
+# (BUILDS, italic) -> JSON of the glyph offsets
+OFFSETS = {}
+# A fresh interpreter, for the sources as they are now
+OFFSETS_SCRIPT = """
+import json, sys
+from nordwand_mono.generate_font import discover_glyphs, select_style_glyphs
+active, _ = select_style_glyphs(discover_glyphs(), sys.argv[1] == "1")
+# ponytail: a composed glyph on a composed base has no plain offset, left out
+print(json.dumps({g.name: g.offset for g in active if isinstance(g.offset, (int, float))}))
+"""
 log = logging.getLogger("serve")
 
 
@@ -95,11 +107,30 @@ class RebuildHandler(NoCacheHandler):
         path = self.path.split("?")[0]
         if path == "/events":
             return self.events()
+        if path == "/offsets.json":
+            return self.offsets("italic=1" in self.path)
         error = path.startswith("/fonts/otf/") and ensure_built()
         if error:
             self.send_error(500, "Build failed", error)
             return
         super().do_GET()
+
+    def offsets(self, italic):
+        key = (BUILDS, italic)
+        if key not in OFFSETS:
+            run = subprocess.run(
+                [sys.executable, "-c", OFFSETS_SCRIPT, "1" if italic else "0"],
+                cwd=ROOT,
+                capture_output=True,
+            )
+            if run.returncode:
+                self.send_error(500, "Offsets failed", run.stderr.decode())
+                return
+            OFFSETS[key] = run.stdout
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(OFFSETS[key])
 
     def events(self):
         """Server-sent events: `rebuilt` after each rebuild, for the pages to

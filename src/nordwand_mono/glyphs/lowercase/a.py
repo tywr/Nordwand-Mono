@@ -7,9 +7,9 @@ from nordwand_mono.draw.rect import draw_rect
 class LowercaseAGlyph(Glyph):
     name = "lowercase_a"
     unicode = "0x61"
-    offset = -12
+    offset = -11
     mid_height = 0.52
-    width_ratio = 0.99
+    width_ratio = 0.98
     accent_x_offset = 12
 
     taper = 0.65

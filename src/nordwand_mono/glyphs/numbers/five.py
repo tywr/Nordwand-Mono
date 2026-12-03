@@ -21,13 +21,13 @@ class FiveGlyph(NumberGlyph):
     taper = 1.0
     hx_ratio = 0.9
     hy_ratio = 0.9
-    opening = 0.25
+    opening = 0.28
     top_loop_offset = 0
     offset_coef_1 = 0.6
     offset_coef_2 = -0.4
     loop_stroke_y_dampening = 1
     stroke_ratio = 0.88
-    extra_cut_ratio = 0.3
+    extra_cut_ratio = 0.22
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

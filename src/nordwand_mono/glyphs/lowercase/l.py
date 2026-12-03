@@ -6,7 +6,7 @@ from nordwand_mono.draw.square_corner import draw_square_corner
 class LowercaseLGlyph(Glyph):
     name = "lowercase_l"
     unicode = "0x6C"
-    offset = -12
+    offset = -11
     width_ratio = 1.16
     mid_ratio = 0.45
     expand_factor = 0.5

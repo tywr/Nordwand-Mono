@@ -8,7 +8,7 @@ from nordwand_mono.glyphs.lowercase.round import RoundLowercaseGlyph
 class LowercaseCGlyph(RoundLowercaseGlyph):
     name = "lowercase_c"
     unicode = "0x63"
-    offset = 5
+    offset = 2
     opening1 = 0.31
     opening2 = 0.685
     width_ratio = 0.99

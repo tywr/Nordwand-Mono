@@ -6,7 +6,7 @@ from nordwand_mono.glyphs.lowercase.dotted import DottedLowercaseGlyph
 class LowercaseJGlyph(DottedLowercaseGlyph):
     name = "lowercase_j"
     unicode = "0x6A"
-    offset = 88
+    offset = 97
     tail_offset = 0
     width_ratio = 1.45
     updown_ratio = 1.01

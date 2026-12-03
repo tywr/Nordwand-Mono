@@ -89,6 +89,9 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
       <label>Size <input type="range" name="zoom" min="25" max="300" value="100"></label>
       <label>Context contrast <input type="range" name="contrast" min="0" max="100" value="35"></label>
       <label>Ink <input type="range" name="ink" min="20" max="100" value="100"></label>
+      <!-- Preview only: shifts the glyph in its cell, in font units, to try
+           an `offset` before setting it in the glyph -->
+      <label>Offset <input type="range" name="offset" min="-100" max="100" value="0"><output class="offset">0</output></label>
       <!-- Taken off the displayed glyph widths; 85 is the config stroke_x -->
       <label>stroke_x <input type="number" name="stroke" value="85" step="1" style="width: 5ch"></label>
     </form>
@@ -187,9 +190,17 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
     }
   }
 
-  async function load() {
+  // Each glyph's `offset` in the sources, from serve.py: the font has none
+  let offsets = {};
+  async function load(rebuilt) {
+    const sources = fetch(`/offsets.json?italic=${+form.italic.checked}&v=${version}`)
+      .then(r => r.ok ? r.json() : {}).catch(() => ({}));
     try {
       font = await loadFont(form.weight.value, form.italic.checked);
+      const [before, after] = [offsets[current], (offsets = await sources)[current]];
+      // The offset moved into the code: the slider gives it up, the glyph
+      // stays where it was previewed
+      if (rebuilt && before !== undefined && after !== undefined) form.offset.value -= after - before;
     } catch (e) {
       grid.innerHTML = `<p class="error">${e.message}</p>`;
       return;
@@ -200,6 +211,8 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
 
   function select(i, focus) {
     cells.find(b => b.getAttribute('aria-pressed') === 'true')?.setAttribute('aria-pressed', 'false');
+    // The offset previews one glyph: back to 0 on another
+    if (glyphs[i].name !== current) form.offset.value = 0;
     current = glyphs[i].name;
     cells[i].setAttribute('aria-pressed', 'true');
     if (focus) cells[i].focus();
@@ -314,8 +327,10 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
     }
 
     // Nordwand Mono, the inspected glyph brighter than its context
+    const offset = +form.offset.value;
+    document.querySelector('output.offset').textContent = offset;
     run.forEach((r, i) => {
-      const path = r.getPath(left + xs[i] * s, baseline, upm * s);
+      const path = r.getPath(left + (xs[i] + (r === g ? offset : 0)) * s, baseline, upm * s);
       path.fill = color('--fg-bright');
       ctx.globalAlpha = form.ink.value / 100 * (i === at ? 1 : form.contrast.value / 100);
       flipped(() => path.draw(ctx));
@@ -368,8 +383,10 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
     // Exact values, to 2 decimals without trailing zeros
     const num = v => +v.toFixed(2);
     document.querySelector('.meta .name').textContent = g.name;
+    const code = offsets[g.name];
     document.querySelector('.meta .mono').textContent = `advance ${num(g.advanceWidth)}`
-      + (empty ? '' : ` · width − stroke_x ${num(bb.x2 - bb.x1 - stroke)} · LSB ${num(bb.x1)} · RSB ${num(g.advanceWidth - bb.x2)}`);
+      + ` · offset ${code ?? '?'} + ${offset}` + (code === undefined ? '' : ` = ${num(code + offset)}`)
+      + (empty ? '' : ` · width − stroke_x ${num(bb.x2 - bb.x1 - stroke)} · LSB ${num(bb.x1 + offset)} · RSB ${num(g.advanceWidth - bb.x2 - offset)}`);
     let refMeta = '';
     if (refTotal) {
       ctx.font = refFont(1000);
@@ -403,7 +420,7 @@ main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
   });
   new ResizeObserver(draw).observe(canvas);
   // The server announces each rebuild: the new font in place, the glyph kept
-  new EventSource('/events').onmessage = () => { version = Date.now(); load(); };
+  new EventSource('/events').onmessage = () => { version = Date.now(); load(true); };
   load();
 }
 </script>

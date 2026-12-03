@@ -74,4 +74,3 @@ class QuoteGlyph(Glyph):
                 gy=min(dc.square_corner_gy, ht),
                 orientation=orientation,
             )
-            print(b.xmid + dx + sm * w / 2)
