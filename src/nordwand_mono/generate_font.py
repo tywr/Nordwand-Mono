@@ -78,7 +78,8 @@ def discover_glyphs():
             result.extend(all_subclasses(sub))
         return result
 
-    discovered = [cls() for cls in all_subclasses(Glyph)]
+    # Once each: a class with two glyph parents is reached through both
+    discovered = [cls() for cls in dict.fromkeys(all_subclasses(Glyph))]
     joining_forms = [
         form
         for glyph in discovered

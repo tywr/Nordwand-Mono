@@ -19,6 +19,8 @@ body { margin: 0; display: grid; grid-template-columns: 16rem 1fr; height: 100vh
 aside { padding: 1rem; border-right: 1px solid var(--border); overflow-y: auto; }
 aside h2 { margin: 1.25rem 0 .5rem; font-size: inherit; font-weight: normal; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .1em; }
 aside h2:first-child { margin-top: 0; }
+aside .home { display: block; margin-bottom: 1.25rem; color: var(--fg-muted); text-decoration: none; }
+aside .home:hover { color: var(--fg); }
 aside label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .3rem 0; }
 aside input[type="range"] { width: 8rem; accent-color: var(--accent); }
 aside select, aside input[type="text"] { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: .15rem .3rem; }
@@ -32,6 +34,7 @@ textarea + textarea { border-left: 1px solid var(--border); }
 </head>
 <body>
 <aside>
+  <a class="home" href="/">← Nordwand Mono</a>
   <form>
     <h2>Sample</h2>
     <label>Set <select name="set"></select></label>
@@ -98,7 +101,7 @@ textarea + textarea { border-left: 1px solid var(--border); }
 
   // [tag, highest value]; ponytail: kept by hand, update with doc/alternative_characters.md and doc/stylistic_sets.md
   const FEATURES = [
-    ['cv01', 2], ['cv02', 1], ['cv03', 2], ['cv04', 2], ['cv05', 1], ['cv06', 2], ['cv11', 1], ['cv12', 1], ['cv18', 1], ['cv19', 1], ['cv20', 1],
+    ['cv01', 3], ['cv02', 1], ['cv03', 2], ['cv04', 2], ['cv05', 1], ['cv06', 2], ['cv11', 1], ['cv12', 1], ['cv18', 1], ['cv19', 1], ['cv20', 1],
     ['ss01', 1], ['ss02', 1], ['ss03', 1], ['ss20', 1], ['dlig', 1],
   ];
 

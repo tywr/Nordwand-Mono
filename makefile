@@ -38,5 +38,5 @@ website:
 	uv run python -m nordwand_mono.scripts.serve
 
 lab:
-	@echo "Lab on http://localhost:8001/lab/"
+	@echo "Lab on http://localhost:8001/ (lab and gallery)"
 	uv run python -m nordwand_mono.scripts.serve . 8001 --rebuild

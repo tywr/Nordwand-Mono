@@ -1,7 +1,7 @@
 """Serve a directory (docs/ by default) locally, telling the browser not to
 cache anything so a rebuilt font shows on a plain reload (the font files keep
-the same names). `make lab` serves the repo root on its own port, for lab/ to
-load fonts/.
+the same names). `make lab` serves the repo root on its own port, for its
+index.html, lab/ and gallery/ to load fonts/.
 
 With --rebuild (`make lab`), a background loop watches the .py sources: when
 one changes, the OTF fonts are rebuilt, then /events tells the open pages,
