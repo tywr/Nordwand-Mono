@@ -13,8 +13,8 @@ class CyrillicLowercaseYeruGlyph(Glyph):
     width_ratio = 1.12
     hx_ratio = 1
     hy_ratio = 1
-    stroke_x_ratio = 0.95
-    stroke_x_dampening = 0.75
+    stroke_x_ratio = 0.88
+    stroke_x_dampening = 0.85
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

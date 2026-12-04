@@ -10,7 +10,7 @@ class CyrillicUppercaseNjeGlyph(UppercaseGlyph, CyrillicLowercaseNjeGlyph):
     offset = 15
     mid_ratio = 0.54
     width_ratio = 1.2
-    stroke_x_ratio = 0.95
+    stroke_x_ratio = 0.88
 
     def body(self, dc):
         return dc.body_bounds(

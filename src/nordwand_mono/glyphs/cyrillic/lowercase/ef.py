@@ -7,8 +7,8 @@ class CyrillicLowercaseEfGlyph(RoundLowercaseGlyph):
     name = "cyrillic_lowercase_ef"
     unicode = "0x0444"
     offset = 0
-    stroke_x_ratio = 0.95
-    stroke_x_dampening = 0.75
+    stroke_x_ratio = 0.88
+    stroke_x_dampening = 0.85
 
     def draw(
         self,

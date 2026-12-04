@@ -15,8 +15,8 @@ class CyrillicLowercaseNjeGlyph(Glyph):
     width_ratio = 1.22
     hx_ratio = 1
     hy_ratio = 1
-    stroke_x_ratio = 0.95
-    stroke_x_dampening = 0.75
+    stroke_x_ratio = 0.88
+    stroke_x_dampening = 0.85
 
     def body(self, dc):
         return dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)

@@ -10,8 +10,8 @@ class CyrillicLowercaseYuGlyph(Glyph):
     width_ratio = 1.18
     mid_ratio = 0.33
     ymid_ratio = 0.518
-    stroke_x_ratio = 0.95
-    stroke_x_dampening = 0.75
+    stroke_x_ratio = 0.88
+    stroke_x_dampening = 0.85
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

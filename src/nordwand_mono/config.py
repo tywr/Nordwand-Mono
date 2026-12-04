@@ -30,7 +30,7 @@ class FontConfig:
     parenthesis_length: int = 1060
 
     min_margin_lowercase: int = 30
-    min_margin_uppercase: int = 30
+    min_margin_uppercase: int = 38
 
     # Dots grow with stroke ** dot_exponent, and are flattened by dot_squash
     # of the x/y stroke contrast (see draw.dot.dot_size)
