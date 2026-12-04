@@ -121,6 +121,8 @@ class ComposedGlyph(Glyph, ABC):
             return b.x1 + base.accent_x_offset + dc.stroke_x / 2
         elif base.accent_x_anchor == "x2":
             return b.x2 + base.accent_x_offset - dc.stroke_x / 2
+        elif base.accent_x_anchor == "stem":
+            return base.stem_center(dc) + base.accent_x_offset
 
     def draw(self, pen, dc):
         base_class = self._resolve_base_class(dc)
