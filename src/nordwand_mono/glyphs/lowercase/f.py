@@ -109,6 +109,7 @@ class LowercaseF3Glyph(LowercaseFGlyph):
     name = "lowercase_f_3"
     font_feature = {"ss20": 1}
     low_bar = True
+    stroke_y_dampening = 1
 
 
 class LowercaseF4Glyph(LowercaseF2Glyph):
