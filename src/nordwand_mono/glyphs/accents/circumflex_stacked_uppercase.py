@@ -11,9 +11,9 @@ class UppercaseCicumflexStackedAccent(StackedAccent):
     first_stroke_ratio = 0.8
     first_height = 0.2
     first_width = 0.8
-    first_dy = -0.16
+    first_dy = -0.1
     second_stroke_ratio = 0.8
-    second_dy = 0.0
+    second_dy = 0.06
     second_dx = 0.5
     second_height = 0.25
 
@@ -48,9 +48,9 @@ class UppercaseCircumflexTilde(UppercaseCicumflexStackedAccent):
     name = "uppercase_circumflex_tilde"
     first = Circumflex
     second = Tilde
-    second_height = 0.23
+    second_height = 0.21
     second_width = 0.8
-    second_dy = 0.085
+    second_dy = 0.12
     second_dx = 0
 
 
