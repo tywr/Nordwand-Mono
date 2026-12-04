@@ -11,14 +11,14 @@ class UppercaseWGlyph(UppercaseGlyph):
     unicode = "0x57"
     offset = 0
     overlap = 0.66
-    outer_angle = 6
+    outer_angle = 6.5
     inner_height = 1.0
     width_ratio = 1.27
     inner_stroke_ratio = 0.92
     inner_stroke_dampening = 0.7
     lower_section_height = 1.0
-    stroke_x_ratio = 1.0
-    stroke_x_dampening = 0.75
+    stroke_x_ratio = 0.96
+    stroke_x_dampening = 0.85
     expand_factor = 1.05
 
     def draw(self, pen, dc):
