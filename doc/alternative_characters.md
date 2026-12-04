@@ -7,8 +7,8 @@
 | `cv01=1` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_slashed](alternative_characters/zero_slashed.png) | `zero_slashed` | Berkeley Mono zero style |
 | `cv01=2` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_round](alternative_characters/zero_round.png) | `zero_round` |  |
 | `cv01=3` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_round_slashed](alternative_characters/zero_round_slashed.png) | `zero_round_slashed` |  |
-| `cv02=1` | `a` | `U+0061` | ![lowercase_a_2](alternative_characters/lowercase_a_2.png) | ![lowercase_a_3](alternative_characters/lowercase_a_3.png) | `lowercase_a_3` | Only for italic |
-| `cv02=2` | `a` | `U+0061` | ![lowercase_a](alternative_characters/lowercase_a.png) | ![lowercase_a_4](alternative_characters/lowercase_a_4.png) | `lowercase_a_4` |  |
+| `cv02=1` | `a` | `U+0061` | ![lowercase_a_2](alternative_characters/lowercase_a_2.png) | ![lowercase_a_3](alternative_characters/lowercase_a_3.png) | `lowercase_a_3` | Only applies in italic |
+| `cv02=2` | `a` | `U+0061` | ![lowercase_a](alternative_characters/lowercase_a.png) | ![lowercase_a_4](alternative_characters/lowercase_a_4.png) | `lowercase_a_4` | Only applies in regular |
 | `cv03=1` | `l` | `U+006C` | ![lowercase_l](alternative_characters/lowercase_l.png) | ![lowercase_l_2](alternative_characters/lowercase_l_2.png) | `lowercase_l_2` | Only applies in regular font |
 | `cv03=2` | `l` | `U+006C` | ![lowercase_l](alternative_characters/lowercase_l.png) | ![lowercase_l_3](alternative_characters/lowercase_l_3.png) | `lowercase_l_3` | Applies to both regular and italic fonts |
 | `cv04=1` | `g` | `U+0067` | ![lowercase_g](alternative_characters/lowercase_g.png) | ![lowercase_g_2](alternative_characters/lowercase_g_2.png) | `lowercase_g_2` | Only applies in regular font |
