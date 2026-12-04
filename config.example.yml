@@ -35,7 +35,7 @@ parenthesis: 300
 parenthesis_length: 1060
 
 # --- Side bearings ----------------------------------------------------------
-min_margin_lowercase: 26
+min_margin_lowercase: 30
 min_margin_uppercase: 40
 
 # --- Italic -----------------------------------------------------------------

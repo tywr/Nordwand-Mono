@@ -16,9 +16,9 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
     ending_thickness = 0.75
     min_width = 74
     hx_ratio = 1
-    stroke_x_ratio = 0.95
-    stroke_x_dampening = 0.75
-    mid_stroke_dampening = 0.7
+    stroke_x_ratio = 0.88
+    stroke_x_dampening = 0.85
+    mid_stroke_dampening = 1.0
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
