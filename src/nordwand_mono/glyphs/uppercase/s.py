@@ -14,7 +14,7 @@ class UppercaseSGlyph(UppercaseGlyph):
     thinning = 1
     left_offset = 0.04
     right_offset = 0.02
-    curve_thinning = 0.01
+    curve_thinning = 0.018
     curve_ratio = 2.0
     curve_shift_ratio = 0.001
     curve_thinning_shift_ratio = 0.1
