@@ -10,15 +10,16 @@ class LowercaseR2Glyph(Glyph):
     regular_only = True
     alternative_character_comment = "Only applies in regular font"
     stroke_y_ratio = 1.12
-    offset = 8
-    loop_y_ratio = 0.75
+    stroke_x_ratio = 0.96
+    offset = 19
+    loop_y_ratio = 1.3
     loop_x_ratio = 1
     hx_ratio = 1.00
     hy_ratio = 1.00
     taper = 0.65
-    width_ratio = 1.05
-    rl_ratio = 0.38
-    serif_length = 0.9
+    width_ratio = 1.11
+    rl_ratio = 0.395
+    serif_length = 0.81
 
     def stem_center(self, dc):
         b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)

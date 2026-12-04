@@ -7,13 +7,13 @@ class LowercaseR3Glyph(Glyph):
     name = "lowercase_r_3"
     unicode = "0x72"
     font_feature = {"cv06": 2}
-    offset = 40
-    loop_y_ratio = 0.75
+    offset = 54
+    loop_y_ratio = 1.2
     loop_x_ratio = 1
     hx_ratio = 1.00
     hy_ratio = 1.00
     taper = 0.65
-    width_ratio = 0.74
+    width_ratio = 0.76
     stroke_y_ratio = 1.15
 
     def stem_center(self, dc):
