@@ -9,7 +9,9 @@ class TildeGlyph(Glyph):
     offset = 0
     width_ratio = 1.2
     stroke_x_ratio = 1
-    stroke_y_ratio = 1.2
+    stroke_y_ratio = 1
+    stroke_x_dampening = 0.85
+    stroke_y_dampening = 0.85
     height_ratio = 0.25
     end_width_ratio = 0.3
     curve_ratio = 1.35
