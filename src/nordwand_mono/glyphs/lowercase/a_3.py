@@ -5,4 +5,4 @@ class LowercaseA3Glyph(LowercaseAGlyph):
     name = "lowercase_a_3"
     font_feature = {"cv02": 1}
     italic_only = True
-    alternative_character_comment = "Only for italic"
+    alternative_character_comment = "Only applies in italic"

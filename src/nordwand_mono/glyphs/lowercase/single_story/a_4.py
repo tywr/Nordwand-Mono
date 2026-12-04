@@ -10,6 +10,7 @@ class LowercaseA4Glyph(SingleStoryLowercaseGlyph):
     regular_only = True
     font_feature = {"cv02": 2}
     offset = -10
+    alternative_character_comment = "Only applies in regular"
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
