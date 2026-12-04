@@ -6,6 +6,7 @@ from nordwand_mono.draw.rect import draw_rect
 class UppercaseR2Glyph(UppercaseRGlyph):
     name = "uppercase_r_2"
     font_feature = {"cv05": 1}
+    accent_x_offset = -40
 
     def draw(self, pen, dc):
         b = self.body(dc)

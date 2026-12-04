@@ -64,10 +64,15 @@ class ComposedGlyph(Glyph, ABC):
     base_glyph_class = None
     accent_class = None
     accent_y = None  # vertical position for the accent anchor
-    accent_x_offset = 0  # horizontal adjustment if needed
-    accent_x_anchor = "xmid"
+    # Horizontal position of the accent: those of the base glyph, unless set
+    # here (None: not set)
+    accent_x_offset = None
+    accent_x_anchor = None
     keep_dot = False  # Draw the full base (e.g. the dot of ị) instead of draw_base
     accent_attrs = {}  # Overrides attributes of the accent, e.g. second_dy
+    # Attributes of the form drawn on an alternate, by the alternate's name,
+    # e.g. {"lowercase_r_2": {"accent_x_offset": -20}}
+    alternate_attrs = {}
 
     def _resolve_base_class(self, dc):
         # An alternate base is drawn as is, it already went through the style
@@ -106,7 +111,15 @@ class ComposedGlyph(Glyph, ABC):
             )
             if alternate.alternate_of:
                 form.alternate_of = self._alternate_name(alternate.alternate_of)
+            for attr, value in self.alternate_attrs.get(alternate.name, {}).items():
+                if not hasattr(form, attr):
+                    raise AttributeError(f"{self.name}: unknown attribute {attr!r} for {alternate.name}")
+                setattr(form, attr, value)
             forms.append(form)
+        # A misspelled alternate would be ignored silently
+        unknown = set(self.alternate_attrs) - {a.name for a in _alternates(base_class)}
+        if unknown:
+            raise ValueError(f"{self.name}: no alternate {sorted(unknown)} of {base_class.name}")
         return forms
 
     @property
@@ -114,15 +127,21 @@ class ComposedGlyph(Glyph, ABC):
         return self.base_glyph_class.offset
 
     def accent_x(self, dc, base, b):
-        """Horizontal anchor of the accent; centered on the body by default."""
-        if base.accent_x_anchor == "xmid":
-            return b.xmid + base.accent_x_offset
-        elif base.accent_x_anchor == "x1":
-            return b.x1 + base.accent_x_offset + dc.stroke_x / 2
-        elif base.accent_x_anchor == "x2":
-            return b.x2 + base.accent_x_offset - dc.stroke_x / 2
-        elif base.accent_x_anchor == "stem":
-            return base.stem_center(dc) + base.accent_x_offset
+        """Horizontal anchor of the accent, from the anchor and offset set on
+        this glyph, else on its base; centered on the body by default."""
+        anchor = self.accent_x_anchor or base.accent_x_anchor or "xmid"
+        offset = next(
+            (v for v in (self.accent_x_offset, base.accent_x_offset) if v is not None), 0
+        )
+        if anchor == "xmid":
+            return b.xmid + offset
+        if anchor == "x1":
+            return b.x1 + offset + dc.stroke_x / 2
+        if anchor == "x2":
+            return b.x2 + offset - dc.stroke_x / 2
+        if anchor == "stem":
+            return base.stem_center(dc) + offset
+        raise ValueError(f"Unknown accent_x_anchor {anchor!r} for {self.name}")
 
     def draw(self, pen, dc):
         base_class = self._resolve_base_class(dc)

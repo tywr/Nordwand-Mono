@@ -13,6 +13,7 @@ class LowercaseG2Glyph(Glyph):
     alternative_character_comment = "Only applies in regular font"
     offset = 18
     width_ratio = 1.1
+    accent_x_offset = -15
 
     taper = 0.75
     bowl_y_ratio = 0.68

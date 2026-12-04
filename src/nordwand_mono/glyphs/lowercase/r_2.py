@@ -20,6 +20,10 @@ class LowercaseR2Glyph(Glyph):
     rl_ratio = 0.38
     serif_length = 0.9
 
+    def stem_center(self, dc):
+        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
+        return b.x1 + self.rl_ratio * b.width
+
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset,

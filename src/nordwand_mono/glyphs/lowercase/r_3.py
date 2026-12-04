@@ -16,6 +16,11 @@ class LowercaseR3Glyph(Glyph):
     width_ratio = 0.74
     stroke_y_ratio = 1.15
 
+    def stem_center(self, dc):
+        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
+        sx, _ = self.get_strokes(dc)
+        return b.x1 + sx / 2
+
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset,

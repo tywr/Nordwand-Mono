@@ -12,6 +12,8 @@ class LowercaseL2Glyph(Glyph):
     width_ratio = 1.00
     cap = 0.49
     rl_ratio = 0.5
+    # Moves the dot of ŀ right, away from the stem (l_3 too)
+    ldot_padding = 0.05
 
     def stem_center(self, dc):
         return dc.body_bounds(

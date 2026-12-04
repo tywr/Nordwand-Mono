@@ -25,7 +25,10 @@ class LowercaseLDotGlyph(ComposedGlyph):
         b = dc.body_bounds(
             offset=base.offset, height="ascent", width_ratio=base.width_ratio
         )
-        _draw_l_dot(pen, dc, b.x2, dc.cap / 2)
+        # Extra room between the stem and the dot, as a share of the body
+        # width, set per l
+        pad = getattr(base, "ldot_padding", 0) * b.width
+        _draw_l_dot(pen, dc, b.x2 + pad, dc.cap / 2)
 
 
 class UppercaseLDotGlyph(UppercaseLGlyph):

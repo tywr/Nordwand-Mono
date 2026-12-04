@@ -26,8 +26,7 @@ from nordwand_mono.glyphs.greek.uppercase.upsilon import GreekUppercaseUpsilonGl
 class IotaComposedGlyph(ComposedGlyph):
     """The stem of the iota is not centered on its body"""
 
-    def accent_x(self, dc, base, b):
-        return base.stem_center(dc) + base.accent_x_offset
+    accent_x_anchor = "stem"
 
 
 class UppercaseTonosGlyph(ComposedGlyph):

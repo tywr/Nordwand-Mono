@@ -39,7 +39,7 @@ class Glyph(ABC):
     expand_factor = 1
     # Accent variables
     accent_x_offset: int = 0
-    accent_x_anchor: str = "xmid"
+    accent_x_anchor: str = None
 
     @abstractmethod
     def draw(self, pen, dc) -> None: ...
