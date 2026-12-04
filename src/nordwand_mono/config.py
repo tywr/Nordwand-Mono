@@ -193,6 +193,7 @@ class DrawConfig(FontConfig):
             taper=taper,
             hy=hy_ratio * cls.hy,
             hx=hx_ratio * cls.hx,
+            cap_hx=hx_ratio * cls.cap_hx,
             cap_hy=hy_ratio * cls.cap_hy,
             square_corner_gx=cls.square_corner_gx,
             square_corner_gy=cls.square_corner_gy,
