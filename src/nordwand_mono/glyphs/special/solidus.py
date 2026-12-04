@@ -8,7 +8,7 @@ class SolidusGlyph(Glyph):
     offset = 0
     width_ratio = 1.0
     height_ratio = 0.85
-    stroke_x_ratio = 0.9
+    stroke_x_ratio = 1.0
     expand_factor = 0.75
 
     def draw(self, pen, dc):

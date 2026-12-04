@@ -7,7 +7,7 @@ class VerticalLineGlyph(Glyph):
     unicode = "0x7C"
     offset = 0
     width_ratio = 1
-    stroke_x_ratio = 0.9
+    stroke_x_ratio = 1.0
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
