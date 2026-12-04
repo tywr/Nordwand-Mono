@@ -17,7 +17,11 @@ class JointGlyph(Glyph, ABC):
     stroke beforehand, so their stems keep the stroke width of the font once
     squeezed. `overlap` extends the right one leftwards by that fraction of
     the body width, e.g. to join a bar of the left glyph to a stem of the
-    right one."""
+    right one.
+
+    The stroke ratios and dampening of the joint glyph apply to the strokes
+    of the whole drawing: the two glyphs draw with them as the weight's
+    strokes, their own ratios and dampening on top."""
 
     left_class = None
     right_class = None
@@ -45,9 +49,17 @@ class JointGlyph(Glyph, ABC):
             for (s1, s2), (_, x1, x2) in zip(self._spans(b), parts)
         ]
 
-    def extra_draw(self, pen, dc): ...
+    def extra_draw(self, pen, dc):
+        """Drawn after the two glyphs, with `dc` already through `stroked`:
+        its strokes are this glyph's, not to go through get_strokes again"""
+
+    def stroked(self, dc):
+        """`dc` with the strokes of this glyph, for everything it draws"""
+        sx, sy = self.get_strokes(dc)
+        return replace(dc, stroke_x=sx, stroke_y=sy)
 
     def draw(self, pen, dc):
+        dc = self.stroked(dc)
         b = dc.body_bounds(
             offset=self.offset,
             width_ratio=self.width_ratio,
@@ -75,6 +87,7 @@ class LeftBarJointGlyph(JointGlyph):
     right glyph leftwards by that fraction of the body width."""
 
     def draw(self, pen, dc):
+        dc = self.stroked(dc)
         b = dc.body_bounds(
             offset=self.offset,
             width_ratio=self.width_ratio,
