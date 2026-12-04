@@ -8,9 +8,11 @@ class LowercaseI2Glyph(DottedLowercaseGlyph, LowercaseLGlyph):
 
     name = "lowercase_i_2"
     unicode = "0x69"
-    default_italic = True
+    font_feature = {"cv08": 1}
+    # The italic has it as its default, i_3
+    regular_only = True
+    alternative_character_comment = "Only applies in regular font, the italic has it by default"
     height = "x_height"
-    # Accents over the stem, which is off the middle of the body
     accent_x_anchor = "stem"
 
     def draw_base(self, pen, dc):

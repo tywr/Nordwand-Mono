@@ -44,9 +44,10 @@ def _alternates(base_class):
                 yield sub
             yield from walk(sub)
 
+    # Once each: a class with two glyph parents is reached through both
     return [
         sub
-        for sub in walk(Glyph)
+        for sub in dict.fromkeys(walk(Glyph))
         if sub is not base_class
         and sub.font_feature
         and sub.unicode

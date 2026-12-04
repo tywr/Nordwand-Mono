@@ -1,7 +1,7 @@
 from nordwand_mono.glyphs.lowercase.a import LowercaseAGlyph
 from nordwand_mono.glyphs.lowercase.single_story.a_2 import LowercaseA2Glyph
 from nordwand_mono.glyphs.lowercase.dotted.i import LowercaseIGlyph
-from nordwand_mono.glyphs.lowercase.dotted.i_2 import LowercaseI2Glyph
+from nordwand_mono.glyphs.lowercase.dotted.i_3 import LowercaseI3Glyph
 from nordwand_mono.glyphs.lowercase.dotted.j import LowercaseJGlyph
 from nordwand_mono.glyphs.lowercase.round.e import LowercaseEGlyph
 from nordwand_mono.glyphs.lowercase.round.e_2 import LowercaseE2Glyph
@@ -71,7 +71,7 @@ class CyrillicLowercaseByelorussianUkrainianIGlyph(LowercaseIGlyph):
     unicode = "0x0456"
 
 
-class CyrillicLowercaseByelorussianUkrainianIItalicGlyph(LowercaseI2Glyph):
+class CyrillicLowercaseByelorussianUkrainianIItalicGlyph(LowercaseI3Glyph):
     name = "cyrillic_lowercase_byelorussian_ukrainian_i_italic"
     unicode = "0x0456"
 

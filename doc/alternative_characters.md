@@ -8,6 +8,7 @@
 | `cv01=2` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_round](alternative_characters/zero_round.png) | `zero_round` |  |
 | `cv01=3` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_round_slashed](alternative_characters/zero_round_slashed.png) | `zero_round_slashed` |  |
 | `cv02=1` | `a` | `U+0061` | ![lowercase_a_2](alternative_characters/lowercase_a_2.png) | ![lowercase_a_3](alternative_characters/lowercase_a_3.png) | `lowercase_a_3` | Only for italic |
+| `cv02=2` | `a` | `U+0061` | ![lowercase_a](alternative_characters/lowercase_a.png) | ![lowercase_a_4](alternative_characters/lowercase_a_4.png) | `lowercase_a_4` |  |
 | `cv03=1` | `l` | `U+006C` | ![lowercase_l](alternative_characters/lowercase_l.png) | ![lowercase_l_2](alternative_characters/lowercase_l_2.png) | `lowercase_l_2` | Only applies in regular font |
 | `cv03=2` | `l` | `U+006C` | ![lowercase_l](alternative_characters/lowercase_l.png) | ![lowercase_l_3](alternative_characters/lowercase_l_3.png) | `lowercase_l_3` | Applies to both regular and italic fonts |
 | `cv04=1` | `g` | `U+0067` | ![lowercase_g](alternative_characters/lowercase_g.png) | ![lowercase_g_2](alternative_characters/lowercase_g_2.png) | `lowercase_g_2` | Only applies in regular font |
@@ -17,6 +18,8 @@
 | `cv06=2` | `r` | `U+0072` | ![lowercase_r](alternative_characters/lowercase_r.png) | ![lowercase_r_3](alternative_characters/lowercase_r_3.png) | `lowercase_r_3` |  |
 | `cv07=1` | `w` | `U+0077` | ![lowercase_w](alternative_characters/lowercase_w.png) | ![lowercase_w_3](alternative_characters/lowercase_w_3.png) | `lowercase_w_3` |  |
 | `cv07=1` | `W` | `U+0057` | ![uppercase_w](alternative_characters/uppercase_w.png) | ![uppercase_w_2](alternative_characters/uppercase_w_2.png) | `uppercase_w_2` |  |
+| `cv08=1` | `ı` | `U+0131` | ![lowercase_dotlessi](alternative_characters/lowercase_dotlessi.png) | ![lowercase_dotlessi_2](alternative_characters/lowercase_dotlessi_2.png) | `lowercase_dotlessi_2` | Only applies in regular font, the italic has it by default |
+| `cv08=1` | `i` | `U+0069` | ![lowercase_i](alternative_characters/lowercase_i.png) | ![lowercase_i_2](alternative_characters/lowercase_i_2.png) | `lowercase_i_2` | Only applies in regular font, the italic has it by default |
 | `cv11=1` | `f` | `U+0066` | ![lowercase_f](alternative_characters/lowercase_f.png) | ![lowercase_f_5](alternative_characters/lowercase_f_5.png) | `lowercase_f_5` | Only applies in regular font |
 | `cv12=1` | `m` | `U+006D` | ![lowercase_m](alternative_characters/lowercase_m.png) | ![lowercase_m_2](alternative_characters/lowercase_m_2.png) | `lowercase_m_2` |  |
 | `cv18=1` | `7` | `U+0037` | ![seven](alternative_characters/seven.png) | ![seven_barred](alternative_characters/seven_barred.png) | `seven_barred` | Continental seven with a crossbar |
