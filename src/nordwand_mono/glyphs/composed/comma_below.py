@@ -98,6 +98,8 @@ class LowercaseRCommaGlyph(ComposedGlyph):
     base_glyph_class = LowercaseRGlyph
     accent_class = CommaBelow
     accent_y = 0
+    accent_x_anchor = "x1"
+    # The stem of the alternates is not at x1
     alternate_attrs = {
         "lowercase_r_2": {"accent_x_anchor": "stem"},
         "lowercase_r_3": {"accent_x_anchor": "stem"},
