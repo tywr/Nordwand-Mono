@@ -9,10 +9,10 @@ from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 class LowercaseKGlyph(Glyph):
     name = "lowercase_k"
     unicode = "0x6B"
-    offset = 35
+    offset = 30
     width_ratio = 1.00
     branch_ratio = 0.75
-    mid_ratio = 0.58
+    mid_ratio = 0.57
     upper_branch_offset = 0.025
     stroke_ratio = 1.0
     branch_overlap = 0.9

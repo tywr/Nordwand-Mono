@@ -8,7 +8,7 @@ class LowercaseK2Glyph(Glyph):
     name = "lowercase_k_2"
     default_italic = True
     unicode = "0x6B"
-    offset = 16
+    offset = 20
     width_ratio = 1
     branch_ratio = 0.75
     mid_ratio = 0.43
