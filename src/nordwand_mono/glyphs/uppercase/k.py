@@ -15,7 +15,7 @@ class UppercaseKGlyph(UppercaseGlyph):
     mid_ratio = 0.55
     upper_branch_offset = {400: 0.05, 700: 0.028}
     stroke_ratio = 1.0
-    branch_overlap = 0.91
+    branch_overlap = 0.92
     cut_shift_ratio = -0.25
 
     def draw(self, pen, dc):

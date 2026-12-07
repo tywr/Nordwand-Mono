@@ -10,8 +10,8 @@ class LowercaseWGlyph(Glyph):
     name = "lowercase_w"
     unicode = "0x77"
     offset = 0
-    overlap = {400: 0.66, 700: 0.5}
-    outer_angle = 8
+    overlap = {400: 0.66, 700: 0.4}
+    outer_angle = {400: 8.5, 700: 7}
     inner_height = 1
     width_ratio = 1.27
     stroke_ratio = 1
@@ -30,7 +30,7 @@ class LowercaseWGlyph(Glyph):
         lsh = self.lower_section_height * dc.stroke_y
         sx, _ = self.get_strokes(dc)
         si = sx * self.weighted(dc, "inner_stroke_ratio")
-        a = radians(self.outer_angle)
+        a = radians(self.weighted(dc, "outer_angle"))
         run = b.height * tan(a) + sx / cos(a)
         xi1 = b.x1 + run
         xi2 = b.x2 - run
