@@ -1,5 +1,6 @@
 from nordwand_mono.glyphs import Glyph
 from nordwand_mono.draw.corner import draw_corner
+from nordwand_mono.draw.polygon import draw_polygon
 
 
 class LowercaseSGlyph(Glyph):
@@ -21,12 +22,13 @@ class LowercaseSGlyph(Glyph):
     stroke_y_ratio = {400: 1, 700: 0.904}
     ending_hx_ratio = 1.15
     extra_cut_ratio = 0.2
+    bottom_ending = True
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             width_ratio=self.width_ratio,
             offset=self.offset,
-            overshoot_bottom=True,
+            overshoot_bottom=self.bottom_ending,
             overshoot_top=True,
         )
         ec = self.extra_cut(dc)
@@ -93,6 +95,17 @@ class LowercaseSGlyph(Glyph):
             hy * (b.y2 - yc2) / b.height,
             orientation="top-left",
         )
+        if not self.bottom_ending:
+            draw_polygon(
+                pen,
+                [
+                    (b.x1, 0),
+                    (b.xmid, b.y1),
+                    (b.xmid, b.y1 + sy),
+                    (b.x1, dc.stroke_y),
+                ],
+            )
+            return
         draw_corner(
             pen,
             self.get_thinned_stroke(dc),
