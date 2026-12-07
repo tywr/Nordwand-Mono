@@ -22,7 +22,7 @@ class CyrillicUppercaseHardsignGlyph(CyrillicUppercaseGlyph):
             width_ratio=self.width_ratio,
             min_margin=dc.min_margin_uppercase,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         ymid = b.y1 + self.mid_ratio * b.height
         x1 = b.x1 + self.left_ratio * b.width
 

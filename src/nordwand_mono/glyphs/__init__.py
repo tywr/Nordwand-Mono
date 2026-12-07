@@ -26,12 +26,10 @@ class Glyph(ABC):
     # of the default glyph: it then applies on top of that alternate's feature
     alternate_of: str = None
     italic_skew: bool = True
-    # Strokes of the glyph relative to the weight's, see `get_strokes`
-    stroke_x_ratio: float = 1
-    stroke_y_ratio: float = 1
-    # Share of the stroke growth past the regular weight that is kept
-    stroke_x_dampening: float = 1
-    stroke_y_dampening: float = 1
+    # Strokes of the glyph relative to the weight's, a number or a
+    # {weight: ratio} dict, see `get_strokes`
+    stroke_x_ratio: float | dict = 1
+    stroke_y_ratio: float | dict = 1
     # Extra cut ratio
     extra_cut_ratio = 0.66
     thinning = 1
@@ -51,20 +49,10 @@ class Glyph(ABC):
         return dc.weighted(getattr(self, name))
 
     def get_strokes(self, dc):
-        """Strokes (sx, sy) of the glyph: the weight's, keeping only
-        `dampening` of their growth past the regular weight, scaled by the
-        ratios."""
-        from nordwand_mono.config import FontConfig
-
-        def damp(stroke, default, dampening):
-            return max(0, dampening * (stroke - default)) + min(default, stroke)
-
-        sx = self.stroke_x_ratio * damp(
-            dc.stroke_x, dc.default_stroke, self.stroke_x_dampening
-        )
-        sy = self.stroke_y_ratio * damp(
-            dc.stroke_y, FontConfig.stroke_y, self.stroke_y_dampening
-        )
+        """Strokes (sx, sy) of the glyph: the weight's, scaled by the ratios
+        at that weight."""
+        sx = self.weighted(dc, "stroke_x_ratio") * dc.stroke_x
+        sy = self.weighted(dc, "stroke_y_ratio") * dc.stroke_y
         return sx, sy
 
     def get_thinned_stroke(self, dc, coefficient=None, stroke=None, default=None):

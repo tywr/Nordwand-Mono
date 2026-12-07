@@ -13,7 +13,7 @@ class FourGlyph(NumberGlyph):
     mid_bar_ratio = 0.61
     width_ratio = 1.16
     diag_stroke_dampening = 0.85
-    stroke_x_dampening = 0.85
+    stroke_x_ratio = {400: 1, 700: 0.939}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

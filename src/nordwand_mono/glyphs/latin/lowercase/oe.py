@@ -14,9 +14,8 @@ class LowercaseOeGlyph(LowercaseOGlyph, LowercaseEGlyph):
     width_ratio = 1.27
     mid_height = 0.52
     tail_height = 0.268
-    stroke_x_ratio = 0.95
-    stroke_x_dampening = 0.6
-    stroke_y_dampening = 0.6
+    stroke_x_ratio = {400: 0.95, 700: 0.796}
+    stroke_y_ratio = {400: 1.01, 700: 0.87}
     extra_cut_ratio = 0.2
 
     def draw(self, pen, dc):

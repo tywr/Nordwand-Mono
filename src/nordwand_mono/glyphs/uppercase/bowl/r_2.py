@@ -11,7 +11,7 @@ class UppercaseR2Glyph(UppercaseRGlyph):
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         w = self.loop_width * b.width
         ymid = b.y1 + (1 - self.loop_ratio) * b.height
         xmid = b.x1 + w / 2

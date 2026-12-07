@@ -86,7 +86,6 @@ class TopHookedGlyph(EdgeHookedGlyph):
     """The top of the stem runs out to the edge and curls down (Ɓ Ɗ ɗ)."""
 
     hook_drop = 0.33  # Height of the hook, relative to the body height
-    stroke_x_dampening = 0.75
 
     def draw_hook(self, pen, dc, edge):
         b = self.hook_bounds(dc)
@@ -143,7 +142,7 @@ class FlagHookedGlyph(OuterHookedGlyph):
 
     def draw_hook(self, pen, dc):
         x, d, y, width = self.branch_top(dc)
-        sy = dc.stroke_y * getattr(self, "stroke_y_ratio", 1)
+        sy = dc.stroke_y * dc.weighted(getattr(self, "stroke_y_ratio", 1))
         draw_rect(pen, x - d, y - sy, x + self.hook_length * width, y)
 
 
@@ -184,6 +183,7 @@ class UppercaseBHookGlyph(TopHookedGlyph, UppercaseBGlyph):
     unicode = "0x181"
     offset = -7
     width_ratio = 1.45
+    stroke_x_ratio = {400: 1, 700: 0.899}
 
 
 class UppercaseDHookGlyph(TopHookedGlyph, UppercaseDGlyph):
@@ -191,6 +191,7 @@ class UppercaseDHookGlyph(TopHookedGlyph, UppercaseDGlyph):
     unicode = "0x18A"
     offset = -7
     width_ratio = 1.45
+    stroke_x_ratio = {400: 1, 700: 0.899}
 
 
 class UppercaseNLeftHookGlyph(BottomLeftHookedGlyph, UppercaseNGlyph):
@@ -253,7 +254,7 @@ class UppercaseYHookGlyph(FlagHookedGlyph, UppercaseYGlyph):
         b = dc.body_bounds(
             offset=self.offset, width_ratio=self.width_ratio, height="cap"
         )
-        sx = dc.stroke_x * self.stroke_x_ratio
+        sx = dc.stroke_x * self.weighted(dc, "stroke_x_ratio")
         yj = b.y1 + self.weighted(dc, "junction_ratio") * b.height
         s = self.branch_stroke_ratio * sx
         d = parallelogramm_delta(s, b.xmid - sx / 2, yj, b.x2, b.y2)
@@ -382,7 +383,7 @@ class UppercaseVHookGlyph(UppercaseUGlyph):
             width_ratio=self.width_ratio,
             uppercase=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         ym = (b.y1 + self.loop_ratio * b.height) / 2
         draw_square_corner(
             pen,

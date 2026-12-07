@@ -57,4 +57,4 @@ class UppercaseEngGlyph(EngComposedGlyph):
             uppercase=True,
             min_margin=dc.min_margin_uppercase,
         )
-        return b, dc.stroke_x * base.stroke_x_ratio, dc.stroke_y * base.stroke_y_ratio
+        return b, dc.stroke_x * base.weighted(dc, "stroke_x_ratio"), dc.stroke_y * base.weighted(dc, "stroke_y_ratio")

@@ -17,7 +17,7 @@ class UppercaseYGlyph(DiagonalUppercaseGlyph):
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sx = dc.stroke_x * self.stroke_x_ratio
+        sx = dc.stroke_x * self.weighted(dc, "stroke_x_ratio")
 
         yj = b.y1 + self.weighted(dc, "junction_ratio") * b.height
 

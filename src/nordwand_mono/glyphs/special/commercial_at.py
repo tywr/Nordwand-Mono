@@ -18,8 +18,8 @@ class CommercialAtGlyph(Glyph):
     hx_ratio = 1
     hy_ratio = 1
     taper = 0.65
-    stroke_x_dampening = 0.6
-    stroke_y_dampening = 0.6
+    stroke_x_ratio = {400: 1, 700: 0.838}
+    stroke_y_ratio = {400: 1, 700: 0.862}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

@@ -17,7 +17,7 @@ class CyrillicUppercaseCheGlyph(CyrillicUppercaseGlyph):
             uppercase=True,
             width_ratio=self.width_ratio,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         ymid = b.y1 + self.mid_ratio * b.height
 
         # Upper stems

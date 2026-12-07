@@ -13,7 +13,7 @@ class UppercaseRGlyph(BowlUppercaseGlyph):
     branch_start = {100: 0.53, 400: 0.46, 700: 0.402}
     hy_ratio = 1
     accent_x_offset = -40
-    stroke_y_dampening = 0.8
+    stroke_y_ratio = {400: 1.03, 700: 0.959}
     leg_stroke_ratio = 0.95
     leg_stroke_dampening = 0.8
 

@@ -32,7 +32,7 @@ class CyrillicUppercaseUaIeGlyph(UppercaseGlyph):
             width_ratio=self.width_ratio,
             uppercase=True,
         )
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, self.stroke_y_ratio * dc.stroke_y
+        sx, sy = self.get_strokes(dc)
         rhx, rhy = self.right_hx_ratio * b.hx, self.right_hy_ratio * b.hy
         yc1 = b.y1 + b.height * self.opening1
         yc2 = b.y1 + b.height * self.opening2

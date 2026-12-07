@@ -110,6 +110,13 @@ def weighted(value, w):
     return value[a] + (w - a) / (b - a) * (value[b] - value[a])
 
 
+def scale(value, k):
+    """`value`, a number or a {weight: value} dict, times `k`."""
+    if isinstance(value, dict):
+        return {w: v * k for w, v in value.items()}
+    return value * k
+
+
 def weight_name(w):
     """Style name of weight `w`: its config `name`, else the standard one."""
     name = FontConfig.weights.get(w, {}).get("name") or WEIGHT_NAMES.get(w)

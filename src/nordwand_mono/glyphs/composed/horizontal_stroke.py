@@ -139,7 +139,7 @@ class UppercaseTStrokeGlyph(TStrokeComposedGlyph):
             width_ratio=base.width_ratio,
             min_margin=dc.min_margin_uppercase,
         )
-        return b, dc.stroke_y * base.stroke_y_ratio
+        return b, dc.stroke_y * base.weighted(dc, "stroke_y_ratio")
 
 
 class LowercaseIStrokeGlyph(TStrokeComposedGlyph):

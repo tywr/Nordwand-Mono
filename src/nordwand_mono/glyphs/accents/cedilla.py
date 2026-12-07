@@ -10,16 +10,13 @@ class Cedilla(Accent):
     height_ratio = 1.05
     x_ratio = 0.4
     cut_ratio = 0.7
-    stroke_y_dampening = 0.3
     neck_length = 0.06
     flat_ratio = 0.1
     slant_ratio = 1.25
     y_start = 0
     x_offset = -0.05
-    stroke_x_ratio = 0.8
-    stroke_x_dampening = 0.4
-    stroke_y_ratio = 0.8
-    stroke_y_dampening = 0.5
+    stroke_x_ratio = {400: 0.8, 700: 0.605}
+    stroke_y_ratio = {400: 0.8, 700: 0.662}
 
     def draw_at(self, pen, dc, x, y):
         o = dc.accent_width * self.x_offset

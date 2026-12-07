@@ -29,7 +29,7 @@ class GreekLowercaseXiGlyph(TailedGreekLowercaseGlyph):
             uppercase=True,
         )
         ec = self.extra_cut(dc)
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, self.stroke_y_ratio * dc.stroke_y
+        sx, sy = self.get_strokes(dc)
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         lh = self.tail_height_ratio * dc.x_height
         uw = self.upper_ratio * b.width

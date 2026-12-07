@@ -12,8 +12,7 @@ class LowercaseW2Glyph(Glyph):
     offset = 0
     tail_ratio = 0.2
     mid_ratio = 0.47
-    stroke_x_dampening = 0.75
-    stroke_x_ratio = 0.95
+    stroke_x_ratio = {400: 0.95, 700: 0.854}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

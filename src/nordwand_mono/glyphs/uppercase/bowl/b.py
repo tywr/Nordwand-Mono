@@ -9,7 +9,7 @@ class UppercaseBGlyph(BowlUppercaseGlyph):
     upper_ratio = 0.88
     mid_ratio = 0.515
     mid_stroke_ratio = 0.98
-    stroke_y_dampening = 0.8
+    stroke_y_ratio = {400: 1.03, 700: 0.959}
     offset = 12
 
     def draw(self, pen, dc):

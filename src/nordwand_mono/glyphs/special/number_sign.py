@@ -9,10 +9,8 @@ class NumberSignGlyph(InfiniteLigatureGlyph):
     width_ratio = 1.32
     gap = 0.42
     height = 1
-    stroke_x_ratio = 0.8
-    stroke_y_ratio = 1.0
-    stroke_x_dampening = 0.8
-    stroke_y_dampening = 0.8
+    stroke_x_ratio = {400: 0.8, 700: 0.735}
+    stroke_y_ratio = {400: 1, 700: 0.931}
 
     def _geometry(self, dc):
         b = dc.body_bounds(

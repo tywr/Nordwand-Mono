@@ -17,8 +17,7 @@ class UppercaseWGlyph(UppercaseGlyph):
     inner_stroke_ratio = 0.92
     inner_stroke_dampening = 0.7
     lower_section_height = 1.0
-    stroke_x_ratio = 0.96
-    stroke_x_dampening = 0.85
+    stroke_x_ratio = {400: 0.96, 700: 0.902}
     expand_factor = 1.05
 
     def draw(self, pen, dc):

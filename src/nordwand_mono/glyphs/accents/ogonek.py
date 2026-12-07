@@ -26,10 +26,8 @@ class Ogonek(Accent):
     stem_ratio = 1.0
     hx_ratio = 0.9
     hy_ratio = 0.9
-    stroke_x_ratio = 0.8
-    stroke_y_ratio = 0.8
-    stroke_x_dampening = 0.7
-    stroke_y_dampening = 0.7
+    stroke_x_ratio = {400: 0.8, 700: 0.703}
+    stroke_y_ratio = {400: 0.8, 700: 0.717}
 
     def draw_at(
         self, pen, dc, x, y, width=None, start=0, cut_top=False, cut_slant=False

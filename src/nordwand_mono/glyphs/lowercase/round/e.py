@@ -18,8 +18,8 @@ class LowercaseEGlyph(RoundLowercaseGlyph):
     thinning = 1
     thinning2 = 1
     extra_cut_ratio = 0.2
-    stroke_x_dampening = 0.96
-    stroke_y_dampening = 0.7
+    stroke_x_ratio = {400: 1, 700: 0.984}
+    stroke_y_ratio = {400: 1.01, 700: 0.905}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

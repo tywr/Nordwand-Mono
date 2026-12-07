@@ -14,8 +14,7 @@ class UppercaseGGlyph(RoundUppercaseGlyph):
     stroke_x_right_dampening = 0.7
     stroke_y_right_dampening = 0.8
     thinning = 1
-    stroke_x_ratio = 1.0
-    stroke_x_dampening = 0.95
+    stroke_x_ratio = {400: 1, 700: 0.98}
     extra_cut_ratio = 0.3
 
 

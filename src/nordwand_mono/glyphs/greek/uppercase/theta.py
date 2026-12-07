@@ -22,8 +22,8 @@ class GreekUppercaseThetaGlyph(UppercaseGlyph):
             uppercase=True,
         )
         gap = self.bar_gap * b.width
-        sx = dc.stroke_x * self.stroke_x_ratio
-        sy = dc.stroke_y * self.stroke_y_ratio
+        sx = dc.stroke_x * self.weighted(dc, "stroke_x_ratio")
+        sy = dc.stroke_y * self.weighted(dc, "stroke_y_ratio")
         draw_loop(
             pen,
             sx,

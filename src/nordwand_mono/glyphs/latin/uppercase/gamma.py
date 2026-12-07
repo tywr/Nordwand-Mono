@@ -22,8 +22,8 @@ class LatinUppercaseGammaGlyph(UppercaseGlyph):
             dc,
             b,
             self.branch_stroke_ratio * dc.stroke_x,
-            dc.stroke_x * self.stroke_x_ratio,
-            dc.stroke_y * self.stroke_y_ratio,
+            dc.stroke_x * self.weighted(dc, "stroke_x_ratio"),
+            dc.stroke_y * self.weighted(dc, "stroke_y_ratio"),
             self.loop_width,
             self.loop_depth * dc.descent,
         )

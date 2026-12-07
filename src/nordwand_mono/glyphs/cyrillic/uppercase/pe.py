@@ -19,7 +19,7 @@ class CyrillicUppercasePeGlyph(CyrillicUppercaseGlyph):
             uppercase=True,
             width_ratio=self.width_ratio,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
 
         # Upper stems
         draw_rect(pen, b.x2 - sx, 0, b.x2, dc.cap)

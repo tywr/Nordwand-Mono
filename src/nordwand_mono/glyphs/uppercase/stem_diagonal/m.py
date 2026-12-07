@@ -15,8 +15,7 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
     section_height = 1.0
     inner_height = 0.3
     width_ratio = 1.15
-    stroke_x_ratio = 0.9
-    stroke_x_dampening = 0.85
+    stroke_x_ratio = {400: 0.9, 700: 0.845}
     inner_stroke_ratio = 0.8
     inner_stroke_dampening = 0.75
     ink_traps = True

@@ -17,10 +17,8 @@ class LowercaseSGlyph(Glyph):
     right_offset = 0.03
     curve_thinning = {100: 0.014, 400: 0.022, 700: 0.029}
     curve_ratio = {400: 2.2, 700: 2.316}
-    stroke_x_ratio = 1.00
-    stroke_y_ratio = 1.00
-    stroke_x_dampening = 1
-    stroke_y_dampening = 0.8
+    stroke_x_ratio = 1
+    stroke_y_ratio = {400: 1, 700: 0.904}
     ending_hx_ratio = 1.15
     extra_cut_ratio = 0.2
 
@@ -33,12 +31,6 @@ class LowercaseSGlyph(Glyph):
         )
         ec = self.extra_cut(dc)
         sx, sy = self.get_strokes(dc)
-        sy = max(0, self.stroke_y_dampening * (sy - dc.default_stroke)) + min(
-            dc.default_stroke, sy
-        )
-        sx = max(0, self.stroke_x_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         yc1 = b.y1 + b.height * self.opening1 + ec
         yc2 = b.y1 + b.height * self.opening2 - ec

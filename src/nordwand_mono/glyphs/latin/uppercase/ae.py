@@ -12,8 +12,7 @@ class UppercaseAeGlyph(UppercaseGlyph):
     offset = 0
     bar_height = 0.35
     overlap = 0.25
-    stroke_x_ratio = 0.95
-    stroke_x_dampening = 0.75
+    stroke_x_ratio = {400: 0.95, 700: 0.854}
     width_ratio = 1.3
     mid_ratio = 0.52
     xmid_ratio = 0.55

@@ -11,7 +11,7 @@ class RightPointingDoubleAngleQuotationMarkGlyph(
     offset = 5
     width_ratio = 1.25
     chevron_ratio = 0.55
-    stroke_x_dampening = 0.5
+    stroke_x_ratio = {400: 1, 700: 0.797}
 
     def chevrons(self, b):
         w = (b.x2 - b.x1) * self.chevron_ratio

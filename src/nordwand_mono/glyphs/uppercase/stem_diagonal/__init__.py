@@ -12,7 +12,7 @@ class StemDiagonalUppercaseGlyph(UppercaseGlyph, ABC):
     section_height = 0.5
     inner_stroke_dampening = 0.8
     inner_stroke_cutoff = 70
-    stroke_x_dampening = 0.8
+    stroke_x_ratio = {400: 1, 700: 0.919}
 
     def body(self, dc):
         return dc.body_bounds(

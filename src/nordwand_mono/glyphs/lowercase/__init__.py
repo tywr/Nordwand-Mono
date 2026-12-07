@@ -19,7 +19,7 @@ class TailedLowercaseGlyph(Glyph, ABC):
     cut_ratio = 0.265
     y1_offset = 0.065
     extra_cut_ratio = 0.2
-    stroke_y_dampening = 0.8
+    stroke_y_ratio = {400: 1, 700: 0.931}
 
     def draw_tail(self, pen, dc, b):
         """Right stem over the x-height and the tail below it, in body `b`."""

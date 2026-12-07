@@ -18,8 +18,8 @@ class QuestionMarkGlyph(Glyph):
     curve_height = 0.4
     curve_thinning = {100: 0.007, 400: 0.02, 700: 0.031}
     curve_ratio = {400: 1.5, 700: 1.761}
-    stroke_y_dampening = 0.7
-    stroke_x_dampening = 0.9
+    stroke_y_ratio = {400: 1, 700: 0.896}
+    stroke_x_ratio = {400: 1, 700: 0.959}
     thinning = 0.8
 
     def draw(self, pen, dc):

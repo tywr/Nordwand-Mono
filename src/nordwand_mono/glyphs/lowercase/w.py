@@ -18,8 +18,7 @@ class LowercaseWGlyph(Glyph):
     lower_section_height = 1.0
     inner_stroke_ratio = 0.9
     inner_stroke_dampening = 0.8
-    stroke_x_ratio = 0.9
-    stroke_x_dampening = 0.75
+    stroke_x_ratio = {400: 0.9, 700: 0.809}
     expand_factor = 1.05
 
     def draw(self, pen, dc):

@@ -10,8 +10,7 @@ class Tilde(Accent):
     name = "accent_tilde"
     unicode = "0x2DC"
     width = 1
-    stroke_x_ratio = 0.7
-    stroke_x_dampening = 0.65
+    stroke_x_ratio = {400: 0.7, 700: 0.601}
 
     def draw_at(self, pen, dc, x, y):
         tilde = TildeGlyph()

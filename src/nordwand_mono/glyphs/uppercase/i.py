@@ -13,7 +13,7 @@ class UppercaseIGlyph(UppercaseGlyph):
         b = dc.body_bounds(
             width_ratio=self.width_ratio, offset=self.offset, height=self.height
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
 
         # Vertical stem (centered)
         draw_rect(pen, b.xmid - sx / 2, b.y1, b.xmid + sx / 2, b.y2)

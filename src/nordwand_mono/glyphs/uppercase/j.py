@@ -22,7 +22,7 @@ class UppercaseJGlyph(UppercaseGlyph):
             width_ratio=self.width_ratio,
             uppercase=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         ec = self.extra_cut(dc)
         xc = self.cap_ratio * b.width
         y2 = self.loop_ratio * b.height + ec

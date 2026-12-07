@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+from nordwand_mono.config import scale
 from nordwand_mono.glyphs import Glyph
 
 
@@ -86,4 +87,4 @@ def _scale_stroke(accent, ratio):
     elif hasattr(accent, "dot_ratio"):
         accent.dot_ratio *= ratio
     else:
-        accent.stroke_x_ratio *= ratio
+        accent.stroke_x_ratio = scale(accent.stroke_x_ratio, ratio)

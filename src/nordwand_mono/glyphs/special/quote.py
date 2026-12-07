@@ -52,7 +52,7 @@ class QuoteGlyph(Glyph):
         )
         offsets = (0,)
         if self.double:
-            d = (self.gap * b.width + self.stroke_x_ratio * dc.stroke_x) / 2
+            d = (self.gap * b.width + self.weighted(dc, "stroke_x_ratio") * dc.stroke_x) / 2
             offsets = (-d, d)
         for dx in offsets:
             draw_dot(pen, dc, b.xmid + dx, yd, self.dot_ratio)

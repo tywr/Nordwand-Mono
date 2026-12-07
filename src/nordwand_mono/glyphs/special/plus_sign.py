@@ -8,8 +8,7 @@ class PlusSignGlyph(Glyph):
     offset = 0
     width_ratio = 1.2
     side_offset = 0.05
-    stroke_x_ratio = 0.92
-    stroke_x_dampening = 0.8
+    stroke_x_ratio = {400: 0.92, 700: 0.845}
     expand_factor = 0.5
 
     def draw(self, pen, dc):

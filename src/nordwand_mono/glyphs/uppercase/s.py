@@ -19,8 +19,8 @@ class UppercaseSGlyph(UppercaseGlyph):
     width_ratio = 1.05
     ending_hx_ratio = 1
     thinning = 1
-    stroke_y_dampening = 0.93
-    stroke_x_dampening = 0.9
+    stroke_y_ratio = {400: 1.03, 700: 1.005}
+    stroke_x_ratio = {400: 1, 700: 0.959}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

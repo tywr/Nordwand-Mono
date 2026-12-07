@@ -12,8 +12,7 @@ class LowercaseVGlyph(Glyph):
     width_ratio = 1.02
     overlap = 0.4
     lower_section_height = 1.0
-    stroke_x_ratio = 0.95
-    stroke_x_dampening = 1.15
+    stroke_x_ratio = {400: 0.95, 700: 1.008}
     expand_factor = 1.5
 
     def draw(self, pen, dc):

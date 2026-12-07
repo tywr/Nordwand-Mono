@@ -2,7 +2,7 @@ import copy
 import dataclasses
 
 from fontTools.pens.transformPen import TransformPen
-from nordwand_mono.config import FontConfig as fc
+from nordwand_mono.config import FontConfig as fc, scale
 from nordwand_mono.glyphs.accents.acute import Acute
 from nordwand_mono.glyphs.accents.dialytika_tonos import DialytikaTonos
 from nordwand_mono.glyphs.accents.dieresis import Dieresis
@@ -73,7 +73,7 @@ class UppercaseTonosGlyph(ComposedGlyph):
 
         # Tonos ending a gap away from the left of the shifted capital
         tonos = self.accent_class()
-        tonos.stroke_x_ratio *= self.tonos_stroke
+        tonos.stroke_x_ratio = scale(tonos.stroke_x_ratio, self.tonos_stroke)
         tonos.scaled(dc, self.tonos_scale)
         tonos.height *= self.tonos_height
         h = tonos.height * dc.x_height

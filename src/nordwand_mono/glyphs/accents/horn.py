@@ -16,9 +16,8 @@ class Horn(Accent):
     generated_only = True  # Only used inside composed glyphs
     width = 0.43
     height = 0.22
-    stroke_y_ratio = 0.9
+    stroke_y_ratio = {400: 0.9, 700: 0.776}
     stroke_x_ratio = 1.0
-    stroke_y_dampening = 0.6
 
     def draw_at(self, pen, dc, x, y, width_ratio=None):
         """`sx` and `sy` are the base glyph's strokes, `dc`'s by default."""

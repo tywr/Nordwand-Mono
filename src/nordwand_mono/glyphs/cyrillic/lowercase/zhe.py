@@ -11,10 +11,8 @@ class CyrillicLowercaseZheGlyph(Glyph):
     top_ratio = 0.96
     width_ratio = 1.2
     branch_stroke_ratio = 1.0
-    stroke_x_ratio = 0.88
-    stroke_y_ratio = 0.88
-    stroke_x_dampening = 0.75
-    stroke_y_dampening = 0.8
+    stroke_x_ratio = {400: 0.88, 700: 0.791}
+    stroke_y_ratio = {400: 0.88, 700: 0.819}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

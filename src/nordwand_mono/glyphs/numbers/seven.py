@@ -9,10 +9,8 @@ class SevenGlyph(NumberGlyph):
     offset = 0
     offset_foot = {100: 0.204, 400: 0.15, 700: 0.105}
     width_ratio = 1.08
-    stroke_x_ratio = 1.00
-    stroke_y_ratio = 1.00
-    stroke_x_dampening = 1
-    stroke_y_dampening = 1
+    stroke_x_ratio = 1
+    stroke_y_ratio = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

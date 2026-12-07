@@ -11,10 +11,8 @@ class SectionSignGlyph(Glyph):
     descent_ratio = 0.5  # Bottom, relative to the descent
     loop_ratio = 0.42  # Middle loop height, relative to the total height
     taper = 1
-    stroke_x_ratio = 0.9
-    stroke_y_ratio = 0.95
-    stroke_x_dampening = 0.8
-    stroke_y_dampening = 0.8
+    stroke_x_ratio = {400: 0.9, 700: 0.827}
+    stroke_y_ratio = {400: 0.95, 700: 0.884}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

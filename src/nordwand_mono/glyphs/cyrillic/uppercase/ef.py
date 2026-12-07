@@ -10,8 +10,7 @@ class CyrillicUppercaseEfGlyph(CyrillicUppercaseGlyph):
     vertical_ratio = 0.9
     vertical_overflow = 0.05
     width_ratio = 1.24
-    stroke_x_ratio = 0.88
-    stroke_x_dampening = 0.85
+    stroke_x_ratio = {400: 0.88, 700: 0.826}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

@@ -7,8 +7,7 @@ class Grave(Accent):
     unicode = "0x60"
     height = 0.33
     width = 0.55
-    stroke_x_ratio = 0.9
-    stroke_x_dampening = 0.5
+    stroke_x_ratio = {400: 0.9, 700: 0.717}
     taper = 0.7  # Width of the base, relative to the top
     x_offset = 0.08
 

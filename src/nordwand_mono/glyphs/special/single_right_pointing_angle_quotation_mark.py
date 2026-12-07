@@ -8,8 +8,7 @@ class SingleRightPointingAngleQuotationMarkGlyph(Glyph):
     offset = 28
     width_ratio = 0.55
     span = 0.8
-    stroke_x_ratio = 1
-    stroke_x_dampening = 0.8
+    stroke_x_ratio = {400: 1, 700: 0.919}
 
     def chevrons(self, b):
         """(x_tip, x_back) of each chevron, given the body bounds."""

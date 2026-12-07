@@ -11,10 +11,8 @@ class Breve(Accent):
     # Handles, relative to those of a loop the size of the breve's box
     hx_ratio = 0.5
     hy_ratio = 0.83
-    stroke_x_ratio = 0.8
-    stroke_x_dampening = 0.8
-    stroke_y_ratio = 0.8
-    stroke_y_dampening = 0.8
+    stroke_x_ratio = {400: 0.8, 700: 0.735}
+    stroke_y_ratio = {400: 0.8, 700: 0.745}
 
     def draw_at(self, pen, dc, x, y):
         h = self.height * dc.x_height

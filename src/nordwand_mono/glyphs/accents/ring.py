@@ -25,8 +25,7 @@ class Ring(Accent):
     name = "ring"
     unicode = "0x2DA"
     width = 0.65
-    stroke_x_ratio = 0.6
-    stroke_x_dampening = 0.5
+    stroke_x_ratio = {400: 0.6, 700: 0.478}
     vertical_offset = 0.01
 
     def draw_at(self, pen, dc, x, y):

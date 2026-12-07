@@ -18,8 +18,8 @@ class SixGlyph(NumberGlyph):
     loop_shift = {100: -6.6, 400: 0, 700: 5.4}
     spine_junction = 0.7
     spine_k_ratio = 0.75
-    stroke_x_dampening = 0.85
-    stroke_y_dampening = 0.85
+    stroke_x_ratio = {400: 1, 700: 0.939}
+    stroke_y_ratio = {400: 1, 700: 0.948}
     stroke_dampening = 0.8
 
     def body(self, dc):

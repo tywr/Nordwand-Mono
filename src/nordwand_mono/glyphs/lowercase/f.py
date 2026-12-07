@@ -24,7 +24,7 @@ class LowercaseFBase(Glyph):
     # bar; the stem stays on the body's center, see `cross_bar_stem`
     terminal_offset = 0
     centered_stem = True
-    stroke_y_dampening = 0.65 
+    stroke_y_ratio = {400: 1, 700: 0.879}
     expand_factor = 0.5
 
     def cross_bar_top(self, dc):
@@ -107,7 +107,7 @@ class LowercaseF3Glyph(LowercaseFGlyph):
     name = "lowercase_f_3"
     font_feature = {"ss20": 1}
     low_bar = True
-    stroke_y_dampening = 1
+    stroke_y_ratio = 1
 
 
 class LowercaseF4Glyph(LowercaseF2Glyph):
@@ -116,7 +116,7 @@ class LowercaseF4Glyph(LowercaseF2Glyph):
     default_italic = False
     italic_only = True
     low_bar = True
-    stroke_y_dampening = 1
+    stroke_y_ratio = 1
 
 
 class LowercaseF5Glyph(LowercaseFGlyph):
@@ -133,4 +133,4 @@ class LowercaseF6Glyph(LowercaseF5Glyph):
     # ss20 on top of cv11
     alternate_of = "lowercase_f_5"
     low_bar = True
-    stroke_y_dampening = 1
+    stroke_y_ratio = 1

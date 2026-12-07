@@ -6,7 +6,7 @@ class RoundLowercaseGlyph(Glyph, ABC):
     """Define common class variables for round lowercase glyphs"""
     width_ratio = 1
 
-    stroke_x_ratio = 1.00
+    stroke_x_ratio = {400: 1, 700: 0.996}
     stroke_y_ratio = 1.01
 
     hy_ratio = 1
@@ -14,4 +14,3 @@ class RoundLowercaseGlyph(Glyph, ABC):
 
     thinning = 0.85
 
-    stroke_x_dampening = 0.99

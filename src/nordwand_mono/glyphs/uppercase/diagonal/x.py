@@ -12,8 +12,7 @@ class UppercaseXGlyph(DiagonalUppercaseGlyph):
     width_ratio = 1.22
     section_height = 0.9
     section_width = 1.0
-    stroke_x_ratio = 1.00
-    stroke_x_dampening = 1.0
+    stroke_x_ratio = 1
     expand_factor = 1.0
 
     def draw(self, pen, dc):

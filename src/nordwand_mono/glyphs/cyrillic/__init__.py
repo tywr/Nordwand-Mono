@@ -29,8 +29,8 @@ class RightDescenderGlyph:
         if self.damp_descender:
             sx, sy = self.get_strokes(dc)
         else:
-            sx = dc.stroke_x * getattr(self, "stroke_x_ratio", 1)
-            sy = dc.stroke_y * getattr(self, "stroke_y_ratio", 1)
+            sx = dc.stroke_x * dc.weighted(getattr(self, "stroke_x_ratio", 1))
+            sy = dc.stroke_y * dc.weighted(getattr(self, "stroke_y_ratio", 1))
         draw_right_descender(
             pen, sx, sy, rx - sx, b.x2, self.descent_ratio * dc.descent
         )

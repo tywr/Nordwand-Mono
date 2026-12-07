@@ -38,7 +38,7 @@ class LatinLowercaseEzhGlyph(Glyph):
             uppercase=self.uppercase,
         )
         ec = self.extra_cut(dc)
-        sx, sy = dc.stroke_x, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = dc.stroke_x, dc.stroke_y * self.weighted(dc, "stroke_y_ratio")
         v_ov = dc.v_overshoot_cap if self.uppercase else dc.v_overshoot
         y1 = (dc.descent if self.descender else b.y1) - v_ov
         y2 = b.y2

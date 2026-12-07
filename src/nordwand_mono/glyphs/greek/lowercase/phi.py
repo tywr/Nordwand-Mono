@@ -11,10 +11,9 @@ class GreekLowercasePhiGlyph(Glyph):
     unicode = "0x3C6"
     offset = 0
     width_ratio = 1.1
-    stroke_x_ratio = 0.88
+    stroke_x_ratio = {400: 0.88, 700: 0.826}
     stroke_y_ratio = 1.0
     left_opening = 0.28
-    stroke_x_dampening = 0.85
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

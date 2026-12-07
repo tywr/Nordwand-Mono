@@ -12,8 +12,7 @@ class PercentMarkGlyph(Glyph):
     offset_ratio_y = 0.45
     zero_ratio = 0.475
     stroke_ratio = 1
-    stroke_x_ratio = 0.8
-    stroke_x_dampening = 0.8
+    stroke_x_ratio = {400: 0.8, 700: 0.735}
     zero_stroke_dampening = 0.1
 
     def zero_stroke(self, dc):

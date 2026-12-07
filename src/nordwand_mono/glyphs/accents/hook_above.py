@@ -15,10 +15,8 @@ class HookAbove(Accent):
     height = 0.4
     shear = 0.75
     optical_offset = 0.1
-    stroke_x_ratio = 0.85
-    stroke_y_ratio = 0.85
-    stroke_x_dampening = 0.75
-    stroke_y_dampening = 0.75
+    stroke_x_ratio = {400: 0.85, 700: 0.764}
+    stroke_y_ratio = {400: 0.85, 700: 0.777}
 
     def draw_at(self, pen, dc, x, y):
         w = self.width * dc.accent_width

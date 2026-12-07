@@ -12,10 +12,8 @@ class CyrillicUppercaseZheGlyph(CyrillicUppercaseGlyph):
     width_ratio = 1.35
     branch_stroke_ratio = 1.0
     inner_stroke_ratio = 1.25
-    stroke_x_ratio = 0.92
-    stroke_y_ratio = 0.92
-    stroke_x_dampening = 0.75
-    stroke_y_dampening = 0.8
+    stroke_x_ratio = {400: 0.92, 700: 0.827}
+    stroke_y_ratio = {400: 0.92, 700: 0.856}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

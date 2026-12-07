@@ -17,8 +17,7 @@ class PrimeGlyph(Glyph):
     angle = 12
     foot_ratio = 0.8
     count = 1
-    stroke_x_ratio = 1.2
-    stroke_x_dampening = 0.75
+    stroke_x_ratio = {400: 1.2, 700: 1.078}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -59,5 +58,5 @@ class TriplePrimeGlyph(PrimeGlyph):
     name = "triple_prime"
     unicode = "0x2034"
     count = 3
-    stroke_x_dampening = 0.3
+    stroke_x_ratio = {400: 1.2, 700: 0.859}
     gap = 0.15

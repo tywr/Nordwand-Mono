@@ -23,7 +23,7 @@ class UppercaseOeGlyph(UppercaseGlyph):
             overshoot_top=True,
             overshoot_bottom=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
 
         ymid = self.mid_ratio * b.height
         xmid = b.x1 + self.xmid_ratio * b.width

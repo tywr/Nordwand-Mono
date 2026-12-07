@@ -12,7 +12,7 @@ class UppercasePGlyph(BowlUppercaseGlyph):
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         ymid = b.y1 + (1 - self.weighted(dc, "loop_ratio")) * b.height
 
         # Left stem

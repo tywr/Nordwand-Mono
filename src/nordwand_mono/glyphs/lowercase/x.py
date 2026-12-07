@@ -14,8 +14,7 @@ class LowercaseXGlyph(Glyph):
     inner_section_width = 1.0
     top_width_ratio = 1
     expand_factor=1.5
-    stroke_x_ratio = 0.85
-    stroke_x_dampening = 1.3
+    stroke_x_ratio = {400: 0.85, 700: 0.953}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio, expand_factor=self.expand_factor)

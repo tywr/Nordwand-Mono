@@ -20,8 +20,7 @@ class QuotationMarkGlyph(Glyph):
     height_ratio = 0.6
     taper = 0.8
     gap = 0.3
-    stroke_x_ratio = 1.15
-    stroke_x_dampening = 0.7
+    stroke_x_ratio = {400: 1.15, 700: 1.01}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

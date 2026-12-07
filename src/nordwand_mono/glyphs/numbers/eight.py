@@ -12,8 +12,8 @@ class EightGlyph(NumberGlyph):
     hx_ratio = 0.9
     hy_ratio = 0.9
     width_ratio = 1.08
-    stroke_x_dampening = 0.85
-    stroke_y_dampening = 0.9
+    stroke_x_ratio = {400: 1, 700: 0.939}
+    stroke_y_ratio = {400: 1, 700: 0.965}
     thinning = 0.85
 
     def draw(self, pen, dc):

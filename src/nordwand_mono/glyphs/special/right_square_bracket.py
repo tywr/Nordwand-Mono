@@ -7,10 +7,8 @@ class RightSquareBracketGlyph(Glyph):
     unicode = "0x5D"
     offset = 0
     width_ratio = 0.6
-    stroke_x_ratio = 1.0
-    stroke_y_ratio = 1.0
-    stroke_x_dampening = 0.8
-    stroke_y_dampening = 0.8
+    stroke_x_ratio = {400: 1, 700: 0.919}
+    stroke_y_ratio = {400: 1, 700: 0.931}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

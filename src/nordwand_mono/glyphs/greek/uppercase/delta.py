@@ -10,7 +10,7 @@ class GreekUppercaseDeltaGlyph(UppercaseAGlyph):
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sy = dc.stroke_y * self.stroke_y_ratio
+        sy = dc.stroke_y * self.weighted(dc, "stroke_y_ratio")
         _, delta = self.draw_branches(pen, dc, b)
 
         # Bar, its ends on the branches' centerlines

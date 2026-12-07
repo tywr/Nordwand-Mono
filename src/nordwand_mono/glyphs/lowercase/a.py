@@ -25,7 +25,7 @@ class LowercaseAGlyph(Glyph):
     bowl_top_ratio = 1.05
     thinning = 1
     extra_cut_ratio = 0.2
-    stroke_y_dampening = 0.7
+    stroke_y_ratio = {400: 1, 700: 0.896}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

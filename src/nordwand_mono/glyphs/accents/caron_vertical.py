@@ -13,8 +13,7 @@ class CaronVertical(Accent):
     name = "caron_vertical"
     unicode = None
     generated_only = True  # Only used inside composed glyphs
-    stroke_x_ratio = 1.0
-    stroke_x_dampening = 0.5
+    stroke_x_ratio = {400: 1, 700: 0.797}
     taper = 0.66
     height = 0.45
     lean = 0.1

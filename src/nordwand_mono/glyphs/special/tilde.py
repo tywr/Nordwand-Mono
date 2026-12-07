@@ -8,10 +8,8 @@ class TildeGlyph(Glyph):
     unicode = "0x7E"
     offset = 0
     width_ratio = 1.2
-    stroke_x_ratio = 1
-    stroke_y_ratio = 1
-    stroke_x_dampening = 0.85
-    stroke_y_dampening = 0.85
+    stroke_x_ratio = {400: 1, 700: 0.939}
+    stroke_y_ratio = {400: 1, 700: 0.948}
     height_ratio = 0.25
     end_width_ratio = 0.3
     curve_ratio = 1.35

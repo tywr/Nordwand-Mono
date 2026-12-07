@@ -10,8 +10,7 @@ class ApostropheMarkGlyph(Glyph):
     unicode = "0x27"
     offset = 0
     width_ratio = 1
-    stroke_x_ratio = 1.15
-    stroke_x_dampening = 0.8
+    stroke_x_ratio = {400: 1.15, 700: 1.057}
     height_ratio = QuotationMarkGlyph.height_ratio
     taper = QuotationMarkGlyph.taper
 

@@ -12,8 +12,7 @@ class CommaGlyph(Glyph):
     foot_offset = 0.12
     ending_offset = 0.08
     taper = 0.15
-    stroke_x_ratio = 1.5
-    stroke_x_dampening = 0.7
+    stroke_x_ratio = {400: 1.5, 700: 1.317}
 
     def points(self, dc):
         b = dc.body_bounds(

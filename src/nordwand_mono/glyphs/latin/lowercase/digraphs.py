@@ -11,10 +11,8 @@ from nordwand_mono.glyphs.lowercase.z import LowercaseZGlyph
 from nordwand_mono.draw.rect import draw_rect
 
 class LatinLowercaseDigraphGlyph(JointGlyph):
-    stroke_x_ratio = 0.95
-    stroke_y_ratio = 0.95
-    stroke_x_dampening = 0.75
-    stroke_y_dampening = 0.75
+    stroke_x_ratio = {400: 0.95, 700: 0.854}
+    stroke_y_ratio = {400: 0.95, 700: 0.868}
 
 
 class LatinLowercaseDezhGlyph(LatinLowercaseDigraphGlyph):

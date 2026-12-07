@@ -6,8 +6,7 @@ class Macron(Accent):
     name = "macron"
     unicode = "0xAF"
     width = 0.95
-    stroke_y_ratio = 1.0
-    stroke_y_dampening = 0.75
+    stroke_y_ratio = {400: 1, 700: 0.914}
 
     def draw_at(self, pen, dc, x, y):
         _, s = self.get_strokes(dc)

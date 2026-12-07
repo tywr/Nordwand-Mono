@@ -11,8 +11,7 @@ class Circumflex(Accent):
     width = 1
     overlap = 0.5
     upper_section_height = 1
-    stroke_y_dampening = 0.8
-    stroke_y_ratio = 1.0
+    stroke_y_ratio = {400: 1, 700: 0.931}
 
     def draw_at(self, pen, dc, x, y):
         h = self.height * dc.x_height

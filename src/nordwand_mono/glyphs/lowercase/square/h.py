@@ -21,7 +21,7 @@ class LowercaseHGlyph(SquareLowercaseGlyph):
         draw_arch(
             pen,
             dc.stroke_x,
-            self.stroke_y_ratio * dc.stroke_y,
+            self.weighted(dc, "stroke_y_ratio") * dc.stroke_y,
             b.x1,
             yl,
             b.x2,

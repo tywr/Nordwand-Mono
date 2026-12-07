@@ -14,10 +14,8 @@ class NumberSignSlantedGlyph(NumberSignGlyph):
     alternative_character_comment = "Number sign with slanted bars"
     # Horizontal run of the slanted bars, ratio of the body width
     slant = 0.16
-    stroke_x_ratio = 0.8
-    stroke_y_ratio = 1.0
-    stroke_x_dampening = 0.8
-    stroke_y_dampening = 0.8
+    stroke_x_ratio = {400: 0.8, 700: 0.735}
+    stroke_y_ratio = {400: 1, 700: 0.931}
 
     def draw(self, pen, dc):
         b, xm1, xm2, _, _, y1, y2 = self._geometry(dc)

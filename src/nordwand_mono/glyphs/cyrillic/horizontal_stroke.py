@@ -27,7 +27,7 @@ class CyrillicUppercaseGheStrokeGlyph(CyrillicUppercaseGheGlyph):
             uppercase=True,
             width_ratio=self.width_ratio,
         )
-        sx, s = dc.stroke_x * self.stroke_x_ratio, dc.stroke_alt
+        sx, s = dc.stroke_x * self.weighted(dc, "stroke_x_ratio"), dc.stroke_alt
         y = self.bar_y * b.height
         draw_rect(
             pen,

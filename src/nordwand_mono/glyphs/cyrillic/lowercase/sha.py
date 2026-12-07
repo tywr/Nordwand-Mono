@@ -7,8 +7,7 @@ class CyrillicLowercaseShaGlyph(Glyph):
     unicode = "0x0448"
     offset = 0
     width_ratio = 1.16
-    stroke_x_ratio = 0.88
-    stroke_x_dampening = 0.85
+    stroke_x_ratio = {400: 0.88, 700: 0.826}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

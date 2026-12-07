@@ -12,8 +12,8 @@ class AmpersandGlyph(Glyph):
 
     opening1 = 0.5
     opening2 = 0.75
-    stroke_x_dampening = 0.8
-    stroke_y_dampening = 0.8
+    stroke_x_ratio = {400: 1, 700: 0.919}
+    stroke_y_ratio = {400: 1, 700: 0.931}
     stroke_ratio = 0.85
     stroke_dampening = 0.8
     thinning = 0.75
