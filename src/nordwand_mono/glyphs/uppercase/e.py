@@ -5,11 +5,12 @@ from nordwand_mono.draw.rect import draw_rect
 class UppercaseEGlyph(UppercaseGlyph):
     name = "uppercase_e"
     unicode = "0x45"
-    offset = 14
+    offset = {400: 3, 700: 5}
     upper_bar_ratio = 1
-    mid_bar_ratio = 0.95
-    mid_ratio = 0.51
-    width_ratio=0.95
+    mid_bar_ratio = 0.96
+    mid_ratio = {100: 0.514, 400: 0.51, 700: 0.506}
+    width_ratio = 0.88
+    mid_stroke_dampening = 0.8
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -18,8 +19,11 @@ class UppercaseEGlyph(UppercaseGlyph):
             height="cap",
             uppercase=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        ymid = self.mid_ratio * b.height
+        sx, sy = self.get_strokes(dc)
+        smy = max(0, self.mid_stroke_dampening * (sy - dc.default_stroke)) + min(
+            dc.default_stroke, sy
+        )
+        ymid = self.weighted(dc, "mid_ratio") * b.height
 
         # Vertical stem
         draw_rect(pen, b.x1, b.y1, b.x1 + sx, b.y2)
@@ -31,9 +35,9 @@ class UppercaseEGlyph(UppercaseGlyph):
         draw_rect(
             pen,
             b.x1,
-            ymid - sy / 2,
+            ymid - smy / 2,
             b.x1 + self.mid_bar_ratio * b.width,
-            ymid + sy / 2,
+            ymid + smy / 2,
         )
 
         # Bottom bar

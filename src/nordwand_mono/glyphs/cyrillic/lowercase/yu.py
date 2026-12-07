@@ -10,7 +10,7 @@ class CyrillicLowercaseYuGlyph(Glyph):
     width_ratio = 1.18
     mid_ratio = 0.33
     ymid_ratio = 0.518
-    stroke_dampening = 0.8
+    stroke_x_ratio = {400: 0.88, 700: 0.826}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -19,10 +19,7 @@ class CyrillicLowercaseYuGlyph(Glyph):
             overshoot_bottom=True,
             overshoot_top=True,
         )
-        sx, sy = dc.stroke_x, dc.stroke_y
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
+        sx, sy = self.get_strokes(dc)
         lx1 = b.x1 + self.mid_ratio * b.width
         hx = (1 - self.mid_ratio) * b.hx
         ymid = b.y1 + self.ymid_ratio * b.height

@@ -7,19 +7,25 @@ from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 class UppercaseRGlyph(BowlUppercaseGlyph):
     name = "uppercase_r"
     unicode = "0x52"
-    loop_ratio = 0.605
+    offset = {400: 12, 700: 14}
+    loop_ratio = {100: 0.563, 400: 0.605, 700: 0.646}
     loop_width = 0.96
-    branch_start = 0.45
-    leg_stroke_ratio = 1.0
+    branch_start = {100: 0.53, 400: 0.46, 700: 0.402}
+    hy_ratio = 1
+    accent_x_offset = -40
+    stroke_y_ratio = {400: 1.03, 700: 0.959}
+    leg_stroke_ratio = 0.95
+    leg_stroke_dampening = 0.8
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        hx, hy = b.hx * self.loop_width, b.hy * self.loop_ratio
-        xo = -0.8 * (sx - dc.default_stroke)
-        ymid = b.y1 + (1 - self.loop_ratio) * b.height
-        xb = b.x1 + self.branch_start * b.width + xo
+        sx, sy = self.get_strokes(dc)
+        ymid = b.y1 + (1 - self.weighted(dc, "loop_ratio")) * b.height
+        xb = b.x1 + self.weighted(dc, "branch_start") * b.width
         w = self.loop_width * b.width
+        s = max(0, self.leg_stroke_dampening * (sx - dc.default_stroke)) + min(
+            dc.default_stroke, sx
+        ) * self.leg_stroke_ratio
 
         # Left stem
         draw_rect(pen, b.x1, b.y1, b.x1 + sx, b.y2)
@@ -33,8 +39,8 @@ class UppercaseRGlyph(BowlUppercaseGlyph):
             ymid,
             b.x1 + w,
             b.y2,
-            hx,
-            hy,
+            b.hx,
+            b.hy * self.hy_ratio * (b.y2 - ymid) / b.height,
             cut="left",
         )
 
@@ -51,7 +57,7 @@ class UppercaseRGlyph(BowlUppercaseGlyph):
         # Right stem
         draw_parallelogramm(
             pen,
-            self.leg_stroke_ratio * dc.stroke_x,
+            s,
             b.x2,
             0,
             xb,

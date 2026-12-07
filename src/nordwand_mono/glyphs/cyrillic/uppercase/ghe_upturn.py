@@ -19,7 +19,7 @@ class CyrillicUppercaseGheGlyph(CyrillicUppercaseGlyph):
             uppercase=True,
             width_ratio=self.width_ratio,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         ul = self.upturn_ratio * b.height
 
         draw_rect(pen, b.x1, 0, b.x1 + sx, dc.cap)

@@ -2,7 +2,6 @@ from abc import ABC, abstractmethod
 
 
 class Glyph(ABC):
-    accent_x_offset: int = 0
 
     @property
     @abstractmethod
@@ -27,12 +26,59 @@ class Glyph(ABC):
     # of the default glyph: it then applies on top of that alternate's feature
     alternate_of: str = None
     italic_skew: bool = True
+    # Strokes of the glyph relative to the weight's, a number or a
+    # {weight: ratio} dict, see `get_strokes`
+    stroke_x_ratio: float | dict = 1
+    stroke_y_ratio: float | dict = 1
+    # Extra cut ratio
+    extra_cut_ratio = 0.66
+    thinning = 1
+    # Expand factor
+    expand_factor = 1
+    # Accent variables
+    accent_x_offset: int = 0
+    accent_x_anchor: str = None
 
     @abstractmethod
     def draw(self, pen, dc) -> None: ...
 
+    def weighted(self, dc, name):
+        """The attribute `name` at the weight of `dc`: a number as is, or a
+        {weight: value} dict interpolated between its weights, see
+        `config.weighted`."""
+        return dc.weighted(getattr(self, name))
+
+    def get_strokes(self, dc):
+        """Strokes (sx, sy) of the glyph: the weight's, scaled by the ratios
+        at that weight."""
+        sx = self.weighted(dc, "stroke_x_ratio") * dc.stroke_x
+        sy = self.weighted(dc, "stroke_y_ratio") * dc.stroke_y
+        return sx, sy
+
+    def get_thinned_stroke(self, dc, coefficient=None, stroke=None, default=None):
+        """Get the thinned stroke to apply on cut endings (eg. c, a, s etc.)"""
+
+        def damp(stroke, default, dampening):
+            return max(0, dampening * (stroke - default)) + min(default, stroke)
+
+        if not stroke:
+            s, _ = self.get_strokes(dc)
+        else:
+            s = stroke
+
+        if coefficient is None:
+            coefficient = self.thinning
+
+        if not default:
+            return damp(s, dc.default_stroke, coefficient)
+        else:
+            return damp(s, default, coefficient)
+
     def extra_cut(self, dc) -> int:
-        return 0.66 * max(0, dc.stroke_x - dc.default_stroke)
+        return min(
+            self.extra_cut_ratio * max(0, dc.stroke_x - dc.default_stroke),
+            dc.stroke_x / 4,
+        )
 
     def diag_stroke_dampening(self, ratio, stroke, coef=0.25):
         from math import exp
@@ -49,7 +95,6 @@ class Glyph(ABC):
 
 class InfiniteLigatureGlyph(Glyph):
     """Glyph whose horizontal bars can join across any number of cells."""
-
 
     @abstractmethod
     def horizontal_bar_heights(self, dc) -> tuple[float, ...]: ...
@@ -144,18 +189,34 @@ class LigatureGlyph(Glyph):
     # (e.g. `--->` with dlig): it then gets a JoinedLigatureForm, drawn with
     # draw(pen, dc, join_left=True)
     joinable = False
+    # Whether it can start a run of its last component on its right (e.g.
+    # `<---` with dlig): it then gets a JoinedLigatureForm, drawn with
+    # draw(pen, dc, join_right=True)
+    joinable_right = False
+    # Whether its first component opens a run of its second one (e.g. `<` in
+    # `<==` or `<===>` with dlig, but not in `<=` alone): it then gets a
+    # RunHeadForm, drawn with draw_run_head(pen, dc)
+    run_head = False
 
     @property
     @abstractmethod
     def components(self) -> list[str]: ...
 
     def ligature_forms(self):
-        return [JoinedLigatureForm(self)] if self.joinable else []
+        forms = []
+        if self.joinable:
+            forms.append(JoinedLigatureForm(self))
+        if self.joinable_right:
+            forms.append(JoinedLigatureForm(self, side="right"))
+        if self.run_head:
+            forms.append(RunHeadForm(self))
+        return forms
 
 
 class JoinedLigatureForm(Glyph):
     """Form of a joinable :class:`LigatureGlyph` that follows a run of its
-    first component, which is an :class:`InfiniteLigatureGlyph`."""
+    first component, or with side="right" precedes a run of its last one,
+    which is an :class:`InfiniteLigatureGlyph`."""
 
     generated_only = True
     name = None
@@ -166,15 +227,47 @@ class JoinedLigatureForm(Glyph):
     italic_only = False
     feature_tags = ("dlig",)
 
-    def __init__(self, source):
+    def __init__(self, source, side="left"):
         self.source = source
         self.source_name = source.name
-        self.joins = source.components[0]
-        self.name = f"{source.name}_joined"
+        self.side = side
+        if side == "left":
+            self.joins = source.components[0]
+            self.name = f"{source.name}_joined"
+        else:
+            self.joins = source.components[-1]
+            self.name = f"{source.name}_joined_right"
         self.number_characters = source.number_characters
 
     def draw(self, pen, dc):
-        self.source.draw(pen, dc, join_left=True)
+        self.source.draw(pen, dc, **{f"join_{self.side}": True})
+
+
+class RunHeadForm(Glyph):
+    """One-cell form of the first component of a :class:`LigatureGlyph` with
+    `run_head` (e.g. `<` of `<=>`), opening a run of at least two of its
+    second component, or one ending in a joinable ligature (e.g. `<==`,
+    `<===>`)."""
+
+    generated_only = True
+    name = None
+    unicode = None
+    offset = 0
+    number_characters = 1
+    font_feature = None
+    default_italic = False
+    italic_only = False
+    feature_tags = ("dlig",)
+
+    def __init__(self, source):
+        self.source = source
+        self.source_name = source.name
+        self.replaces = source.components[0]
+        self.joins = source.components[1]
+        self.name = f"{source.name}_head"
+
+    def draw(self, pen, dc):
+        self.source.draw_run_head(pen, dc)
 
 
 class ContextualLigatureGlyph(LigatureGlyph):

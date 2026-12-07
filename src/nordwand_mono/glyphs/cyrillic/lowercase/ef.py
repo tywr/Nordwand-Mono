@@ -7,7 +7,7 @@ class CyrillicLowercaseEfGlyph(RoundLowercaseGlyph):
     name = "cyrillic_lowercase_ef"
     unicode = "0x0444"
     offset = 0
-    stroke_dampening = 0.8
+    stroke_x_ratio = {400: 0.88, 700: 0.826}
 
     def draw(
         self,
@@ -21,10 +21,6 @@ class CyrillicLowercaseEfGlyph(RoundLowercaseGlyph):
             overshoot_left=True,
             overshoot_right=True,
         )
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, self.stroke_y_ratio * dc.stroke_y
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
-        six = max(0, 0.5 * (sx - 90)) + min(90, sx)
+        sx, sy = self.get_strokes(dc)
         draw_loop(pen, sx, sy, b.x1, b.y1, b.x2, b.y2, b.hx, b.hy)
-        draw_rect(pen, b.xmid - six / 2, dc.descent, b.xmid + six / 2, dc.cap)
+        draw_rect(pen, b.xmid - sx / 2, dc.descent, b.xmid + sx / 2, dc.cap)

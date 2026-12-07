@@ -10,13 +10,18 @@ class LowercaseE2Glyph(RoundLowercaseGlyph):
     name = "lowercase_e_2"
     unicode = "0x65"
     default_italic = True
-    offset = 5
+    offset = 2
     width_ratio = 1
     mid_height = 0.52
+    accent_x_offset = 4
     thinning = 1
+    thinning2 = 1
     tail_offset = 0.00
     tail_height = 0.268
     right_hy_ratio = 0.4
+    stroke_x_ratio = {400: 1, 700: 0.984}
+    stroke_y_ratio = {400: 1.01, 700: 0.905}
+    extra_cut_ratio = 0.2
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -28,7 +33,7 @@ class LowercaseE2Glyph(RoundLowercaseGlyph):
             width_ratio=self.width_ratio,
         )
         ec = self.extra_cut(dc)
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, self.stroke_y_ratio * dc.stroke_y
+        sx, sy = self.get_strokes(dc)
         yo = b.y1 + self.tail_height * b.height + ec
         ymid = b.y1 + self.mid_height * b.height
         xt = b.x2 + self.tail_offset * b.width
@@ -50,7 +55,7 @@ class LowercaseE2Glyph(RoundLowercaseGlyph):
 
         draw_corner(
             pen,
-            sx,
+            self.get_thinned_stroke(dc, coefficient=self.thinning2),
             sy,
             b.x2,
             (b.y2 + ymid) / 2,

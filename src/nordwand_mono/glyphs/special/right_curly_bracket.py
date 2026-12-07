@@ -10,7 +10,11 @@ class RightCurlyBracketGlyph(Glyph):
     offset = 0
     width_ratio = 1.0
     peak_ratio = 0.35
-    protusion_stroke_ratio = 1.1
+    stroke_x_ratio = {400: 1, 700: 0.919}
+    stroke_y_ratio = {400: 1, 700: 0.931}
+    # Width of the curved body, fixed so peak_ratio only sizes the protrusion
+    body_ratio = 0.65
+    protusion_stroke_ratio = 1.0
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -18,12 +22,13 @@ class RightCurlyBracketGlyph(Glyph):
         )
         pl = self.peak_ratio * b.width
         ymid = dc.parenthesis
-        sx, sy = dc.stroke_x, dc.stroke_y
-        sp = dc.stroke_x * self.protusion_stroke_ratio
+        sx, sy = self.get_strokes(dc)
+        sp = sx * self.protusion_stroke_ratio
         y1, y2 = ymid - dc.parenthesis_length / 2, ymid + dc.parenthesis_length / 2
-        x1, x2, xmid = b.x1, b.x2 - pl, (b.x1 - pl + b.x2) / 2
+        x1, x2 = b.x1, b.x1 + self.body_ratio * b.width
+        xmid = (x1 + x2) / 2
         l4 = dc.parenthesis_length / 4
-        hx = (1 - self.peak_ratio) * b.hx
+        hx = self.body_ratio * b.hx
         hy = b.hy
 
         draw_square_corner(
@@ -34,6 +39,8 @@ class RightCurlyBracketGlyph(Glyph):
             y2 - l4,
             x1,
             y2,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
             orientation="top-left",
         )
         draw_corner(
@@ -57,6 +64,8 @@ class RightCurlyBracketGlyph(Glyph):
             y1 + l4,
             x1,
             y1,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
             orientation="bottom-left",
         )
         draw_corner(
@@ -74,4 +83,4 @@ class RightCurlyBracketGlyph(Glyph):
 
         # Same height as the curves' meeting tip (each ends 0.25 * sp past
         # ymid with a 0.75 * sp stroke), so the protrusion continues it flush
-        draw_rect(pen, b.xmid, ymid - sp / 2, b.x2, ymid + sp / 2)
+        draw_rect(pen, x2, ymid - sp / 2, x2 + pl, ymid + sp / 2)

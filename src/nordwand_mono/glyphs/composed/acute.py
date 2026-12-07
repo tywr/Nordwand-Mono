@@ -23,7 +23,7 @@ from nordwand_mono.glyphs.uppercase.u import UppercaseUGlyph
 from nordwand_mono.glyphs.uppercase.stem_diagonal.n import UppercaseNGlyph
 from nordwand_mono.glyphs.uppercase.round.c import UppercaseCGlyph
 from nordwand_mono.glyphs.uppercase.diagonal.y import UppercaseYGlyph
-from nordwand_mono.glyphs.uppercase.diagonal.w import UppercaseWGlyph
+from nordwand_mono.glyphs.uppercase.w import UppercaseWGlyph
 from nordwand_mono.glyphs.uppercase.s import UppercaseSGlyph
 from nordwand_mono.glyphs.uppercase.l import UppercaseLGlyph
 from nordwand_mono.glyphs.uppercase.z import UppercaseZGlyph
@@ -240,7 +240,7 @@ class UppercaseLAcuteGlyph(ComposedGlyph):
     accent_y = _uc_accent
 
     def accent_x(self, dc, base, b):
-        return b.x1 + Acute.stroke_ratio * dc.stroke_x / 2
+        return b.x1 + Acute().get_strokes(dc)[0] / 2
 
 
 class LowercaseLAcuteGlyph(ComposedGlyph):

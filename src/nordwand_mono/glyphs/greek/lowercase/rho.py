@@ -20,7 +20,7 @@ class GreekLowercaseRhoGlyph(Glyph):
         sx, sy = dc.stroke_x, dc.stroke_y
         draw_arch(
             pen,
-            sx * self.stroke_x_ratio,
+            sx * self.weighted(dc, "stroke_x_ratio"),
             sy,
             b.x1,
             b.y1,
@@ -33,7 +33,7 @@ class GreekLowercaseRhoGlyph(Glyph):
         )
         draw_arch(
             pen,
-            sx * self.stroke_x_ratio,
+            sx * self.weighted(dc, "stroke_x_ratio"),
             sy,
             b.x1,
             b.y1,

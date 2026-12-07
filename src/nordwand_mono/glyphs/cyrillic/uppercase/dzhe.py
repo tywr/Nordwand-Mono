@@ -19,7 +19,7 @@ class CyrillicUppercaseDzheGlyph(CyrillicUppercaseGlyph):
             uppercase=True,
             min_margin=dc.min_margin_uppercase,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         descent = dc.descent * self.descent_ratio
 
         # Vertical stems

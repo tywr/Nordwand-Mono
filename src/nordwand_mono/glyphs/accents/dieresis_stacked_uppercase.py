@@ -9,11 +9,11 @@ from nordwand_mono.glyphs.accents.macron import Macron
 class UppercaseDieresisStackedAccent(StackedAccent):
     first = Dieresis
     first_height = 0.2
-    first_dy = -0.18
-    first_stroke_ratio = 0.65
+    first_dy = -0.14
+    first_stroke_ratio = 0.75
     second_stroke_ratio = 0.75
-    second_height = 0.25
-    second_dy = 0.075
+    second_height = 0.23
+    second_dy = 0.1
 
 
 class UppercaseDieresisMacron(UppercaseDieresisStackedAccent):

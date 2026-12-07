@@ -20,7 +20,7 @@ class LowercaseUGlyph(SquareLowercaseGlyph):
         draw_arch(
             pen,
             dc.stroke_x,
-            dc.stroke_y,
+            self.weighted(dc, "stroke_y_ratio") * dc.stroke_y,
             b.x1,
             b.y1,
             b.x2,
@@ -28,6 +28,7 @@ class LowercaseUGlyph(SquareLowercaseGlyph):
             b.hx,
             self.loop_ratio * b.hy,
             taper=self.taper * dc.taper,
+            handle_shift=self.handle_shift,
             side="right",
             cut="top",
         )

@@ -6,10 +6,12 @@ from nordwand_mono.draw.rect import draw_rect
 class UppercaseR2Glyph(UppercaseRGlyph):
     name = "uppercase_r_2"
     font_feature = {"cv05": 1}
+    accent_x_offset = -40
+    loop_ratio = 0.605
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         w = self.loop_width * b.width
         ymid = b.y1 + (1 - self.loop_ratio) * b.height
         xmid = b.x1 + w / 2

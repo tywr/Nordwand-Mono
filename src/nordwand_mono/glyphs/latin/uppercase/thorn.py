@@ -19,7 +19,7 @@ class UppercaseThornGlyph(UppercaseGlyph):
             width_ratio=self.width_ratio,
             uppercase=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         hx, hy = b.hx, b.hy * self.loop_ratio
         ymid = b.y1 + (1 - self.loop_ratio) * b.height
         ol = self.loop_offset * b.height

@@ -18,7 +18,7 @@ class GreekUppercaseXiGlyph(UppercaseGlyph):
             height="cap",
             uppercase=True,
         )
-        sy = dc.stroke_y * self.stroke_y_ratio
+        sy = dc.stroke_y * self.weighted(dc, "stroke_y_ratio")
         ymid = self.mid_ratio * b.height
         lm = self.mid_bar_ratio * b.width
 

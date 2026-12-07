@@ -19,7 +19,7 @@ class GreekLowercaseZetaGlyph(TailedGreekLowercaseGlyph):
             overshoot_left=True,
             width_ratio=self.width_ratio,
         )
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, self.stroke_y_ratio * dc.stroke_y
+        sx, sy = self.get_strokes(dc)
         ymid = self.tail_height_ratio * dc.x_height
 
         # Top bar

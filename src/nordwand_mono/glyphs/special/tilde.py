@@ -8,8 +8,8 @@ class TildeGlyph(Glyph):
     unicode = "0x7E"
     offset = 0
     width_ratio = 1.2
-    stroke_x_ratio = 1
-    stroke_y_ratio = 1.2
+    stroke_x_ratio = {400: 1, 700: 0.939}
+    stroke_y_ratio = {400: 1, 700: 0.948}
     height_ratio = 0.25
     end_width_ratio = 0.3
     curve_ratio = 1.35
@@ -20,7 +20,7 @@ class TildeGlyph(Glyph):
         b = dc.body_bounds(
             offset=self.offset, height="x_height", width_ratio=self.width_ratio
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         self.draw_shape(pen, dc, b, b.xmid, dc.math, sx, sy)
 
     def draw_shape(self, pen, dc, b, x, y, sx, sy, scale=1, width=None, height=None):

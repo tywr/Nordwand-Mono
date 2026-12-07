@@ -1,4 +1,5 @@
 import dataclasses
+from bisect import bisect_right
 from dataclasses import dataclass
 from nordwand_mono.utils.bounds import BodyBounds
 
@@ -15,20 +16,20 @@ class FontConfig:
     window_descent: int = -290
     window_width: int = 600
 
-    ascent: int = 750
+    ascent: int = 740
     descent: int = -185
     cap: int = 710
     x_height: int = 540
 
     accent: int = 715
-    accent_cap: int = 890
+    accent_cap: int = 870
 
     math: int = 300
 
     parenthesis: int = 300
     parenthesis_length: int = 1060
 
-    min_margin_lowercase: int = 26
+    min_margin_lowercase: int = 30
     min_margin_uppercase: int = 38
 
     # Dots grow with stroke ** dot_exponent, and are flattened by dot_squash
@@ -36,14 +37,19 @@ class FontConfig:
     dot_exponent: float = 0.6
     dot_squash: float = 0.3
 
-    # Notch where joined ligature cells meet (`----`, `====`, `->`, `=>`),
+    # Notch where joined ligature cells meet (`----`, `====`, `--->`),
     # relative to the stroke of the bar it cuts: its height, and its width
     ligature_dent_stroke: float = 0.5
     ligature_junction_width: float = 1
+    # Gap between the bars of the arrow ligatures (`->`, `=>`) and their
+    # heads, perpendicular to the head's strokes
+    ligature_arrow_gap: int = 120
 
     italic_angle: float = 9
 
     width: int = 360
+    # Width the accents scale with
+    accent_width: int = 360
 
     hx: int = 180
     hy: int = 240
@@ -53,8 +59,12 @@ class FontConfig:
 
     taper: float = 0.35
 
-    default_stroke = 84
-    stroke_x: int = 84
+    # Handles of draw_square_corner, for every glyph that uses it
+    square_corner_gx: int = 150
+    square_corner_gy: int = 150
+
+    default_stroke = 85
+    stroke_x: int = 85
     stroke_y: int = 70
     stroke_alt: int = 66
 
@@ -83,7 +93,28 @@ WEIGHT_NAMES = {
     900: "Black",
 }
 
-WEIGHT_KEYS = {"name", "stroke_x", "stroke_y", "stroke_alt"}
+
+def weighted(value, w):
+    """`value` at weight `w`: a number as is, or a {weight: value} dict
+    linearly interpolated between its weights, and held at its first and last
+    values beyond them, e.g. {400: 100, 700: 80} gives 100 at 100 and 90 at 550."""
+    if not isinstance(value, dict):
+        return value
+    ws = sorted(value)
+    if w <= ws[0]:
+        return value[ws[0]]
+    if w >= ws[-1]:
+        return value[ws[-1]]
+    i = bisect_right(ws, w)
+    a, b = ws[i - 1], ws[i]
+    return value[a] + (w - a) / (b - a) * (value[b] - value[a])
+
+
+def scale(value, k):
+    """`value`, a number or a {weight: value} dict, times `k`."""
+    if isinstance(value, dict):
+        return {w: v * k for w, v in value.items()}
+    return value * k
 
 
 def weight_name(w):
@@ -104,10 +135,13 @@ class DrawConfig(FontConfig):
     accent: int = FontConfig.accent
     accent_cap: int = FontConfig.accent_cap
     width: int = FontConfig.width
+    accent_width: int = FontConfig.accent_width
     hx: int = FontConfig.hx
     hy: int = FontConfig.hy
     cap_hx: int = FontConfig.cap_hx
     cap_hy: int = FontConfig.cap_hy
+    square_corner_gx: int = FontConfig.square_corner_gx
+    square_corner_gy: int = FontConfig.square_corner_gy
     taper: int = FontConfig.taper
     stroke_x: int = FontConfig.stroke_x
     stroke_y: int = FontConfig.stroke_y
@@ -116,6 +150,8 @@ class DrawConfig(FontConfig):
     h_overshoot: int = FontConfig.h_overshoot
 
     italic: bool = False
+    # For the values set per weight, see `weighted`
+    font_weight: int = 400
 
     @classmethod
     def weight(cls, w=400):
@@ -124,42 +160,52 @@ class DrawConfig(FontConfig):
         Each metric is tabulated at the weights in `ws`; weights in between
         are linearly interpolated.
         """
-        from bisect import bisect_right
 
         ws = [100, 200, 300, 375, 400, 450, 500, 600, 700]
+        widths = [390, 380, 370, 362, 360, 359, 355, 350, 345]
+        accent_widths = [360, 360, 360, 360, 360, 360, 360, 360, 390]
         # Multipliers of the 400 values
-        ratio_x = [0.4, 0.58, 0.775, 0.95, 1, 1.12, 1.2, 1.4, 1.6]
-        ratio_y = [0.4, 0.58, 0.775, 0.95, 1, 1.12, 1.2, 1.35, 1.5]
-        ratio_alt = [0.4, 0.58, 0.775, 0.95, 1, 1.12, 1.15, 1.15, 1.15]
+        sxs = [25, 38, 54, 80, 85, 94, 106, 122, 143]
+        sys = [22, 33, 46, 66, 70, 78, 84, 84, 107]
+        salts = [22, 33, 46, 66, 70, 78, 84, 86, 88]
         # Optical corrections on top of the weight-independent curve shape
-        ratio_hx = [1, 1, 1, 1, 1, 1, 1, 1, 1]
-        ratio_hy = [1, 1, 1, 1, 1, 1, 1, 1, 1]
+        ratio_hx = [1.05, 1.03, 1.02, 1.005, 1, 0.995, 0.99, 0.98, 0.95]
+        ratio_hy = [1.05, 1.03, 1.02, 1.005, 1, 0.995, 0.99, 0.98, 0.95]
         # Absolute values
-        tapers = [1, 0.8, 0.5, 0.5, 0.5, 0.479, 0.415, 0.33, 0.245]
+        tapers = [1, 0.8, 0.6, 0.46, 0.45, 0.44, 0.33, 0.25, 0.2]
 
         def at(values):
             i = min(max(bisect_right(ws, w), 1), len(ws) - 1)
             t = min(max((w - ws[i - 1]) / (ws[i] - ws[i - 1]), 0), 1)
             return values[i - 1] + t * (values[i] - values[i - 1])
 
-        ratio_x, ratio_y, ratio_alt = at(ratio_x), at(ratio_y), at(ratio_alt)
         hx_ratio, hy_ratio = at(ratio_hx), at(ratio_hy)
         taper = at(tapers)
 
+        width = at(widths)
+        accent_width = at(accent_widths)
+        sx, sy, sa = at(sxs), at(sys), at(salts)
+
         return cls(
-            stroke_x=int(cls.stroke_x * ratio_x),
-            stroke_y=int(cls.stroke_y * ratio_y),
-            stroke_alt=int(cls.stroke_alt * ratio_alt),
+            width=width,
+            stroke_x=sx,
+            stroke_y=sy,
+            stroke_alt=sa,
             x_height=cls.x_height,
             cap=cls.cap,
-            accent=cls.cap,
+            accent=cls.accent,
             accent_cap=cls.accent_cap,
             ascent=cls.ascent,
             descent=cls.descent,
             taper=taper,
             hy=hy_ratio * cls.hy,
             hx=hx_ratio * cls.hx,
+            cap_hx=hx_ratio * cls.cap_hx,
             cap_hy=hy_ratio * cls.cap_hy,
+            square_corner_gx=cls.square_corner_gx,
+            square_corner_gy=cls.square_corner_gy,
+            accent_width=accent_width,
+            font_weight=w,
         )
 
     @classmethod
@@ -175,7 +221,12 @@ class DrawConfig(FontConfig):
             if key != "name":
                 setattr(dc, key, value)
         dc.italic = italic
+        dc.font_weight = w
         return dc
+
+    def weighted(self, value):
+        """`value` at this weight: a number, or a {weight: value} dict."""
+        return weighted(value, self.font_weight)
 
     @classmethod
     def for_italic(cls):
@@ -199,6 +250,8 @@ class DrawConfig(FontConfig):
         number=False,
         uppercase=False,
         min_margin=None,
+        expand_factor=1,
+        height_offset = 0
     ):
         """
         Abstraction for storing common metrics relative to the body
@@ -207,13 +260,14 @@ class DrawConfig(FontConfig):
         For most capital letters, it's a centered rectangle of length
         `width` and height `ascent`.
         """
+        offset = self.weighted(offset)
         width = self.width * width_ratio
         if height not in ["x_height", "ascent", "cap"]:
             raise ValueError(f"Value {height} should be `x_height`, `ascent` or `cap`")
-        x1 = self.window_width / 2 - width / 2 - self.stroke_x / 2 + offset
+        x1 = self.window_width / 2 - width / 2 - expand_factor * self.stroke_x / 2 + offset
         y1 = 0
-        x2 = self.window_width / 2 + width / 2 + self.stroke_x / 2 + offset
-        y2 = getattr(self, height)
+        x2 = self.window_width / 2 + width / 2 + expand_factor * self.stroke_x / 2 + offset
+        y2 = getattr(self, height) + height_offset
 
         # For some wide characters (w, m, W, M) we fix a minimum margin
         # for bolder weights
@@ -288,11 +342,13 @@ def parse_weights(value):
         if not isinstance(w, int) or not 1 <= w <= 1000:
             raise ValueError(f"Weight {w!r} must be an integer from 1 to 1000")
         settings = settings or {}
-        unknown = set(settings) - WEIGHT_KEYS
+        # Any config value, besides the style name
+        valid = (config_keys() - {"weights"}) | {"name"}
+        unknown = set(settings) - valid
         if unknown:
             raise ValueError(
                 f"Unknown keys for weight {w}: {sorted(unknown)}. "
-                f"Valid keys: {sorted(WEIGHT_KEYS)}"
+                f"Valid keys: {sorted(valid)}"
             )
         if "name" not in settings and w not in WEIGHT_NAMES:
             raise ValueError(f"Weight {w} needs a `name` in the config")
@@ -334,6 +390,17 @@ def apply_config_overrides(overrides):
     )
 
     return overrides
+
+
+def use_config(cls):
+    """Install the FontConfig subclass `cls` as the configuration of the
+    build: its values are written onto FontConfig and DrawConfig, which every
+    module reads.
+
+    Returns the dict of applied values."""
+    return apply_config_overrides(
+        {key: getattr(cls, key) for key in config_keys() if hasattr(cls, key)}
+    )
 
 
 def load_config(path):

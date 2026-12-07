@@ -35,7 +35,7 @@ class OuterHookedGlyph:
         width_ratio, offset = self.width_ratio, self.offset
         shift = dc.width * width_ratio * (1 - self.hook_scale) / 2
         self.width_ratio = width_ratio * self.hook_scale
-        self.offset = offset + (shift if self.hook_side == "left" else -shift)
+        self.offset = dc.weighted(offset) + (shift if self.hook_side == "left" else -shift)
         try:
             super().draw(pen, dc)
             self.draw_hook(pen, dc)
@@ -59,7 +59,7 @@ class EdgeHookedGlyph(OuterHookedGlyph):
     to b.x2: the hook reaches the edge, and the base is drawn on the rest,
     `hook_scale * b.width` away from it."""
 
-    hook_scale = 0.25
+    hook_scale = 0.3
     base_kwargs = {}  # Passed to the base draw, e.g. {"draw_stem": False}
 
     def hook_bounds(self, dc):
@@ -74,7 +74,7 @@ class EdgeHookedGlyph(OuterHookedGlyph):
         else:
             x1, x2, edge = b.x1, b.x2 - room, b.x2
         self.width_ratio = (x2 - x1 - dc.stroke_x) / dc.width
-        self.offset = offset + (x1 + x2 - b.x1 - b.x2) / 2
+        self.offset = dc.weighted(offset) + (x1 + x2 - b.x1 - b.x2) / 2
         try:
             super(OuterHookedGlyph, self).draw(pen, dc, **self.base_kwargs)
             self.draw_hook(pen, dc, edge)
@@ -86,21 +86,28 @@ class TopHookedGlyph(EdgeHookedGlyph):
     """The top of the stem runs out to the edge and curls down (Ɓ Ɗ ɗ)."""
 
     hook_drop = 0.33  # Height of the hook, relative to the body height
-    stroke_dampening = 0.3
 
     def draw_hook(self, pen, dc, edge):
         b = self.hook_bounds(dc)
-        sx = dc.stroke_x * getattr(self, "stroke_x_ratio", 1)
-        sy = dc.stroke_y * getattr(self, "stroke_y_ratio", 1)
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
-        y1 = b.y2 - self.hook_drop * b.height
+        sx, sy = self.get_strokes(dc)
+        ec = self.extra_cut(dc)
+        y1 = b.y2 - self.hook_drop * b.height - ec
         if self.hook_side == "left":
             x2, orientation = b.x1 + sx, "top-right"
         else:
             x2, orientation = b.x2 - sx, "top-left"
-        draw_square_corner(pen, sx, sy, edge, y1, x2, b.y2, orientation=orientation)
+        draw_square_corner(
+            pen,
+            sx,
+            sy,
+            edge,
+            y1,
+            x2,
+            b.y2,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
+            orientation=orientation,
+        )
 
 
 class BottomLeftHookedGlyph(EdgeHookedGlyph):
@@ -108,8 +115,7 @@ class BottomLeftHookedGlyph(EdgeHookedGlyph):
 
     def draw_hook(self, pen, dc, edge):
         b = self.hook_bounds(dc)
-        sx = dc.stroke_x * getattr(self, "stroke_x_ratio", 1)
-        sy = dc.stroke_y * getattr(self, "stroke_y_ratio", 1)
+        sx, sy = self.get_strokes(dc)
         draw_square_corner(
             pen,
             sx,
@@ -118,6 +124,8 @@ class BottomLeftHookedGlyph(EdgeHookedGlyph):
             b.y1,
             edge,
             dc.descent,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
             orientation="bottom-left",
         )
 
@@ -134,7 +142,7 @@ class FlagHookedGlyph(OuterHookedGlyph):
 
     def draw_hook(self, pen, dc):
         x, d, y, width = self.branch_top(dc)
-        sy = dc.stroke_y * getattr(self, "stroke_y_ratio", 1)
+        sy = dc.stroke_y * dc.weighted(getattr(self, "stroke_y_ratio", 1))
         draw_rect(pen, x - d, y - sy, x + self.hook_length * width, y)
 
 
@@ -164,6 +172,8 @@ class InnerHookedGlyph:
             0,
             x + dc.stroke_x + reach,
             dc.ascent,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
             orientation="top-right",
         )
 
@@ -172,14 +182,16 @@ class UppercaseBHookGlyph(TopHookedGlyph, UppercaseBGlyph):
     name = "uppercase_bhook"
     unicode = "0x181"
     offset = -7
-    width_ratio = 1.26
+    width_ratio = 1.45
+    stroke_x_ratio = {400: 1, 700: 0.899}
 
 
 class UppercaseDHookGlyph(TopHookedGlyph, UppercaseDGlyph):
     name = "uppercase_dhook"
     unicode = "0x18A"
     offset = -7
-    width_ratio = 1.26
+    width_ratio = 1.45
+    stroke_x_ratio = {400: 1, 700: 0.899}
 
 
 class UppercaseNLeftHookGlyph(BottomLeftHookedGlyph, UppercaseNGlyph):
@@ -219,12 +231,13 @@ class UppercaseKHookGlyph(FlagHookedGlyph, UppercaseKGlyph):
             overshoot_left=True,
             height="cap",
         )
-        xtop = b.x2 - self.upper_branch_offset * b.width
+        sx, _ = self.get_strokes(dc)
+        xtop = b.x2 - self.weighted(dc, "upper_branch_offset") * b.width
         # Section of the upper branch, shared with the lower one
-        xb = b.x1 + self.branch_overlap * dc.stroke_x
+        xb = b.x1 + self.branch_overlap * sx
         ymid = b.y1 + self.mid_ratio * b.height
         d = parallelogramm_delta(
-            self.lower_stroke_ratio * dc.stroke_x, xb, ymid, b.x2, b.y1
+            self.stroke_ratio * dc.stroke_x, xb, ymid, b.x2, b.y1
         )
         return xtop, d, b.y2, b.width
 
@@ -241,8 +254,8 @@ class UppercaseYHookGlyph(FlagHookedGlyph, UppercaseYGlyph):
         b = dc.body_bounds(
             offset=self.offset, width_ratio=self.width_ratio, height="cap"
         )
-        sx = dc.stroke_x * self.stroke_x_ratio
-        yj = b.y1 + self.junction_ratio * b.height
+        sx = dc.stroke_x * self.weighted(dc, "stroke_x_ratio")
+        yj = b.y1 + self.weighted(dc, "junction_ratio") * b.height
         s = self.branch_stroke_ratio * sx
         d = parallelogramm_delta(s, b.xmid - sx / 2, yj, b.x2, b.y2)
         return b.x2, d, b.y2, b.width
@@ -300,6 +313,8 @@ class LowercaseDHookGlyph(EdgeHookedGlyph, LowercaseDGlyph):
             0,
             edge,
             dc.ascent,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
             orientation="top-right",
         )
 
@@ -320,6 +335,8 @@ class LowercaseDTailGlyph(LowercaseDHookGlyph):
             dc.ascent,
             edge,
             dc.descent,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
             orientation="bottom-right",
         )
 
@@ -342,10 +359,13 @@ class LowercaseYHookGlyph(FlagHookedGlyph, LowercaseYGlyph):
     hook_length = 0.12
 
     def branch_top(self, dc):
-        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
-        s = self.stroke_ratio * dc.stroke_x
-        d = parallelogramm_delta(s, b.xmid - self.overlap * s, b.y1, b.x2, b.y2)
-        return b.x2, d, b.y2, b.width
+        b = dc.body_bounds(
+            offset=self.offset,
+            width_ratio=self.width_ratio,
+            expand_factor=self.expand_factor,
+        )
+        s, _ = self.get_strokes(dc)
+        return b.x2, self.section(s, b), b.y2, b.width
 
 
 class UppercaseVHookGlyph(UppercaseUGlyph):
@@ -363,9 +383,20 @@ class UppercaseVHookGlyph(UppercaseUGlyph):
             width_ratio=self.width_ratio,
             uppercase=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         ym = (b.y1 + self.loop_ratio * b.height) / 2
-        draw_square_corner(pen, sx, sy, b.x2, ym, b.xmid, b.y2, orientation="top-left")
+        draw_square_corner(
+            pen,
+            sx,
+            sy,
+            b.x2,
+            ym,
+            b.xmid,
+            b.y2,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
+            orientation="top-left",
+        )
 
 
 class LowercaseVHookGlyph(GreekLowercaseUpsilonGlyph):
@@ -390,5 +421,7 @@ class LowercaseVHookGlyph(GreekLowercaseUpsilonGlyph):
             ym,
             b.xmid,
             dc.x_height,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
             orientation="top-left",
         )

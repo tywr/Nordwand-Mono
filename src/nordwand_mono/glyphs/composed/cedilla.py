@@ -74,10 +74,10 @@ class UppercaseTCedillaGlyph(ComposedGlyph):
 
     def accent_x(self, dc, base, b):
         """Neck's top-right corner (x + sl/2) on the stem's right edge."""
-        stem_right = b.xmid + base.stroke_x_ratio * dc.stroke_x / 2
+        stem_right = b.xmid + base.weighted(dc, "stroke_x_ratio") * dc.stroke_x / 2
         sl = (
             self.accent_class.slant_ratio
-            * self.accent_class.stroke_ratio_x
+            * dc.weighted(self.accent_class.stroke_x_ratio)
             * dc.stroke_x
         )
-        return stem_right - sl / 2 - self.accent_class.x_offset * dc.width
+        return stem_right - sl / 2 - self.accent_class.x_offset * dc.accent_width

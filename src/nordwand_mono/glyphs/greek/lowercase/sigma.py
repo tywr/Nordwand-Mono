@@ -24,7 +24,7 @@ class GreekLowercaseSigmaGlyph(Glyph):
         x2 = b.x2 - self.right_offset * b.width
         draw_arch(
             pen,
-            sx * self.stroke_x_ratio,
+            sx * self.weighted(dc, "stroke_x_ratio"),
             sy,
             b.x1,
             b.y1,
@@ -38,7 +38,7 @@ class GreekLowercaseSigmaGlyph(Glyph):
         )
         draw_arch(
             pen,
-            sx * self.stroke_x_ratio,
+            sx * self.weighted(dc, "stroke_x_ratio"),
             sy,
             b.x1,
             b.y1,

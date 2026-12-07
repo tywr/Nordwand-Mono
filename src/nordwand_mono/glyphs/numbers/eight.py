@@ -7,12 +7,14 @@ class EightGlyph(NumberGlyph):
     unicode = "0x38"
     offset = 0
     height_ratio = 0.52
-    loop_width_ratio = 0.88
-    taper = 1
+    loop_width_ratio = {400: 0.88, 700: 0.903}
     extra_overshoot = 0.000
     hx_ratio = 0.9
     hy_ratio = 0.9
     width_ratio = 1.08
+    stroke_x_ratio = {400: 1, 700: 0.939}
+    stroke_y_ratio = {400: 1, 700: 0.965}
+    thinning = 0.85
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -25,15 +27,14 @@ class EightGlyph(NumberGlyph):
             width_ratio=self.width_ratio,
             number=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         ymid = b.y1 + b.height * self.height_ratio
-        wtop = self.loop_width_ratio * b.width
+        wtop = self.weighted(dc, "loop_width_ratio") * b.width
         dtop = (b.width - wtop) / 2
         ov = self.extra_overshoot * b.height
 
         # Top loop
-        taper = max(self.taper * dc.taper, 0.65)
         draw_arch(
             pen,
             sx,
@@ -44,7 +45,7 @@ class EightGlyph(NumberGlyph):
             b.y2 + ov,
             hx,
             hy * (1 - self.height_ratio),
-            taper=taper,
+            taper=0.63,
             side="bottom",
         )
 
@@ -59,6 +60,6 @@ class EightGlyph(NumberGlyph):
             ymid + sy / 2,
             hx,
             hy * self.height_ratio,
-            taper=taper,
+            taper=0.75,
             side="top",
         )

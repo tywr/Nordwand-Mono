@@ -1,26 +1,29 @@
-from nordwand_mono.utils.pens import NullPen
-from math import cos, sin, atan
 from nordwand_mono.glyphs.numbers import NumberGlyph
 from nordwand_mono.draw.loop import draw_loop
 from nordwand_mono.draw.arch import draw_arch
-from nordwand_mono.draw.parallelogramm import draw_parallelogramm
-from nordwand_mono.draw.polygon import draw_polygon
+from nordwand_mono.draw.spine import draw_spine
 
 
 class SixGlyph(NumberGlyph):
     name = "six"
     unicode = "0x36"
-    offset = 5
+    offset = 0
     loop_ratio = 0.64
-    taper = 0.2
-    cap_x = 0.69
+    taper_shift = 12
+    cap_x = {100: 0.651, 400: 0.69, 700: 0.718}
     joint_x = 1.4
-    hx_ratio = 0.9
-    hy_ratio = 0.9
-    stroke_ratio = 1
+    stroke_ratio = 1.0
+    control_coef_1 = 0.66
+    control_coef_2 = 0.15
+    loop_shift = {100: -6.6, 400: 0, 700: 5.4}
+    spine_junction = 0.7
+    spine_k_ratio = 0.75
+    stroke_x_ratio = {400: 1, 700: 0.939}
+    stroke_y_ratio = {400: 1, 700: 0.948}
+    stroke_dampening = 0.8
 
-    def draw(self, pen, dc):
-        b = dc.body_bounds(
+    def body(self, dc):
+        return dc.body_bounds(
             offset=self.offset,
             height="cap",
             overshoot_bottom=True,
@@ -29,13 +32,18 @@ class SixGlyph(NumberGlyph):
             width_ratio=self.width_ratio,
             number=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
-        xo = 0.45 * (sx - dc.default_stroke)
 
-        ymid = b.y1 + self.loop_ratio * b.height
-        xc = b.x1 + self.cap_x * b.width + xo
-        xj = b.x1 + self.joint_x * sx
+    def draw(self, pen, dc):
+        b = self.body(dc)
+        sx, sy = self.get_strokes(dc)
+        s = self.stroke_ratio * self.get_thinned_stroke(dc, self.stroke_dampening)
+        hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
+        taper = self.taper_shift / (1 + sx)
+
+        ymid = b.y1 + self.loop_ratio * b.height + self.weighted(dc, "loop_shift")
+        xc = b.x1 + self.weighted(dc, "cap_x") * b.width
+
+        self.xc = xc
 
         # Bottom loop
         params = draw_arch(
@@ -47,54 +55,11 @@ class SixGlyph(NumberGlyph):
             b.x2,
             ymid,
             hx,
-            hy * self.loop_ratio,
-            taper=self.taper * dc.taper,
+            hy * (ymid - b.y1) / b.height,
+            taper=taper,
             side="left",
             cut="bottom",
         )
-
-        # Compute the intersection
-        (_, y1), (_, y2) = params["outer"].intersection_x(x=xj)
-        yj = max(y1, y2)
-
-        _, delta = draw_parallelogramm(
-            NullPen(), sx, b.x1, (b.y1 + ymid) / 2, xc, b.y2, direction="top-right"
-        )
-        theta = atan((yj - b.y2) / (xj - xc))
-
-        ihy = params["inner"].hy
-        draw_polygon(
-            pen,
-            points=[
-                (xj, yj),
-                (xj - sx / 2, yj),
-                (b.x1, (b.y1 + ymid) / 2),
-                (b.x1 + sx, (b.y1 + ymid) / 2),
-                (b.x1 + sx, (b.y1 + b.ymid) / 2 + ihy),
-            ],
-        )
-
-        lp = ((b.y2 - yj) ** 2 + (xj - xc) ** 2) ** 0.5
-        dx = lp * cos(theta)
-        dy = lp * sin(theta)
-        # xcm, ycm = xj - delta + 0.66 * dx, yj + 0.66 * dy
-        # xcp, ycp = xj - delta + 0.33 * dx, yj + 0.33 * dy
-        x1m, y1m = xj - delta + 0.66 * dx, yj + 0.66 * dy
-        x2m, y2m = xj - delta + 0.15 * dx, yj + 0.15 * dy
-        x3m, y3m = b.x1, yj + (b.x1 + delta - xj) * dy / dx
-
-        pen.moveTo((xj, yj))
-        pen.lineTo((xc, b.y2))
-        pen.lineTo((xc - delta, b.y2))
-        pen.lineTo((x1m, y1m))
-        pen.curveTo(
-            (x2m, y2m),
-            (x3m, y3m),
-            (b.x1, (b.y1 + ymid) / 2),
-        )
-        pen.lineTo((b.x1 + sx / 2, (b.y1 + ymid) / 2))
-        pen.closePath()
-
         draw_loop(
             pen,
             sx,
@@ -104,6 +69,25 @@ class SixGlyph(NumberGlyph):
             b.x2,
             ymid,
             hx,
+            hy * (ymid - b.y1) / b.height,
+            quarter="bottom-right"
+        )
+
+        self.spine = draw_spine(
+            pen,
+            s,
+            sx,
+            sy,
+            b.xmid,
+            b.y1,
+            b.x1,
+            (b.y1 + ymid) / 2,
+            xc,
+            b.y2,
+            hx,
             hy * self.loop_ratio,
-            cut="top",
+            self.spine_junction,
+            k=self.spine_k_ratio,
+            orientation="top-right",
+            inner_hy=params["inner"].hy,
         )

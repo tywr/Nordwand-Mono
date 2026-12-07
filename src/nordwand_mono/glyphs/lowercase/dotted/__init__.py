@@ -14,8 +14,11 @@ class DottedLowercaseGlyph(Glyph, ABC):
     @abstractmethod
     def draw_base(self, pen, dc): ...
 
+    def dot_x(self, dc):
+        """Center of the dot, over the stem"""
+        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
+        return b.x1 + self.rl_ratio * b.width
+
     def draw(self, pen, dc):
         self.draw_base(pen, dc)
-        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
-        xpos = b.x1 + self.rl_ratio * b.width
-        draw_dot(pen, dc, xpos, dc.accent, self.dot_ratio)
+        draw_dot(pen, dc, self.dot_x(dc), dc.accent, self.dot_ratio)

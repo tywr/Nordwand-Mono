@@ -20,14 +20,14 @@ class Ogonek(Accent):
     name = "ogonek"
     unicode = "0x2DB"
     width_ratio = 0.6
-    stroke_x_ratio = 0.9
-    stroke_y_dampening = 0.0
-    depth = 1.1
+    depth = 1.0
     angle = 12
-    taper = 1.2
+    taper_shift = 50
     stem_ratio = 1.0
     hx_ratio = 0.9
     hy_ratio = 0.9
+    stroke_x_ratio = {400: 0.8, 700: 0.703}
+    stroke_y_ratio = {400: 0.8, 700: 0.717}
 
     def draw_at(
         self, pen, dc, x, y, width=None, start=0, cut_top=False, cut_slant=False
@@ -45,13 +45,12 @@ class Ogonek(Accent):
             overshoot_right=True,
             width_ratio=self.width_ratio,
         )
-        sx = self.stroke_x_ratio * dc.stroke_x
-        sy = min(dc.stroke_y, 70) + self.stroke_y_dampening * max(0, dc.stroke_y, 70)
+        sx, sy = self.get_strokes(dc)
         # ec = self.extra_cut(dc)
         ec = 0
         w = b.width
         h = self.depth * abs(dc.descent)
-        taper = min(1, dc.taper * self.taper)
+        taper = min(1, self.taper_shift / (1 + sx))
 
         glyph = ufoLib2.objects.Glyph()
         draw_arch(

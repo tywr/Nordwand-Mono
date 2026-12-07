@@ -43,7 +43,7 @@ class LowercaseBreveTilde(LowercaseBreveStackedAccent):
     name = "lowercase_breve_tilde"
     first = Breve
     second = Tilde
-    second_dy = 0.4
+    second_dy = 0.36
 
 
 class LowercaseBreveDotBelow(LowercaseBreveStackedAccent):

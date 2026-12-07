@@ -8,38 +8,36 @@ from nordwand_mono.draw.loop import draw_loop
 class UppercaseGGlyph(RoundUppercaseGlyph):
     name = "uppercase_g"
     unicode = "0x47"
-    offset = 10
-    opening1 = 0.51
+    offset = 1
+    opening1 = {100: 0.494, 400: 0.51, 700: 0.526}
+    xmid_ratio = 0.53
+    stroke_x_right_dampening = 0.7
+    stroke_y_right_dampening = 0.8
+    thinning = 1
+    stroke_x_ratio = {400: 1, 700: 0.98}
+    extra_cut_ratio = 0.3
+
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, self.stroke_y_ratio * dc.stroke_y
+        ec = self.extra_cut(dc)
+        sx, sy = self.get_strokes(dc)
+        rsx = self.get_thinned_stroke(dc, coefficient=self.stroke_x_right_dampening)
+        msy = self.get_thinned_stroke(dc, coefficient=self.stroke_x_right_dampening, stroke=sy)
         rhx, rhy = self.right_hx_ratio * b.hx, b.hy
-        yc1 = b.y1 + b.height * self.opening1
-        yc2 = b.y1 + b.height * self.opening2 - self.extra_cut(dc)
-        ymid = b.y1 + self.opening1 * b.height
+        yc1 = b.y1 + b.height * self.weighted(dc, "opening1")
+        yc2 = b.y1 + b.height * self.opening2 - ec
 
         glyph = ufoLib2.objects.Glyph()
         draw_loop(pen, sx, sy, b.x1, b.y1, b.x2, b.y2, b.hx, b.hy, cut="right")
 
-        draw_loop(
-            glyph.getPen(),
-            sx,
-            sy,
-            b.x1,
-            b.y1,
-            b.x2,
-            b.y2,
-            rhx,
-            rhy,
-            cut="left"
-        )
+        draw_loop(glyph.getPen(), rsx * self.thinning, sy, b.x1, b.y1, b.x2, b.y2, rhx, rhy, cut="left")
 
         cut_glyph = ufoLib2.objects.Glyph()
         draw_rect(
             cut_glyph.getPen(),
             b.xmid,
-            yc1 - sy,
+            yc1,
             b.x2 + 10,
             yc2,
         )
@@ -48,8 +46,8 @@ class UppercaseGGlyph(RoundUppercaseGlyph):
 
         draw_rect(
             pen,
-            b.xmid,
-            ymid - sy,
-            b.x2,
-            ymid,
+            b.x1 + self.xmid_ratio * b.width,
+            yc1 - msy,
+            b.x2 - sx / 2,
+            yc1,
         )

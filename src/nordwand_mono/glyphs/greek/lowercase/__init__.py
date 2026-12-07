@@ -11,14 +11,15 @@ class TailedGreekLowercaseGlyph(Glyph, ABC):
     stroke_y_ratio = 1.00
     hx_ratio = 1
     hy_ratio = 1
-    tail_depth = 0.85
+    tail_depth = {400: 0.85, 700: 0.93}
     tail_terminal = 0.1
     tail_height_ratio = 0.4
+    tail_dampening = {400: 1, 700: 0.8}
 
     def draw_tail(self, pen, dc, b, sx, sy):
         """Right half of a loop hanging below the bottom stroke of `b`; the
         glyph has to bring its own bottom stroke to `b.xmid`"""
-        y1 = self.tail_depth * dc.descent
+        y1 = self.weighted(dc, "tail_depth") * dc.descent
         y2 = sy
         yl2 = self.tail_height_ratio * dc.x_height * 2
 
@@ -37,7 +38,7 @@ class TailedGreekLowercaseGlyph(Glyph, ABC):
         )
         draw_loop(
             pen,
-            sx,
+            sx * self.weighted(dc, "tail_dampening"),
             sy,
             b.x1,
             y1,
@@ -46,4 +47,18 @@ class TailedGreekLowercaseGlyph(Glyph, ABC):
             self.hx_ratio * dc.hx,
             self.hy_ratio * dc.hy * (y2 - y1) / dc.x_height,
             cut="left",
+            quarter="top-right",
+        )
+        draw_loop(
+            pen,
+            sx * self.weighted(dc, "tail_dampening"),
+            sy * self.weighted(dc, "tail_dampening"),
+            b.x1,
+            y1,
+            b.x2,
+            y2,
+            self.hx_ratio * dc.hx,
+            self.hy_ratio * dc.hy * (y2 - y1) / dc.x_height,
+            cut="left",
+            quarter="bottom-right",
         )

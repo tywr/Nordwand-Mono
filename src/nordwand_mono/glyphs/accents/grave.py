@@ -1,20 +1,19 @@
 from nordwand_mono.glyphs.accents import Accent
-from nordwand_mono.draw.parallelogramm import draw_parallelogramm, parallelogramm_delta
+from nordwand_mono.glyphs.accents.acute import draw_slant
 
 
 class Grave(Accent):
     name = "grave"
     unicode = "0x60"
-    height = 0.35
+    height = 0.33
     width = 0.55
-    stroke_ratio = 1.0
+    stroke_x_ratio = {400: 0.9, 700: 0.717}
+    taper = 0.7  # Width of the base, relative to the top
+    x_offset = 0.08
 
     def draw_at(self, pen, dc, x, y):
         h = self.height * dc.x_height
-        w = self.width * dc.width
-        s = self.stroke_ratio * dc.stroke_x
-        # Base centered on x
-        d = parallelogramm_delta(s, 0, 0, w, h)
-        draw_parallelogramm(
-            pen, s, x + d / 2, y - h / 2, x + d / 2 - w, y + h / 2, direction="top-left"
-        )
+        s, _ = self.get_strokes(dc)
+        xo = self.x_offset * s
+        w = self.width * dc.accent_width
+        draw_slant(pen, s, x + xo, y, w, h, self.taper, side=-1)

@@ -9,16 +9,16 @@ class Circumflex(Accent):
     name = "circumflex"
     unicode = "0x5E"
     width = 1
-    stroke_ratio = 1
     overlap = 0.5
     upper_section_height = 1
+    stroke_y_ratio = {400: 1, 700: 0.931}
 
     def draw_at(self, pen, dc, x, y):
         h = self.height * dc.x_height
-        w = self.width * dc.width
+        w = self.width * dc.accent_width
         x1, x2, xmid = x - w / 2, x + w / 2, x
         y1, y2 = y - h / 2, y + h / 2
-        s = self.stroke_ratio * dc.stroke_y
+        _, s = self.get_strokes(dc)
         ov = self.overlap * s
         ush = self.upper_section_height * dc.stroke_y
 
@@ -26,6 +26,11 @@ class Circumflex(Accent):
         gpen = glyph.getPen()
         _, delta = draw_parallelogramm(gpen, s, x1, y1, xmid + ov, y2)
         draw_parallelogramm(gpen, s, x2, y1, xmid - ov, y2, direction="top-left")
+        if y2 - ush <= y1:
+            # The stroke fills the whole height (a small stacked accent in
+            # bold): no counter to cut
+            BooleanGlyph(glyph).removeOverlap().draw(pen)
+            return
         # Upside-down v: the branches meet ush below the apex
         cut_glyph = ufoLib2.objects.Glyph()
         draw_polygon(

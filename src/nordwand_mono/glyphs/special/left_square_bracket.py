@@ -11,19 +11,20 @@ class LeftSquareBracketGlyph(RightSquareBracketGlyph):
         b = dc.body_bounds(
             offset=self.offset, height="x_height", width_ratio=self.width_ratio
         )
+        sx, sy = self.get_strokes(dc)
         ymid = dc.parenthesis
 
         draw_rect(
             pen,
             b.x1,
             ymid - dc.parenthesis_length / 2,
-            b.x1 + dc.stroke_x,
+            b.x1 + sx,
             ymid + dc.parenthesis_length / 2,
         )
         draw_rect(
             pen,
             b.x1,
-            ymid + dc.parenthesis_length / 2 - dc.stroke_y,
+            ymid + dc.parenthesis_length / 2 - sy,
             b.x2,
             ymid + dc.parenthesis_length / 2,
         )
@@ -32,5 +33,5 @@ class LeftSquareBracketGlyph(RightSquareBracketGlyph):
             b.x1,
             ymid - dc.parenthesis_length / 2,
             b.x2,
-            ymid - dc.parenthesis_length / 2 + dc.stroke_y,
+            ymid - dc.parenthesis_length / 2 + sy,
         )

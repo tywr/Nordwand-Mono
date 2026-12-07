@@ -8,13 +8,21 @@ class GreaterThenSignGlyph(Glyph):
     offset = 0
     width_ratio = 1
     overlap = 0.6
-    span = 0.50
+    span = {400: 0.5, 700: 0.527}
     stroke_ratio = 1
 
-    def draw(self, pen, dc):
+    def draw_head(self, pen, dc, dx=0):
+        """The chevron, moved right by dx, also drawn by the arrow ligatures
+        so their heads match the sign. Returns its tip and back x, its height
+        and the horizontal width of its strokes."""
         b = dc.body_bounds(
             offset=self.offset, height="x_height", width_ratio=self.width_ratio
         )
-        h = dc.parenthesis_length * self.span
-        s = dc.stroke_x * self.stroke_ratio
-        draw_chevron(pen, s, b.x2, b.x1, dc.math, h)
+        s, _ = self.get_strokes(dc)
+        h = dc.parenthesis_length * self.weighted(dc, "span")
+        x_tip, x_back = b.x2 + dx, b.x1 + dx
+        _, delta = draw_chevron(pen, s, x_tip, x_back, dc.math, h)
+        return x_tip, x_back, h, delta
+
+    def draw(self, pen, dc):
+        self.draw_head(pen, dc)

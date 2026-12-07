@@ -11,7 +11,12 @@ from nordwand_mono.glyphs.lowercase.z import LowercaseZGlyph
 from nordwand_mono.draw.rect import draw_rect
 
 
-class LatinLowercaseDezhGlyph(JointGlyph):
+class LatinLowercaseDigraphGlyph(JointGlyph):
+    stroke_x_ratio = {400: 0.95, 700: 0.854}
+    stroke_y_ratio = {400: 0.95, 700: 0.868}
+
+
+class LatinLowercaseDezhGlyph(LatinLowercaseDigraphGlyph):
     """ʤ"""
 
     name = "latin_lowercase_dezh"
@@ -20,6 +25,7 @@ class LatinLowercaseDezhGlyph(JointGlyph):
     right_class = LatinLowercaseEzhGlyph
     width_ratio = 1.2
     overlap = -0.05
+
     def extra_draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset,
@@ -35,7 +41,7 @@ class LatinLowercaseDezhGlyph(JointGlyph):
         )
 
 
-class LatinLowercaseDzGlyph(JointGlyph):
+class LatinLowercaseDzGlyph(LatinLowercaseDigraphGlyph):
     """ʣ"""
 
     name = "latin_lowercase_dz"
@@ -43,39 +49,19 @@ class LatinLowercaseDzGlyph(JointGlyph):
     left_class = LowercaseDGlyph
     right_class = LowercaseZGlyph
     width_ratio = 1.2
-    overlap = 0.05
+    overlap = {100: 0.02, 400: 0.05, 700: 0.05}
 
 
-class LatinLowercaseTsGlyph(JointGlyph):
+class LatinLowercaseTsGlyph(LatinLowercaseDigraphGlyph):
     """ʦ"""
 
     name = "latin_lowercase_ts"
     unicode = "0x2A6"
     left_class = LowercaseTGlyph
     right_class = LowercaseSGlyph
+    right_attrs = {"bottom_ending": False}
     width_ratio = 1.2
     overlap = 0
-
-    def extra_draw(self, pen, dc):
-        b = dc.body_bounds(
-            offset=self.offset,
-            width_ratio=self.width_ratio,
-            min_margin=dc.min_margin_lowercase,
-        )
-        draw_rect(
-            pen,
-            b.x1 + b.width * self.scale_left,
-            b.y1,
-            b.x1 + b.width * self.scale_left + dc.stroke_x * 0.75,
-            b.y1 + dc.stroke_y,
-        )
-        draw_rect(
-            pen,
-            b.x1 + b.width * self.scale_left + dc.stroke_x * 0.75,
-            b.y1,
-            b.x1 + b.width * self.scale_left + (1 - self.scale_left) * 0.5 * b.width,
-            b.y1 - dc.v_overshoot + dc.stroke_y,
-        )
 
 
 class LatinLowercaseLezhGlyph(LeftBarJointGlyph):
@@ -86,7 +72,8 @@ class LatinLowercaseLezhGlyph(LeftBarJointGlyph):
     right_class = LatinLowercaseEzhGlyph
     width_ratio = 1.2
     overlap = -0.1
-    width_ratio = 1.08
+    stroke_x_ratio = {400: 0.95, 700: 0.854}
+    stroke_y_ratio = {400: 0.95, 700: 0.868}
 
     def extra_draw(self, pen, dc):
         b = dc.body_bounds(
@@ -102,7 +89,8 @@ class LatinLowercaseLezhGlyph(LeftBarJointGlyph):
             b.y2,
         )
 
-class LatinLowercaseTeshGlyph(JointGlyph):
+
+class LatinLowercaseTeshGlyph(LatinLowercaseDigraphGlyph):
     """ʧ"""
 
     name = "latin_lowercase_tesh"

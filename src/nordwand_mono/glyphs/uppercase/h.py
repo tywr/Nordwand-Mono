@@ -6,7 +6,7 @@ class UppercaseHGlyph(UppercaseGlyph):
     name = "uppercase_h"
     unicode = "0x48"
     offset = 0
-    bar_height = 0.518
+    bar_height = {100: 0.513, 400: 0.51, 700: 0.507}
     width_ratio = 1.0
     height = "cap"
 
@@ -14,8 +14,8 @@ class UppercaseHGlyph(UppercaseGlyph):
         b = dc.body_bounds(
             offset=self.offset, height=self.height, width_ratio=self.width_ratio, uppercase=True
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        yb = self.bar_height * b.height
+        sx, sy = self.get_strokes(dc)
+        yb = self.weighted(dc, "bar_height") * b.height
 
         # Left stem
         draw_rect(pen, b.x1, b.y1, b.x1 + sx, b.y2)

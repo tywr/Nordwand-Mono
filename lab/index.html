@@ -19,6 +19,8 @@ body { margin: 0; display: grid; grid-template-columns: 16rem 1fr; height: 100vh
 aside { padding: 1rem; border-right: 1px solid var(--border); overflow-y: auto; }
 aside h2 { margin: 1.25rem 0 .5rem; font-size: inherit; font-weight: normal; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .1em; }
 aside h2:first-child { margin-top: 0; }
+aside .home { display: block; margin-bottom: 1.25rem; color: var(--fg-muted); text-decoration: none; }
+aside .home:hover { color: var(--fg); }
 aside label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .3rem 0; }
 aside input[type="range"] { width: 8rem; accent-color: var(--accent); }
 aside select, aside input[type="text"] { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: .15rem .3rem; }
@@ -32,6 +34,7 @@ textarea + textarea { border-left: 1px solid var(--border); }
 </head>
 <body>
 <aside>
+  <a class="home" href="/">← Nordwand Mono</a>
   <form>
     <h2>Sample</h2>
     <label>Set <select name="set"></select></label>
@@ -60,6 +63,7 @@ textarea + textarea { border-left: 1px solid var(--border); }
 
     <h2>Display</h2>
     <label>Light background <input type="checkbox" name="light"></label>
+    <label>Blur <input type="range" name="blur" min="0" max="4" step="0.1" value="0"><output></output></label>
     <label>Compare with <input type="text" name="compare" list="fonts" placeholder="font family" size="12"></label>
     <datalist id="fonts">
       <option value="JetBrains Mono">
@@ -76,20 +80,28 @@ textarea + textarea { border-left: 1px solid var(--border); }
 
 <script>
 {
-  // Served from the repo root by `make lab`, so this is the latest build;
-  // the server sends no-store, so a plain reload picks up a rebuild
+  // Served from the repo root by `make lab`, which rebuilds the OTF fonts
+  // whenever a source is saved
   const STYLES = [[100, 'Thin'], [200, 'ExtraLight'], [300, 'Light'], [375, 'Book'], [400, ''], [450, 'Retina'], [500, 'Medium'], [600, 'SemiBold'], [700, 'Bold']];
-  const css = STYLES.flatMap(([weight, name]) => [
-    [weight, name || 'Regular', 'normal'],
-    [weight, (name || '') + 'Italic', 'italic'],
-  ]).map(([weight, file, style]) =>
-    `@font-face { font-family: "Nordwand Mono"; src: url("/fonts/woff2/NordwandMono-${file}.woff2") format("woff2"); font-weight: ${weight}; font-style: ${style}; }`
-  ).join('\n');
-  document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+  // A new URL on every load: browsers keep decoded fonts in memory by URL,
+  // even with no-store
+  let version = Date.now();
+  const fontStyle = document.head.appendChild(document.createElement('style'));
+  function loadFonts() {
+    fontStyle.textContent = STYLES.flatMap(([weight, name]) => [
+      [weight, name || 'Regular', 'normal'],
+      [weight, (name || '') + 'Italic', 'italic'],
+    ]).map(([weight, file, style]) =>
+      `@font-face { font-family: "Nordwand Mono"; src: url("/fonts/otf/NordwandMono-${file}.otf?v=${version}") format("opentype"); font-weight: ${weight}; font-style: ${style}; }`
+    ).join('\n');
+  }
+  loadFonts();
+  // The server announces each rebuild: new fonts in place, the text kept
+  new EventSource('/events').onmessage = () => { version = Date.now(); loadFonts(); };
 
   // [tag, highest value]; ponytail: kept by hand, update with doc/alternative_characters.md and doc/stylistic_sets.md
   const FEATURES = [
-    ['cv01', 2], ['cv02', 1], ['cv03', 2], ['cv04', 2], ['cv05', 1], ['cv06', 2], ['cv11', 1], ['cv12', 1], ['cv18', 1], ['cv19', 1], ['cv20', 1],
+    ['cv01', 3], ['cv02', 1], ['cv03', 2], ['cv04', 2], ['cv05', 1], ['cv06', 2], ['cv07', 1], ['cv08', 1], ['cv09', 1], ['cv11', 1], ['cv12', 1], ['cv18', 1], ['cv19', 1], ['cv20', 1], ['cv30', 1],
     ['ss01', 1], ['ss02', 1], ['ss03', 1], ['ss20', 1], ['dlig', 1],
   ];
 
@@ -255,6 +267,8 @@ x->y; f => g; a >= b && c <= d`,
       fontSize: `${form.size.value}px`,
       lineHeight: form.leading.value,
       fontFeatureSettings: features.map(([tag, v]) => `"${tag}" ${v}`).join(', ') || 'normal',
+      // Blurring evens out the strokes, so dark spots stand out
+      filter: +form.blur.value ? `blur(${form.blur.value}px)` : '',
     });
     text.style.fontFamily = '"Nordwand Mono", monospace';
     other.style.fontFamily = `"${form.compare.value}", monospace`;

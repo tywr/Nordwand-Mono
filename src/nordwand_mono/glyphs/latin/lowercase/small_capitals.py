@@ -15,7 +15,7 @@ class LatinSmallCapitalBGlyph(UppercaseBGlyph):
     name = "latin_small_capital_b"
     unicode = "0x299"
     height = "x_height"
-    stroke_y_ratio = 1.00
+    stroke_y_ratio = {400: 1, 700: 0.931}
 
 
 class LatinSmallCapitalGGlyph(UppercaseGGlyph):
@@ -57,7 +57,7 @@ class LatinSmallCapitalRGlyph(UppercaseRGlyph):
     name = "latin_small_capital_r"
     unicode = "0x280"
     height = "x_height"
-    stroke_y_ratio = 1.00
+    stroke_y_ratio = {400: 1, 700: 0.931}
 
 
 class LatinSmallCapitalYGlyph(UppercaseYGlyph):

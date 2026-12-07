@@ -13,6 +13,7 @@ class LowercaseNGlyph(SquareLowercaseGlyph):
             offset=self.offset,
             overshoot_top=True,
             width_ratio=self.width_ratio,
+            expand_factor=self.expand_factor,
         )
 
     def draw(self, pen, dc):
@@ -23,7 +24,7 @@ class LowercaseNGlyph(SquareLowercaseGlyph):
         draw_arch(
             pen,
             dc.stroke_x,
-            dc.stroke_y,
+            self.weighted(dc, "stroke_y_ratio") * dc.stroke_y,
             b.x1,
             yl,
             b.x2,
@@ -31,6 +32,7 @@ class LowercaseNGlyph(SquareLowercaseGlyph):
             b.hx,
             self.loop_ratio * b.hy,
             taper=self.taper * dc.taper,
+            handle_shift=self.handle_shift,
             side="left",
             cut="bottom",
         )

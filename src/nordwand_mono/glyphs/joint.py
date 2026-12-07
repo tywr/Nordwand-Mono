@@ -17,7 +17,11 @@ class JointGlyph(Glyph, ABC):
     stroke beforehand, so their stems keep the stroke width of the font once
     squeezed. `overlap` extends the right one leftwards by that fraction of
     the body width, e.g. to join a bar of the left glyph to a stem of the
-    right one."""
+    right one.
+
+    The stroke ratios and dampening of the joint glyph apply to the strokes
+    of the whole drawing: the two glyphs draw with them as the weight's
+    strokes, their own ratios and dampening on top."""
 
     left_class = None
     right_class = None
@@ -25,44 +29,58 @@ class JointGlyph(Glyph, ABC):
     width_ratio = 1
     overlap = 0
     scale_left = 0.5
+    # Attributes set on the right glyph, e.g. to leave out a part of it
+    right_attrs = {}
 
     def _outline(self, glyph_class, dc):
+        attrs = self.right_attrs if glyph_class is self.right_class else {}
         if dc.italic:
             glyph_class = _italic_base(glyph_class)
         glyph = ufoLib2.objects.Glyph()
-        glyph_class().draw(glyph.getPen(), dc)
+        instance = glyph_class()
+        instance.__dict__.update(attrs)
+        instance.draw(glyph.getPen(), dc)
         x1, _, x2, _ = glyph.getBounds()
         return glyph, x1, x2
 
-    def _spans(self, b):
+    def _spans(self, b, overlap):
         """Horizontal extent (x1, x2) of the left and the right glyph."""
         xj = b.x1 + self.scale_left * b.width
-        return (b.x1, xj), (xj - self.overlap * b.width, b.x2)
+        return (b.x1, xj), (xj - overlap * b.width, b.x2)
 
-    def _scales(self, b, parts):
+    def _scales(self, b, parts, overlap):
         return [
             (s2 - s1) / (x2 - x1)
-            for (s1, s2), (_, x1, x2) in zip(self._spans(b), parts)
+            for (s1, s2), (_, x1, x2) in zip(self._spans(b, overlap), parts)
         ]
 
-    def extra_draw(self, pen, dc): ...
+    def extra_draw(self, pen, dc):
+        """Drawn after the two glyphs, with `dc` already through `stroked`:
+        its strokes are this glyph's, not to go through get_strokes again"""
+
+    def stroked(self, dc):
+        """`dc` with the strokes of this glyph, for everything it draws"""
+        sx, sy = self.get_strokes(dc)
+        return replace(dc, stroke_x=sx, stroke_y=sy)
 
     def draw(self, pen, dc):
+        dc = self.stroked(dc)
         b = dc.body_bounds(
             offset=self.offset,
             width_ratio=self.width_ratio,
             min_margin=dc.min_margin_lowercase,
         )
+        overlap=self.weighted(dc, "overlap")
         classes = (self.left_class, self.right_class)
-        scales = self._scales(b, [self._outline(c, dc) for c in classes])
+        scales = self._scales(b, [self._outline(c, dc) for c in classes], overlap)
         # Redraw with the stems thickened by the inverse of each squeeze
         parts = [
             self._outline(c, replace(dc, stroke_x=dc.stroke_x / scale))
             for c, scale in zip(classes, scales)
         ]
-        scales = self._scales(b, parts)
+        scales = self._scales(b, parts, overlap)
 
-        for (glyph, x1, _), scale, (s1, _) in zip(parts, scales, self._spans(b)):
+        for (glyph, x1, _), scale, (s1, _) in zip(parts, scales, self._spans(b, overlap)):
             glyph.draw(TransformPen(pen, (scale, 0, 0, 1, s1 - scale * x1, 0)))
 
         self.extra_draw(pen, dc)
@@ -75,6 +93,7 @@ class LeftBarJointGlyph(JointGlyph):
     right glyph leftwards by that fraction of the body width."""
 
     def draw(self, pen, dc):
+        dc = self.stroked(dc)
         b = dc.body_bounds(
             offset=self.offset,
             width_ratio=self.width_ratio,

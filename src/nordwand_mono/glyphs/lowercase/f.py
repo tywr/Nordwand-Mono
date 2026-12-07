@@ -1,4 +1,5 @@
 from nordwand_mono.glyphs import Glyph
+from nordwand_mono.draw.cross_bar import cross_bar_stem
 from nordwand_mono.draw.square_corner import draw_square_corner
 from nordwand_mono.draw.rect import draw_rect
 
@@ -10,77 +11,81 @@ class LowercaseFBase(Glyph):
     left into the descender ("hook")."""
 
     unicode = "0x66"
-    offset = -36
-    rl_ratio = 0.59
-    width_ratio = 1.00
+    offset = {400: -40, 700: -38}
+    rl_ratio = 0.57
+    width_ratio = 1.2
     low_bar = False
     # Top of the low cross bar, relative to the x-height
-    low_bar_height = 0.88
+    low_bar_height = 0.9
     bottom_right_reach = 0.9
     bottom = None
     cross_bar = True
-
-    def bar_width(self, b, dc):
-        """Width shared by the cross bar and the serif: the body, b.x1 to b.x2."""
-        return b.width
+    # The corner ends terminal_offset * width inside the right of the cross
+    # bar; the stem stays on the body's center, see `cross_bar_stem`
+    terminal_offset = 0
+    centered_stem = True
+    stroke_y_ratio = {400: 1, 700: 0.879}
+    expand_factor = 0.5
 
     def cross_bar_top(self, dc):
         return (self.low_bar_height if self.low_bar else 1) * dc.x_height
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
-            offset=self.offset, height="x_height", width_ratio=self.width_ratio
+            offset=self.offset, height="x_height", width_ratio=self.width_ratio, expand_factor=self.expand_factor
         )
-        width = self.bar_width(b, dc)
-        right_len = width * self.rl_ratio - dc.stroke_x / 2
-        left_len = width * (1 - self.rl_ratio) - dc.stroke_x / 2
+        sx, sy = self.get_strokes(dc)
+        x1, x2, xs, xt = cross_bar_stem(
+            b, self.rl_ratio, self.terminal_offset, self.centered_stem
+        )
         yc = self.cross_bar_top(dc)
 
+        # Add slight offset as weight increase
+
         # Stem
-        draw_rect(
-            pen, b.xmid - dc.stroke_x / 2, 0, b.xmid + dc.stroke_x / 2, dc.x_height
-        )
+        draw_rect(pen, xs - sx / 2, 0, xs + sx / 2, dc.x_height)
 
         # Cross-bar
         if self.cross_bar:
-            draw_rect(
-                pen,
-                b.xmid - left_len - dc.stroke_x / 2,
-                yc - dc.stroke_y,
-                b.xmid + right_len + dc.stroke_x / 2,
-                yc,
-            )
+            draw_rect(pen, x1, yc - dc.stroke_y, x2, yc)
 
-        # Corner
+        # Corner, to the terminal
         draw_square_corner(
             pen,
-            dc.stroke_x,
-            dc.stroke_y,
-            b.xmid - dc.stroke_x / 2,
+            sx,
+            sy,
+            xs - sx / 2,
             dc.x_height,
-            b.xmid + right_len + dc.stroke_x / 2,
+            xt,
             dc.ascent,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
             orientation="top-right",
         )
 
         if self.bottom == "serif":
-            # Centered on the stem, as long as the left of the cross bar
+            # From the left of the cross bar, reaching bottom_right_reach of
+            # the way from the stem to the terminal
+            right_len = xt - xs - sx / 2
             draw_rect(
                 pen,
-                b.xmid - left_len - dc.stroke_x / 2,
+                x1,
                 0,
-                b.xmid + right_len * self.bottom_right_reach + dc.stroke_x / 2,
+                xs + right_len * self.bottom_right_reach + sx / 2,
                 dc.stroke_y,
             )
         elif self.bottom == "hook":
+            # Half the body left of the stem
             draw_square_corner(
                 pen,
-                dc.stroke_x,
-                dc.stroke_y,
-                b.xmid + dc.stroke_x / 2,
+                sx,
+                sy,
+                xs + sx / 2,
                 0,
-                b.x1,
+                xs - b.width / 2,
                 dc.descent,
+                gx=dc.square_corner_gx,
+                gy=dc.square_corner_gy,
                 orientation="bottom-left",
             )
 
@@ -102,6 +107,7 @@ class LowercaseF3Glyph(LowercaseFGlyph):
     name = "lowercase_f_3"
     font_feature = {"ss20": 1}
     low_bar = True
+    stroke_y_ratio = 1
 
 
 class LowercaseF4Glyph(LowercaseF2Glyph):
@@ -110,6 +116,7 @@ class LowercaseF4Glyph(LowercaseF2Glyph):
     default_italic = False
     italic_only = True
     low_bar = True
+    stroke_y_ratio = 1
 
 
 class LowercaseF5Glyph(LowercaseFGlyph):
@@ -126,3 +133,4 @@ class LowercaseF6Glyph(LowercaseF5Glyph):
     # ss20 on top of cv11
     alternate_of = "lowercase_f_5"
     low_bar = True
+    stroke_y_ratio = 1

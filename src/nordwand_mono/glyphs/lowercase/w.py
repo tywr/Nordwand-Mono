@@ -10,33 +10,28 @@ class LowercaseWGlyph(Glyph):
     name = "lowercase_w"
     unicode = "0x77"
     offset = 0
-    overlap = 0.5
-    outer_angle = 7.5
+    overlap = {400: 0.66, 700: 0.4}
+    outer_angle = {400: 8.5, 700: 7}
     inner_height = 1
     width_ratio = 1.27
     stroke_ratio = 1
-    inner_stroke_ratio = 0.85
-    thin_boost = 0.1
-    lower_section_height = 1
-    stroke_dampening = 0.8
+    lower_section_height = 1.0
+    inner_stroke_ratio = {400: 0.9, 700: 0.8}
+    inner_stroke_dampening = 0.8
+    stroke_x_ratio = {400: 0.9, 700: 0.809}
+    expand_factor = 1.05
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset,
             width_ratio=self.width_ratio,
+            expand_factor=self.expand_factor,
         )
         lsh = self.lower_section_height * dc.stroke_y
-        boost = self.thin_boost * max(0, dc.default_stroke - dc.stroke_x)
-        sx = max(0, self.stroke_dampening * (dc.stroke_x - dc.default_stroke)) + min(
-            dc.default_stroke, dc.stroke_x
-        )
-        so = self.stroke_ratio * sx
-        si = self.inner_stroke_ratio * sx + boost
-        # Outer feet placed so the branches' edges keep outer_angle in every
-        # weight: their run is the slant over the height plus the horizontal
-        # width of a stroke so at that angle
-        a = radians(self.outer_angle)
-        run = b.height * tan(a) + so / cos(a)
+        sx, _ = self.get_strokes(dc)
+        si = sx * self.weighted(dc, "inner_stroke_ratio")
+        a = radians(self.weighted(dc, "outer_angle"))
+        run = b.height * tan(a) + sx / cos(a)
         xi1 = b.x1 + run
         xi2 = b.x2 - run
         yi = b.y1 + self.inner_height * b.height
@@ -46,10 +41,10 @@ class LowercaseWGlyph(Glyph):
 
         # Outer branches; `do` is their horizontal width
         _, do = draw_parallelogramm(
-            gpen, so, b.x1, b.y2, xi1, b.y1, direction="bottom-right"
+            gpen, sx, b.x1, b.y2, xi1, b.y1, direction="bottom-right"
         )
-        ov = self.overlap * do
-        draw_parallelogramm(gpen, so, b.x2, b.y2, xi2, b.y1, direction="bottom-left")
+        ov = self.weighted(dc, "overlap") * do
+        draw_parallelogramm(gpen, sx, b.x2, b.y2, xi2, b.y1, direction="bottom-left")
 
         # Inner branches, their feet starting where the outer ones do and
         # meeting at the middle; `di` is their horizontal width

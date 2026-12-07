@@ -11,8 +11,11 @@ class ThreeGlyph(NumberGlyph, OpenEGlyph):
     taper = 1
     hx_ratio = 0.9
     hy_ratio = 0.9
-    width_ratio = 1.08
+    width_ratio = 1.06
     mid_length = 0.64
-    opening1 = 0.29
-    opening2 = 0.74
+    opening1 = 0.285
+    opening2 = 0.72
     number = True
+    stroke_y_ratio = {400: 1, 700: 0.965}
+    stroke_x_ratio = {400: 1, 700: 0.959}
+    extra_cut_ratio = 0.3

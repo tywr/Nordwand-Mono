@@ -1,6 +1,8 @@
 from nordwand_mono.glyphs import Glyph
-from nordwand_mono.glyphs.special.quotation_mark import QuotationMarkGlyph
-from nordwand_mono.draw.rect import draw_rect
+from nordwand_mono.glyphs.special.quotation_mark import (
+    QuotationMarkGlyph,
+    draw_tapered_bar,
+)
 
 
 class ApostropheMarkGlyph(Glyph):
@@ -8,12 +10,14 @@ class ApostropheMarkGlyph(Glyph):
     unicode = "0x27"
     offset = 0
     width_ratio = 1
+    stroke_x_ratio = {400: 1.15, 700: 1.057}
     height_ratio = QuotationMarkGlyph.height_ratio
+    taper = QuotationMarkGlyph.taper
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset, height="x_height", width_ratio=self.width_ratio
         )
         h = self.height_ratio * b.height
-        s = dc.stroke_x
-        draw_rect(pen, b.xmid - s / 2, dc.ascent - h, b.xmid + s / 2, dc.ascent)
+        s, _ = self.get_strokes(dc)
+        draw_tapered_bar(pen, b.xmid, s, dc.ascent - h, dc.ascent, self.taper)

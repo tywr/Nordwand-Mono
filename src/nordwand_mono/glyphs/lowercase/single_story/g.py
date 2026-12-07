@@ -21,6 +21,8 @@ class LowercaseGGlyph(TailedLowercaseGlyph, SingleStoryLowercaseGlyph):
             self.bowl_stroke_x_ratio * dc.stroke_x,
             self.bowl_stroke_y_ratio * dc.stroke_y,
         )
+        _, sy = self.get_strokes(dc)
+        sy *= self.bowl_stroke_y_ratio
         y1 = b.y1 + self.y1_offset * b.height
 
         # Bowl (open on the right, mirrored from b)
@@ -37,6 +39,22 @@ class LowercaseGGlyph(TailedLowercaseGlyph, SingleStoryLowercaseGlyph):
             hy * (b.y2 - y1) / b.height,
             taper=dc.taper * self.taper,
             side="right",
+            cut="bottom",
+        )
+        draw_arch(
+            pen,
+            bsx,
+            sy,
+            b.x1,
+            # Add slight offset upwards to compensate the thinner stroke
+            y1,
+            b.x2 + dx,
+            b.y2,
+            hx * (b.x2 + dx - b.x1) / b.width,
+            hy * (b.y2 - y1) / b.height,
+            taper=dc.taper * self.taper,
+            side="right",
+            cut="top",
         )
 
         self.draw_tail(pen, dc, b)

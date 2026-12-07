@@ -10,11 +10,17 @@ class UppercaseNGlyph(StemDiagonalUppercaseGlyph):
     name = "uppercase_n"
     unicode = "0x4E"
     offset = 0
-    width_ratio = 1.04
+    width_ratio = 1.06
+    ink_traps = True
+    overlap = 0.33
+    section_height = 1.0
+    inner_stroke_ratio = 0.82
+    inner_stroke_dampening = 0.7
+    stroke_x_ratio = {400: 0.95, 700: 0.854}
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sx = dc.stroke_x * self.stroke_x_ratio
+        sx, _ = self.get_strokes(dc)
         si = self.inner_stroke(dc.stroke_x, dc)
         ov = sx * self.overlap
         sh = self.section_height * dc.stroke_y
@@ -45,30 +51,31 @@ class UppercaseNGlyph(StemDiagonalUppercaseGlyph):
         # does, the trap carves along the edge's extension into the stem up
         # to `sh` from the stem's end, tapering back halfway to the other end.
         cut_glyph = ufoLib2.objects.Glyph()
-        for x_stem, edge, y_end, y_far in (
-            # Lower edge, from the top-left corner down to the bottom-left one
-            (b.x1 + sx, ((x_top, b.y2), (x_bottom - delta, b.y1)), b.y2, b.y1),
-            # Upper edge, from the bottom-right corner up to the top-right one
-            (b.x2 - sx, ((x_bottom, b.y1), (x_top + delta, b.y2)), b.y1, b.y2),
-        ):
-            (xa, ya), (xb, yb) = edge
+        if self.ink_traps:
+            for x_stem, edge, y_end, y_far in (
+                # Lower edge, from the top-left corner down to the bottom-left one
+                (b.x1 + sx, ((x_top, b.y2), (x_bottom - delta, b.y1)), b.y2, b.y1),
+                # Upper edge, from the bottom-right corner up to the top-right one
+                (b.x2 - sx, ((x_bottom, b.y1), (x_top + delta, b.y2)), b.y1, b.y2),
+            ):
+                (xa, ya), (xb, yb) = edge
 
-            def x_at(y):
-                return xa + (xb - xa) * (y - ya) / (yb - ya)
+                def x_at(y):
+                    return xa + (xb - xa) * (y - ya) / (yb - ya)
 
-            # Height where the edge crosses the stem's inner side
-            yj = ya + (x_stem - xa) * (yb - ya) / (xb - xa)
-            # Trap tip, `sh` from the stem's end on the diagonal's side
-            y_tip = y_end - sh if y_end > y_far else y_end + sh
-            if (y_tip - yj) * (y_end - y_far) > 0:
-                draw_polygon(
-                    cut_glyph.getPen(),
-                    points=[
-                        (x_stem, yj),
-                        (x_at(y_tip), y_tip),
-                        (x_stem, (y_far + yj) / 2),
-                    ],
-                )
+                # Height where the edge crosses the stem's inner side
+                yj = ya + (x_stem - xa) * (yb - ya) / (xb - xa)
+                # Trap tip, `sh` from the stem's end on the diagonal's side
+                y_tip = y_end - sh if y_end > y_far else y_end + sh
+                if (y_tip - yj) * (y_end - y_far) > 0:
+                    draw_polygon(
+                        cut_glyph.getPen(),
+                        points=[
+                            (x_stem, yj),
+                            (x_at(y_tip), y_tip),
+                            (x_stem, (y_far + yj) / 2),
+                        ],
+                    )
 
         res = BooleanGlyph(glyph).difference(BooleanGlyph(cut_glyph))
         res.draw(pen)

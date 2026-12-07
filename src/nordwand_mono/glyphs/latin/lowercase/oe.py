@@ -11,12 +11,12 @@ class LowercaseOeGlyph(LowercaseOGlyph, LowercaseEGlyph):
     name = "lowercase_oe"
     unicode = "0x153"
     offset = 0
-    width_ratio = 1.3
+    width_ratio = 1.27
     mid_height = 0.52
-    tail_height = 0.31
-    stroke_ratio = 1
-    stroke_smoothing = 0.6
-    stroke_threshold = 60
+    tail_height = 0.268
+    stroke_x_ratio = {400: 0.95, 700: 0.796}
+    stroke_y_ratio = {400: 1.01, 700: 0.87}
+    extra_cut_ratio = 0.2
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -24,14 +24,8 @@ class LowercaseOeGlyph(LowercaseOGlyph, LowercaseEGlyph):
             overshoot_top=True,
             overshoot_bottom=True,
             width_ratio=self.width_ratio,
-            # Round, can tolerate a bit less
-            min_margin=dc.min_margin_lowercase * 0.66,
         )
-        sx = self.stroke_ratio * dc.stroke_x
-        sx = max(0, self.stroke_smoothing * (sx - self.stroke_threshold)) + min(
-            self.stroke_threshold, sx
-        )
-        sy = self.stroke_ratio * dc.stroke_y
+        sx, sy = self.get_strokes(dc)
 
         # Each half keeps the body's o shape once rescaled
         def half(x1, x2):

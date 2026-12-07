@@ -6,18 +6,18 @@ from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 class SevenGlyph(NumberGlyph):
     name = "seven"
     unicode = "0x37"
-    offset = -10
-    offset_foot = 0.22
-    width_ratio = 0.97
-    stroke_ratio = 1.00
+    offset = 0
+    offset_foot = {100: 0.204, 400: 0.15, 700: 0.105}
+    width_ratio = 1.08
+    stroke_x_ratio = 1
+    stroke_y_ratio = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset, height="cap", width_ratio=self.width_ratio, number=True
         )
-        sy = dc.stroke_y * self.stroke_y_ratio
-        ox = self.offset_foot * b.width
-        s = self.stroke_ratio * dc.stroke_x
+        s, sy = self.get_strokes(dc)
+        ox = self.weighted(dc, "offset_foot") * b.width
 
         # Top bar
         draw_rect(pen, b.x1, b.y2 - sy, b.x2, b.y2)

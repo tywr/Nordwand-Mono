@@ -21,7 +21,7 @@ class CyrillicUppercaseDeGlyph(CyrillicUppercaseGlyph):
             width_ratio=self.width_ratio,
             min_margin=dc.min_margin_uppercase,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         descent = dc.descent * self.descent_ratio
 
         offset = self.top_offset * b.width
@@ -37,7 +37,9 @@ class CyrillicUppercaseDeGlyph(CyrillicUppercaseGlyph):
             dc.cap,
             b.x1,
             0,
-            orientation="bottom-left"
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
+            orientation="bottom-left",
         )
         draw_rect(pen, upper_x2 - sx, 0, upper_x2, dc.cap)
 

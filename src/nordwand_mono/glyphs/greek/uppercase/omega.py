@@ -28,12 +28,12 @@ class GreekUppercaseOmegaGlyph(UppercaseGlyph):
         )
         wl = self.loop_ratio * b.width
         x1, x2 = b.xmid - wl / 2, b.xmid + wl / 2
-        sy = dc.stroke_y * self.stroke_y_ratio
+        sy = dc.stroke_y * self.weighted(dc, "stroke_y_ratio")
         wc = self.cut_width * b.width
         glyph = ufoLib2.objects.Glyph()
         draw_arch(
             glyph.getPen(),
-            dc.stroke_x * self.stroke_x_ratio,
+            dc.stroke_x * self.weighted(dc, "stroke_x_ratio"),
             sy,
             x1,
             b.y1,

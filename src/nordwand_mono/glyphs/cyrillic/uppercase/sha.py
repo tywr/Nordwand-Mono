@@ -7,7 +7,7 @@ class CyrillicUppercaseShaGlyph(CyrillicUppercaseGlyph):
     unicode = "0x0428"
     offset = 0
     width_ratio = 1.2
-    stroke_dampening = 0.8
+    stroke_x_ratio = {400: 0.88, 700: 0.826}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -17,14 +17,10 @@ class CyrillicUppercaseShaGlyph(CyrillicUppercaseGlyph):
             width_ratio=self.width_ratio,
             min_margin=dc.min_margin_uppercase,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
-        six = max(0, 0.5 * (sx - 90)) + min(90, sx)
+        sx, sy = self.get_strokes(dc)
 
         # Upper stems
         draw_rect(pen, b.x1, 0, b.x1 + sx, dc.cap)
         draw_rect(pen, b.x2 - sx, 0, b.x2, dc.cap)
-        draw_rect(pen, b.xmid - six / 2, 0, b.xmid + six / 2, dc.cap)
+        draw_rect(pen, b.xmid - sx / 2, 0, b.xmid + sx / 2, dc.cap)
         draw_rect(pen, b.x1, b.y1, b.x2, b.y1 + sy)

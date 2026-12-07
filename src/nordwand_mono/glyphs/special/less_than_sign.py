@@ -16,6 +16,6 @@ class LessThenSignGlyph(Glyph):
         b = dc.body_bounds(
             offset=self.offset, height="x_height", width_ratio=self.width_ratio
         )
-        h = dc.parenthesis_length * self.span
-        s = self.stroke_ratio * dc.stroke_x
+        s, _ = self.get_strokes(dc)
+        h = dc.parenthesis_length * self.weighted(dc, "span")
         draw_chevron(pen, s, b.x1, b.x2, dc.math, h)

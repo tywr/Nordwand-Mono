@@ -19,11 +19,13 @@ class LatinUppercaseIotaGlyph(UppercaseGlyph):
         )
         draw_square_corner(
             pen,
-            dc.stroke_x * self.stroke_x_ratio,
-            dc.stroke_y * self.stroke_y_ratio,
+            dc.stroke_x * self.weighted(dc, "stroke_x_ratio"),
+            dc.stroke_y * self.weighted(dc, "stroke_y_ratio"),
             b.x1,
             b.y2,
             b.x2,
             b.y1,
+            gx=dc.square_corner_gx,
+            gy=dc.square_corner_gy,
             orientation="bottom-right",
         )

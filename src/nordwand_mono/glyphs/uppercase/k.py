@@ -1,18 +1,22 @@
+import ufoLib2
+from booleanOperations.booleanGlyph import BooleanGlyph
 from nordwand_mono.glyphs.uppercase import UppercaseGlyph
 from nordwand_mono.draw.rect import draw_rect
+from nordwand_mono.draw.polygon import draw_polygon
 from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 
 
 class UppercaseKGlyph(UppercaseGlyph):
     name = "uppercase_k"
     unicode = "0x4B"
-    offset = 50
-    width_ratio = 1.0
+    offset = {400: 42, 700: 37}
+    width_ratio = 1.05
     branch_ratio = 0.65
     mid_ratio = 0.55
-    upper_branch_offset = 0.05
-    lower_stroke_ratio = 1.0
-    branch_overlap = 0.8
+    upper_branch_offset = {400: 0.05, 700: 0.028}
+    stroke_ratio = 1.0
+    branch_overlap = 0.92
+    cut_shift_ratio = -0.25
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -22,17 +26,22 @@ class UppercaseKGlyph(UppercaseGlyph):
             overshoot_left=True,
             height="cap",
         )
-        xb = b.x1 + self.branch_overlap * dc.stroke_x
-        xtop = b.x2 - self.upper_branch_offset * b.width
+        sx, _ = self.get_strokes(dc)
+        s = self.stroke_ratio * sx
+        xb = b.x1 + self.branch_overlap * sx
+        xc = self.cut_shift_ratio * max(sx, 0)
+        xtop = b.x2 - self.weighted(dc, "upper_branch_offset") * b.width
         ymid = b.y1 + self.mid_ratio * b.height
 
         # Left ascender stem
-        draw_rect(pen, b.x1, 0, b.x1 + dc.stroke_x, dc.cap)
+        draw_rect(pen, b.x1, 0, b.x1 + sx, dc.cap)
+
+        glyph = ufoLib2.objects.Glyph()
 
         # Lower branch
         _, d = draw_parallelogramm(
-            pen,
-            self.lower_stroke_ratio * dc.stroke_x,
+            glyph.getPen(),
+            s,
             xb,
             ymid,
             b.x2,
@@ -42,7 +51,7 @@ class UppercaseKGlyph(UppercaseGlyph):
 
         # Upper branch
         draw_parallelogramm(
-            pen,
+            glyph.getPen(),
             0,
             xb,
             ymid,
@@ -50,3 +59,8 @@ class UppercaseKGlyph(UppercaseGlyph):
             b.y2,
             overwrite_section=d,
         )
+
+        cut_glyph = ufoLib2.objects.Glyph()
+        draw_polygon(cut_glyph.getPen(), [(b.x2, b.y1), (xtop, b.y2), (b.x1 + sx + d + xc, ymid)])
+        res = BooleanGlyph(glyph).difference(BooleanGlyph(cut_glyph))
+        res.draw(pen)

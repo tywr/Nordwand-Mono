@@ -10,8 +10,16 @@ class PercentMarkGlyph(Glyph):
     width_ratio = 1.2
     offset_ratio_x = 0.45
     offset_ratio_y = 0.45
-    zero_ratio = 0.4
+    zero_ratio = 0.475
     stroke_ratio = 1
+    stroke_x_ratio = {400: 0.8, 700: 0.735}
+    zero_stroke_dampening = 0.1
+
+    def zero_stroke(self, dc):
+        s, _ = self.get_strokes(dc)
+        return self.get_thinned_stroke(
+            dc, coefficient=self.zero_stroke_dampening, stroke=s
+        )
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -20,29 +28,30 @@ class PercentMarkGlyph(Glyph):
         h = self.zero_ratio * b.height
         w = self.zero_ratio * b.width
         ox = self.offset_ratio_x * b.width
-        oy = self.offset_ratio_y * b.height
 
-        s = self.stroke_ratio * dc.stroke_x
+        s, _ = self.get_strokes(dc)
         draw_parallelogramm(pen, s, b.x1, b.y1, b.x2, b.y2)
+
+        sx = self.zero_stroke(dc)
         draw_loop(
             pen,
-            dc.stroke_alt,
-            dc.stroke_alt,
+            sx,
+            sx,
             b.x1 + ox / 2 - w / 2,
-            b.y2 - oy / 2 - h / 2,
+            b.y2 - h,
             b.x1 + ox / 2 + w / 2,
-            b.y2 - oy / 2 + h / 2,
+            b.y2 + dc.v_overshoot,
             b.hx * self.zero_ratio,
             b.hy * self.zero_ratio,
         )
         draw_loop(
             pen,
-            dc.stroke_alt,
-            dc.stroke_alt,
+            sx,
+            sx,
             b.x2 - ox / 2 - w / 2,
-            b.y1 + oy / 2 - h / 2,
+            b.y1 - dc.v_overshoot,
             b.x2 - ox / 2 + w / 2,
-            b.y1 + oy / 2 + h / 2,
+            b.y1 - dc.v_overshoot + h,
             b.hx * self.zero_ratio,
             b.hy * self.zero_ratio,
         )

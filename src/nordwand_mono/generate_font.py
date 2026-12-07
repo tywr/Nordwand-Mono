@@ -38,7 +38,7 @@ from fontTools.ttLib.tables.otTables import (
 from fontTools.ttLib import newTable
 
 from nordwand_mono.config import FontConfig as fc
-from nordwand_mono.config import DrawConfig, weight_name
+from nordwand_mono.config import DrawConfig, use_config, weight_name
 from nordwand_mono.glyphs import (
     Glyph,
     LigatureGlyph,
@@ -46,6 +46,7 @@ from nordwand_mono.glyphs import (
     InfiniteLigatureGlyph,
     InfiniteLigatureForm,
     JoinedLigatureForm,
+    RunHeadForm,
 )
 
 from nordwand_mono import glyphs
@@ -77,7 +78,8 @@ def discover_glyphs():
             result.extend(all_subclasses(sub))
         return result
 
-    discovered = [cls() for cls in all_subclasses(Glyph)]
+    # Once each: a class with two glyph parents is reached through both
+    discovered = [cls() for cls in dict.fromkeys(all_subclasses(Glyph))]
     joining_forms = [
         form
         for glyph in discovered
@@ -471,14 +473,93 @@ def build_gsub(glyph_names, ligature_glyphs, alternate_glyphs, cmap):
     forms_by_source = {}
     for form in infinite_forms:
         forms_by_source.setdefault(form.source_name, {})[form.position] = form
-    # Joinable ligatures (e.g. `->` after `-`) end a run like one more cell
+    # Joinable ligatures (e.g. `->` after `-`) end a run like one more cell,
+    # and open it with side="right" (e.g. `<-` before `-`), as run heads do
+    # (e.g. `<` before `==`)
     joined_by_source = {}
+    openers_by_source = {}
     for g in ligature_glyphs:
-        if isinstance(g, JoinedLigatureForm) and g.name in glyph_names:
+        if g.name not in glyph_names:
+            continue
+        if isinstance(g, JoinedLigatureForm) and g.side == "left":
             joined_by_source.setdefault(g.joins, []).append(g)
+        elif isinstance(g, (JoinedLigatureForm, RunHeadForm)):
+            openers_by_source.setdefault(g.joins, []).append(g)
+
+    # Coverages listed in glyph order, as the shapers expect
+    glyph_order = {name: i for i, name in enumerate(glyph_names)}
+
+    def in_order(names):
+        return sorted(names, key=glyph_order.get)
+
+    def add_single_pass(mapping, backtrack, lookahead, indices=None):
+        # Chain lookup applying `mapping` to one glyph in its context, added
+        # to `indices` (by default the infinite ligatures' feature)
+        nested_subst = SingleSubst()
+        nested_subst.mapping = mapping
+        nested_lookup = Lookup()
+        nested_lookup.LookupType = 1
+        nested_lookup.LookupFlag = 0
+        nested_lookup.SubTableCount = 1
+        nested_lookup.SubTable = [nested_subst]
+        nested_idx = len(lookups)
+        lookups.append(nested_lookup)
+
+        rec = SubstLookupRecord()
+        rec.SequenceIndex = 0
+        rec.LookupListIndex = nested_idx
+        chain_lookup = Lookup()
+        chain_lookup.LookupType = 6
+        chain_lookup.LookupFlag = 0
+        chain_lookup.SubTable = [
+            _chain_subtable(
+                input_seq=[list(mapping)],
+                backtrack=backtrack,
+                lookahead=lookahead,
+                subst_records=[rec],
+            )
+        ]
+        chain_lookup.SubTableCount = 1
+        if indices is None:
+            indices = infinite_lookup_indices
+        indices.append(len(lookups))
+        lookups.append(chain_lookup)
 
     infinite_lookup_indices = []
+    # Run heads (e.g. `<` of `<==`) draw an arrow head, so they have the
+    # features of their arrow rather than the infinite ligatures' one
+    run_head_lookup_indices = {}
+
+    def add_opener_passes():
+        # After the start pass, so a run head (e.g. `<`) only opens a run of
+        # at least two cells, or one closed by a joinable ligature: `<==`,
+        # `<=>`, but not `<=` alone
+        for source_name, forms in sorted(forms_by_source.items()):
+            start = forms["start"].name
+            closers = [j.source_name for j in joined_by_source.get(source_name, [])]
+            openers = openers_by_source.get(source_name, [])
+            heads = [o for o in openers if isinstance(o, RunHeadForm)]
+            if heads:
+                indices = []
+                add_single_pass(
+                    {h.replaces: h.name for h in heads},
+                    [],
+                    [in_order([start] + closers)],
+                    indices,
+                )
+                for tag in ligature_feature_tags(heads[0].source):
+                    run_head_lookup_indices.setdefault(tag, []).extend(indices)
+            right_joined = [o for o in openers if isinstance(o, JoinedLigatureForm)]
+            if right_joined:
+                add_single_pass(
+                    {o.source_name: o.name for o in right_joined},
+                    [],
+                    [in_order([source_name, start] + closers)],
+                )
+
     for position in ("start", "middle", "end"):
+        if position == "middle":
+            add_opener_passes()
         for source_name, forms in sorted(forms_by_source.items()):
             if set(forms) != {"start", "middle", "end"}:
                 raise ValueError(
@@ -490,53 +571,32 @@ def build_gsub(glyph_names, ligature_glyphs, alternate_glyphs, cmap):
             middle = forms["middle"].name
             replacement = forms[position].name
             joined = joined_by_source.get(source_name, [])
+            joining = in_order(
+                [start, middle] + [o.name for o in openers_by_source.get(source_name, [])]
+            )
             if position == "start":
                 input_name = source_name
                 backtrack = []
                 lookahead = [[source_name] + [j.source_name for j in joined]]
             elif position == "middle":
                 input_name = start
-                backtrack = [[start, middle]]
+                backtrack = [joining]
                 lookahead = []
             else:
                 input_name = source_name
-                backtrack = [[start, middle]]
+                backtrack = [joining]
                 lookahead = []
 
             mapping = {input_name: replacement}
             if position == "end":
                 mapping.update({j.source_name: j.name for j in joined})
-            nested_subst = SingleSubst()
-            nested_subst.mapping = mapping
-            nested_lookup = Lookup()
-            nested_lookup.LookupType = 1
-            nested_lookup.LookupFlag = 0
-            nested_lookup.SubTableCount = 1
-            nested_lookup.SubTable = [nested_subst]
-            nested_idx = len(lookups)
-            lookups.append(nested_lookup)
-
-            rec = SubstLookupRecord()
-            rec.SequenceIndex = 0
-            rec.LookupListIndex = nested_idx
-            chain_lookup = Lookup()
-            chain_lookup.LookupType = 6
-            chain_lookup.LookupFlag = 0
-            chain_lookup.SubTable = [
-                _chain_subtable(
-                    input_seq=[list(mapping)],
-                    backtrack=backtrack,
-                    lookahead=lookahead,
-                    subst_records=[rec],
-                )
-            ]
-            chain_lookup.SubTableCount = 1
-            infinite_lookup_indices.append(len(lookups))
-            lookups.append(chain_lookup)
+            add_single_pass(mapping, backtrack, lookahead)
 
     if infinite_lookup_indices:
         for tag in ligature_feature_tags(infinite_forms[0]):
             add_feature(tag, infinite_lookup_indices)
+    for tag, lookup_indices in sorted(run_head_lookup_indices.items()):
+        add_feature(tag, lookup_indices)
 
     gsub.LookupList = LookupList()
     gsub.LookupList.LookupCount = len(lookups)
@@ -698,7 +758,8 @@ def build_font(
             g
             for g in all_glyphs
             if not isinstance(
-                g, (LigatureGlyph, InfiniteLigatureForm, JoinedLigatureForm)
+                g,
+                (LigatureGlyph, InfiniteLigatureForm, JoinedLigatureForm, RunHeadForm),
             )
             or ligature_feature_tags(g) == ("ccmp",)
         ]
@@ -713,7 +774,9 @@ def build_font(
             alternate_glyphs.append(g)
         elif g.unicode:
             cmap[int(g.unicode, 16)] = g.name
-        if isinstance(g, (LigatureGlyph, InfiniteLigatureForm, JoinedLigatureForm)):
+        if isinstance(
+            g, (LigatureGlyph, InfiniteLigatureForm, JoinedLigatureForm, RunHeadForm)
+        ):
             ligature_glyphs.append(g)
     # No-break space and soft hyphen share the space and hyphen glyphs
     cmap[0xA0] = "space"
@@ -976,8 +1039,13 @@ def build_ttf(
     print(f"Font saved to {output_path}")
 
 
-if __name__ == "__main__":
+def main(config=None):
+    """Command line build. `config`, a FontConfig subclass, is installed as
+    the configuration before the `--config` YAML overrides."""
     import argparse
+
+    if config is not None:
+        use_config(config)
 
     parser = argparse.ArgumentParser(description="Generate Nordwand Mono font files")
     fmt = parser.add_mutually_exclusive_group()
@@ -1060,3 +1128,7 @@ if __name__ == "__main__":
         with ProcessPoolExecutor(max_workers=args.jobs, mp_context=ctx) as pool:
             for future in [pool.submit(build_font, **style) for style in styles]:
                 future.result()
+
+
+if __name__ == "__main__":
+    main()

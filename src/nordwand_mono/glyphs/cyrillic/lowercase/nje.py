@@ -4,41 +4,38 @@ from nordwand_mono.draw.rect import draw_rect
 
 
 class CyrillicLowercaseNjeGlyph(Glyph):
+    """Њ њ: the uppercase inherits this drawing, on the cap height."""
+
     name = "cyrillic_lowercase_nje"
     unicode = "0x045A"
     offset = 8
-    upper_ratio = 0.85  # Upper loop width as a fraction of the lower loop width
     mid_ratio = 0.56
     xmid_ratio = 0.45
-    corner_ratio = 0.25
+    xmid_shift = {400: 0, 700: -16.6}
     width_ratio = 1.22
     hx_ratio = 1
     hy_ratio = 1
-    stroke_dampening = 0.8
+    stroke_x_ratio = {400: 0.88, 700: 0.826}
+
+    def body(self, dc):
+        return dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
 
     def draw(self, pen, dc):
-        b = dc.body_bounds(
-            offset=self.offset,
-            width_ratio=self.width_ratio,
-        )
-        sx, sy = dc.stroke_x, dc.stroke_y
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
+        b = self.body(dc)
+        sx, sy = self.get_strokes(dc)
         hx, hy = (
             b.hx * self.hx_ratio * (1 - self.xmid_ratio),
             b.hy * self.hy_ratio * self.mid_ratio,
         )
         ymid = b.y1 + self.mid_ratio * b.height
 
-        lx1 = b.x1 + self.xmid_ratio * b.width
+        lx1 = b.x1 + self.xmid_ratio * b.width + self.weighted(dc, "xmid_shift")
         lx2 = b.x2
-        xc = b.x1 + self.corner_ratio * b.width
 
-        # Left stem
+        # Middle stem
         draw_rect(pen, lx1, 0, lx1 + sx, b.y2)
 
-        # Lower loop (full width)
+        # Lower loop
         draw_arch(
             pen,
             sx,
@@ -64,5 +61,9 @@ class CyrillicLowercaseNjeGlyph(Glyph):
             ymid + sy / 2,
         )
 
+        self.draw_left(pen, dc, b, sx, sy, lx1, ymid)
+
+    def draw_left(self, pen, dc, b, sx, sy, lx1, ymid):
+        """The part left of the middle stem: the н."""
         draw_rect(pen, b.x1, ymid - sy / 2, lx1, ymid + sy / 2)
         draw_rect(pen, b.x1, b.y1, b.x1 + sx, b.y2)

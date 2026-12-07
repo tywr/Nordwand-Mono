@@ -14,17 +14,15 @@ class Horn(Accent):
     name = "horn"
     unicode = None
     generated_only = True  # Only used inside composed glyphs
-    width = 0.1
-    height = 0.2
-    stroke_y_ratio = 1.0
-    taper = 2.5
+    width = 0.43
+    height = 0.22
+    stroke_y_ratio = {400: 0.9, 700: 0.776}
+    stroke_x_ratio = 1.0
 
     def draw_at(self, pen, dc, x, y, width_ratio=None):
         """`sx` and `sy` are the base glyph's strokes, `dc`'s by default."""
-        taper = min(1, self.taper * dc.taper)
-        sx = dc.stroke_x
-        sy = dc.stroke_y * taper
-        w = self.width * dc.width + sx
+        sx, sy = self.get_strokes(dc)
+        w = self.width * dc.accent_width
         h = self.height * dc.x_height + sy
 
         b = dc.body_bounds(offset=0)

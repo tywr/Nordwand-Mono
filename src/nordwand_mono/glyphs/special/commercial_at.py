@@ -10,7 +10,6 @@ class CommercialAtGlyph(Glyph):
     unicode = "0x40"
     offset = 0
     width_ratio = 1.22
-    mid_ratio = 0.4
     bottom_offset_ratio = 0.12
     bottom_reach = 0.66
     inner_ratio_x = 0.66
@@ -19,6 +18,8 @@ class CommercialAtGlyph(Glyph):
     hx_ratio = 1
     hy_ratio = 1
     taper = 0.65
+    stroke_x_ratio = {400: 1, 700: 0.838}
+    stroke_y_ratio = {400: 1, 700: 0.862}
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -30,9 +31,12 @@ class CommercialAtGlyph(Glyph):
             width_ratio=self.width_ratio,
             uppercase=True,
         )
+        sx, sy = self.get_strokes(dc)
         xb = b.x1 + b.width * self.bottom_reach
         y1 = b.y1 - b.height * self.bottom_offset_ratio
-        ymid = b.y1 + b.height * self.mid_ratio
+        # The a centered in the loop, from its bottom y1 to its top: as much
+        # room above it as below
+        ymid = (y1 + b.y2) / 2
         wi, hi = self.inner_ratio_x * b.width, self.inner_ratio_y * b.height
         xi1, xi2 = b.x2 - wi, b.x2
         yi1, yi2 = ymid - hi / 2, ymid + hi / 2
@@ -41,8 +45,8 @@ class CommercialAtGlyph(Glyph):
 
         draw_arch(
             pen,
-            dc.stroke_x,
-            dc.stroke_alt,
+            sx,
+            sy,
             xi1,
             yi1,
             xi2,
@@ -55,8 +59,8 @@ class CommercialAtGlyph(Glyph):
 
         draw_corner(
             pen,
-            dc.stroke_x,
-            dc.stroke_y,
+            sx,
+            sy,
             b.x2,
             b.ymid,
             b.xmid,
@@ -67,8 +71,8 @@ class CommercialAtGlyph(Glyph):
         )
         draw_loop(
             pen,
-            dc.stroke_x,
-            dc.stroke_y,
+            sx,
+            sy,
             b.x1,
             y1,
             b.x2,
@@ -78,5 +82,5 @@ class CommercialAtGlyph(Glyph):
             cut="right",
         )
 
-        draw_rect(pen, b.x2 - dc.stroke_x, yi1, b.x2, b.ymid)
-        draw_rect(pen, b.xmid, y1, xb, y1 + dc.stroke_y)
+        draw_rect(pen, b.x2 - sx, yi1, b.x2, b.ymid)
+        draw_rect(pen, b.xmid, y1, xb, y1 + sy)

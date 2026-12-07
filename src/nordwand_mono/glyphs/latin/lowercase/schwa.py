@@ -25,7 +25,7 @@ class LowercaseSchwaGlyph(RoundLowercaseGlyph):
             overshoot_bottom=True,
             width_ratio=self.width_ratio,
         )
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, self.stroke_y_ratio * dc.stroke_y
+        sx, sy = self.get_strokes(dc)
         self.draw_schwa(pen, dc, b, sx, sy)
 
     def draw_schwa(self, pen, dc, b, sx, sy):

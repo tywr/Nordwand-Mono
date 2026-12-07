@@ -10,15 +10,14 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
     width_ratio = 1.18
     mid_len = 0.75
     taper1 = 0.5
-    taper2 = 1.0
+    taper2 = 0.8
     min_taper = 0.1
     min_taper_2 = 0.15
     ending_thickness = 0.75
     min_width = 74
     hx_ratio = 1
-    stroke_x_ratio = 1
-    stroke_y_ratio = 1
-    stroke_dampening = 0.8
+    stroke_x_ratio = {400: 0.88, 700: 0.826}
+    mid_stroke_dampening = 1.0
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -28,34 +27,33 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
             min_margin=dc.min_margin_lowercase,
         )
         taper1 = min(1, self.taper1 * dc.taper)
-        taper2 = min(1, self.taper2 * dc.taper)
+        taper2 = min(0.75, self.taper2 * dc.taper)
         mid_y = (1 - self.mid_len) * (b.height - b.y1)
         hx = b.hx * self.hx_ratio
         hy = b.hy * self.loop_ratio
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        sx = max(0, self.stroke_dampening * (sx - dc.default_stroke)) + min(
-            dc.default_stroke, sx
-        )
+        sx, sy = self.get_strokes(dc)
         y1 = b.y1 + (1 - self.loop_ratio) * b.height
+        smx = self.get_thinned_stroke(dc, self.mid_stroke_dampening, stroke=sx)
 
-        xl2 = b.xmid + sx / 2
+        xl2 = b.xmid + smx / 2
         draw_arch(
             pen,
-            sx,
+            smx,
             sy,
-            b.x1,
+            b.x1 + sx - smx,
             y1,
             xl2,
             b.y2,
             hx * (xl2 - b.x1) / b.width,
             hy,
+            handle_shift=self.handle_shift,
             taper=taper1,
             side="left",
             cut="bottom",
         )
 
         # Right arch (xmid to x2)
-        xr1 = b.xmid - sx / 2
+        xr1 = b.xmid - sx + smx / 2
         draw_arch(
             pen,
             sx,
@@ -67,6 +65,7 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
             hx * (b.x2 - xr1) / b.width,
             hy,
             taper=taper2,
+            handle_shift=self.handle_shift,
             side="left",
             cut="bottom",
         )
@@ -79,8 +78,8 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
 
         draw_rect(
             pen,
-            b.xmid - sx / 2,
+            b.xmid - smx / 2,
             mid_y,
-            b.xmid + sx / 2,
+            b.xmid + smx / 2,
             (y1 + b.y2) / 2 + 1,
         )

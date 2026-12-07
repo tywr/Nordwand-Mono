@@ -9,6 +9,8 @@ class NumberSignGlyph(InfiniteLigatureGlyph):
     width_ratio = 1.32
     gap = 0.42
     height = 1
+    stroke_x_ratio = {400: 0.8, 700: 0.735}
+    stroke_y_ratio = {400: 1, 700: 0.931}
 
     def _geometry(self, dc):
         b = dc.body_bounds(
@@ -17,8 +19,8 @@ class NumberSignGlyph(InfiniteLigatureGlyph):
         g = self.gap * b.width
         h = self.height * b.height
         xm1, xm2 = b.xmid - g / 2, b.xmid + g / 2
-        ym1, ym2 = dc.math - g / 2, dc.math + g / 2
-        y1, y2 = dc.math - h / 2, dc.math + h / 2
+        ym1, ym2 = b.ymid - g / 2, b.ymid + g / 2
+        y1, y2 = b.ymid - h / 2, b.ymid + h / 2
         return b, xm1, xm2, ym1, ym2, y1, y2
 
     def horizontal_bar_heights(self, dc):
@@ -26,7 +28,7 @@ class NumberSignGlyph(InfiniteLigatureGlyph):
         return ym1, ym2
 
     def horizontal_bar_stroke(self, dc):
-        return dc.stroke_y
+        return self.get_strokes(dc)[1]
 
     def horizontal_bar_bounds(self, dc):
         b, _, _, _, _, _, _ = self._geometry(dc)
@@ -34,6 +36,6 @@ class NumberSignGlyph(InfiniteLigatureGlyph):
 
     def draw_non_horizontal(self, pen, dc):
         _, xm1, xm2, _, _, y1, y2 = self._geometry(dc)
-        sx = dc.stroke_x / 2
-        draw_rect(pen, xm1 - sx, y1, xm1 + sx, y2)
-        draw_rect(pen, xm2 - sx, y1, xm2 + sx, y2)
+        sx, sy = self.get_strokes(dc)
+        draw_rect(pen, xm1 - sx / 2, y1, xm1 + sx / 2, y2)
+        draw_rect(pen, xm2 - sx / 2, y1, xm2 + sx / 2, y2)

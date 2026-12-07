@@ -1,19 +1,19 @@
 import ufoLib2
 from booleanOperations.booleanGlyph import BooleanGlyph
-from nordwand_mono.glyphs import Glyph
+from nordwand_mono.glyphs.currencies import CurrencyGlyph
 from nordwand_mono.draw.rect import draw_rect
 from nordwand_mono.draw.circle import draw_circle
 
 
-class CurrencySignGlyph(Glyph):
+class CurrencySignGlyph(CurrencyGlyph):
     name = "currency_sign"
     unicode = "0xA4"
-    offset = 0
     radius_ratio = 0.5
     arm_ratio = 1.4
     width_ratio = 1.08
+    vertical_ratio = 0.55
 
-    def draw(self, pen, dc):
+    def draw_base(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset, height="cap", width_ratio=self.width_ratio
         )

@@ -1,12 +1,10 @@
-from math import cos, sin, hypot
-
 import ufoLib2
 from booleanOperations.booleanGlyph import BooleanGlyph
 
 from nordwand_mono.glyphs.numbers import NumberGlyph
 from nordwand_mono.draw.rect import draw_rect
-from nordwand_mono.draw.parallelogramm import draw_parallelogramm
 from nordwand_mono.draw.loop import draw_loop
+from nordwand_mono.draw.spine import draw_spine
 
 
 def handle_on_line(x, y, ux, uy, qx, qy, h):
@@ -24,15 +22,20 @@ class TwoGlyph(NumberGlyph):
     name = "two"
     unicode = "0x32"
     offset = 0
-    diag_stroke_ratio = 1.0
-    width_ratio = 1.02
-    loop_y_left_ratio = 0.7
-    loop_y_right_ratio = 0.53
-    diag_x_ratio = 0.55
-    diag_y_ratio = 0.36
-    hy_curve_ratio = 0.85
-    hd_curve_ratio = 1
+    diag_stroke_ratio = 0.92
+    diag_dampening_ratio = 0.75
+    width_ratio = 1.04
+    loop_y_left_ratio = 0.6
+    loop_y_right_ratio = 0.55
+    loop_y_right_shift = {400: 0, 700: -10.4}
+    top_right_hx_ratio = 1.0
+    top_right_offset = 0.01
+    bottom_left_offset = 0.01
+    bottom_left_y_offset = 0.01
     opening = 0.69
+    spine_junction_ratio = 0.7
+    spine_k_ratio = 0.8
+
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -42,25 +45,28 @@ class TwoGlyph(NumberGlyph):
             width_ratio=self.width_ratio,
             number=True,
         )
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        s = dc.stroke_x * self.diag_stroke_ratio
+        ec = self.extra_cut(dc)
+        sx, sy = self.get_strokes(dc)
+        sd = self.get_thinned_stroke(dc, coefficient=self.diag_dampening_ratio, stroke=sx * self.diag_stroke_ratio)
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
-        xc = b.x1 + self.diag_x_ratio * b.width
-        yc_offset = 0.25 * (dc.stroke_x - dc.default_stroke)
-        yc = b.y1 + self.diag_y_ratio * b.height + yc_offset
+        xt2 = b.x2 - b.width * self.top_right_offset
+        xb1 = b.x1 + b.width * self.bottom_left_offset
+        yb1 = b.y1 + sy - b.height * self.bottom_left_y_offset
+        yl1 = b.y2 - self.loop_y_left_ratio * b.height - ec
+        yr = b.y2 - self.loop_y_right_ratio * b.height / 2 + self.weighted(dc, "loop_y_right_shift")
 
-        # Upper loop, cut at the opening as in the 3
         loop_glyph = ufoLib2.objects.Glyph()
+        thy = hy * (b.y2 - yl1) / b.height
         draw_loop(
             loop_glyph.getPen(),
-            sx,
+            self.get_thinned_stroke(dc),
             sy,
             b.x1,
-            b.y2 - self.loop_y_left_ratio * b.height,
+            yl1,
             b.x2,
             b.y2,
             hx,
-            hy * self.loop_y_left_ratio,
+            thy,
             quarter="top-left",
         )
         cut_glyph = ufoLib2.objects.Glyph()
@@ -73,62 +79,24 @@ class TwoGlyph(NumberGlyph):
         )
         BooleanGlyph(loop_glyph).difference(BooleanGlyph(cut_glyph)).draw(pen)
 
-        # Right part
-        params = draw_loop(
+        spine = draw_spine(
             pen,
+            sd,
             sx,
             sy,
-            b.x1,
-            b.y2 - self.loop_y_right_ratio * b.height,
-            b.x2,
+            b.xmid,
             b.y2,
-            hx,
-            hy * self.loop_y_right_ratio,
-            quarter="top-right",
+            xt2,
+            yr, 
+            xb1,
+            yb1,
+            b.hx * (xt2 - b.x1) / b.width * self.top_right_hx_ratio,
+            0.5 * (b.hy + thy) * self.loop_y_right_ratio,
+            junction=self.spine_junction_ratio,
+            k=self.spine_k_ratio,
+            orientation="bottom-left"
         )
-
+        
         # Bottom bar
-        draw_rect(pen, b.x1, 0, b.x2, sy)
-
-        xd, yd = xc, yc
-        for _ in range(10):
-            theta, _ = draw_parallelogramm(
-                pen, s, b.x1, b.y1 + sy, xd, yd, no_draw=True
-            )
-            xd, yd = xc + s / 2 * cos(theta), yc - s / 2 * sin(theta)
-        theta, delta = draw_parallelogramm(pen, s, b.x1, b.y1 + sy, xd, yd)
-
-        inner, outer = params["inner"], params["outer"]
-        xd2, yd2 = xd - delta * cos(theta) ** 2, yd + delta * cos(theta) * sin(theta)
-
-        # Distance between the two control points of each curve: the one
-        # below the loop stays vertical, the other one on the diagonal line
-        # scaled by the distance between the two control points of the
-        # quarter of the outer, and inner, superellipse
-        hd = self.hd_curve_ratio * hypot(
-            outer.x2 - outer.xmid - outer.hx, outer.y2 - outer.ymid - outer.hy
-        )
-        hdi = self.hd_curve_ratio * hypot(
-            inner.x2 - inner.xmid - inner.hx, inner.y2 - inner.ymid - inner.hy
-        )
-        yhi = inner.ymid - inner.hy * self.hy_curve_ratio
-        yho = outer.ymid - outer.hy * self.hy_curve_ratio
-        xci, yci = handle_on_line(xd2, yd2, sin(theta), cos(theta), inner.x2, yhi, hdi)
-        xco, yco = handle_on_line(xd, yd, sin(theta), cos(theta), b.x2, yho, hd)
-
-        pen.moveTo((inner.x2, inner.ymid))
-        pen.curveTo(
-            (inner.x2, yhi),
-            (xci, yci),
-            (xd2, yd2),
-        )
-        # Through the top-left corner of the diagonal, to fill the triangle
-        # between its flat end and the perpendicular end of the curve
-        pen.lineTo((xd - delta, yd))
-        pen.lineTo((xd, yd))
-        pen.curveTo(
-            (xco, yco),
-            (b.x2, yho),
-            (outer.x2, outer.ymid),
-        )
-        pen.closePath()
+        draw_rect(pen, xb1, 0, b.x2, yb1)
+        draw_rect(pen, xb1 + spine.delta / 2, 0, b.x2, dc.stroke_y)

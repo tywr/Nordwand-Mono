@@ -30,7 +30,7 @@ class CyrillicLowercaseUaIeGlyph(RoundLowercaseGlyph):
             overshoot_right=True,
             width_ratio=self.width_ratio,
         )
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, self.stroke_y_ratio * dc.stroke_y
+        sx, sy = self.get_strokes(dc)
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         rhx, rhy = self.right_hx_ratio * b.hx, self.right_hy_ratio * b.hy
         ec = self.extra_cut(dc)

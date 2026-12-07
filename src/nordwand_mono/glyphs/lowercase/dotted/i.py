@@ -5,13 +5,15 @@ from nordwand_mono.glyphs.lowercase.dotted import DottedLowercaseGlyph
 class LowercaseIGlyph(DottedLowercaseGlyph):
     name = "lowercase_i"
     unicode = "0x69"
-    offset = 10
-    width_ratio = 1.0
-    cap = 0.49
+    offset = 30
+    width_ratio = 1.05
+    cap = 0.505
+    rl_ratio = 0.49
+    expand_factor = 0.75
 
     def draw_base(self, pen, dc):
         """Draw the letter without the dot (for use with accents)."""
-        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
+        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio, expand_factor=self.expand_factor)
         right_len = self.rl_ratio * b.width - dc.stroke_x / 2
         left_len = (1 - self.rl_ratio) * b.width - dc.stroke_x / 2
 

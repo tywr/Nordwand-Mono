@@ -16,7 +16,7 @@ class UppercaseZGlyph(UppercaseGlyph):
         b = dc.body_bounds(
             offset=self.offset, height="cap", width_ratio=self.width_ratio
         )
-        sy = dc.stroke_y * self.stroke_y_ratio
+        sy = dc.stroke_y * self.weighted(dc, "stroke_y_ratio")
         xl = b.x1 + self.left_offset * b.width
         xr = b.x2 - self.right_offset * b.width
 

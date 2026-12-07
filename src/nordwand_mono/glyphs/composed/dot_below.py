@@ -88,29 +88,16 @@ class LowercaseYDotBelowGlyph(ComposedGlyph):
     base_glyph_class = LowercaseYGlyph
     accent_class = DotBelow
     accent_y = 0
-    gap = 0.5  # Space between the descender and the dot, relative to stroke_x
-    italic_gap = 1.0  # Same, on the italic y
+    gap = 0.5
+    italic_gap = 2.0
 
     def accent_x(self, dc, base, b):
-        # Rightmost point of the descender, within the height of the dot
         dot = self.accent_class()
         w, h = dot_size(dc, dot.dot_ratio)
-        top = -dot.gap * dc.x_height
-        path = pathops.Path()
-        base.draw(pathops.PathPen(path), dc)
-        band = pathops.Path()
-        draw_rect(pathops.PathPen(band), -1000, top - h, 2000, top)
-        _, _, x2, _ = pathops.op(path, band, pathops.PathOp.INTERSECTION).bounds
         if not getattr(dc, "italic", False):
-            return x2 + self.gap * dc.stroke_x + w / 2
-
-        # Italic: further out, but kept in the cell once slanted. The slant
-        # (see generate_font.skew_path) shifts the top of the dot by `shift`.
-        pivot = (dc.window_ascent + dc.window_descent) / 2
-        shift = (top - pivot) * math.tan(math.radians(dc.italic_angle))
-        limit = dc.window_width - dc.min_margin_lowercase - shift - w / 2
-        return min(x2 + self.italic_gap * dc.stroke_x + w / 2, limit)
-
+            return b.x2 - w / 2
+        else:
+            return b.x2 + 0.75 * w
 
 class UppercaseEDotBelowGlyph(ComposedGlyph):
     name = "uppercase_edotbelow"
@@ -262,6 +249,12 @@ class LowercaseRDotBelowGlyph(ComposedGlyph):
     base_glyph_class = LowercaseRGlyph
     accent_class = DotBelow
     accent_y = 0
+    accent_x_anchor = "x1"
+    # The stem of the alternates is not at x1
+    alternate_attrs = {
+        "lowercase_r_2": {"accent_x_anchor": "stem"},
+        "lowercase_r_3": {"accent_x_anchor": "stem"},
+    }
 
 
 class LowercaseTDotBelowGlyph(ComposedGlyph):
@@ -278,6 +271,7 @@ class UppercaseRDotBelowGlyph(ComposedGlyph):
     base_glyph_class = UppercaseRGlyph
     accent_class = DotBelow
     accent_y = 0
+    accent_x_offset = 0
 
 
 class UppercaseTDotBelowGlyph(ComposedGlyph):

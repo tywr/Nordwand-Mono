@@ -11,8 +11,8 @@ class LeftParenthesisGlyph(RightParenthesisGlyph):
         b = dc.body_bounds(
             offset=self.offset, height="x_height", width_ratio=self.width_ratio
         )
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, dc.stroke_y
-        o = self.offset + b.width / 2 - sx
+        sx, sy = self.weighted(dc, "stroke_x_ratio") * dc.stroke_x, dc.stroke_y
+        o = dc.weighted(self.offset) + b.width / 2 - sx
         ymid = dc.parenthesis
         draw_loop(
             pen,

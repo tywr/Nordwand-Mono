@@ -10,15 +10,20 @@ class LowercaseR2Glyph(Glyph):
     regular_only = True
     alternative_character_comment = "Only applies in regular font"
     stroke_y_ratio = 1.12
-    offset = 8
-    loop_y_ratio = 0.75
+    stroke_x_ratio = 0.96
+    offset = 19
+    loop_y_ratio = 1.3
     loop_x_ratio = 1
     hx_ratio = 1.00
     hy_ratio = 1.00
     taper = 0.65
-    width_ratio = 1.05
-    rl_ratio = 0.38
-    serif_length = 0.9
+    width_ratio = 1.11
+    rl_ratio = 0.395
+    serif_length = 0.81
+
+    def stem_center(self, dc):
+        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
+        return b.x1 + self.rl_ratio * b.width
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -26,7 +31,7 @@ class LowercaseR2Glyph(Glyph):
             width_ratio=self.width_ratio,
             overshoot_top=True,
         )
-        sx, sy = dc.stroke_x, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         stx = sx * min(1, dc.taper * self.taper)
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         ys = b.y2 - self.loop_y_ratio * b.height
@@ -37,7 +42,7 @@ class LowercaseR2Glyph(Glyph):
         draw_loop(
             pen,
             stx,
-            sy,
+            sx,
             x1,
             ys,
             x2,
@@ -47,7 +52,7 @@ class LowercaseR2Glyph(Glyph):
             quarter="top-left",
         )
         # Top part
-        draw_rect(pen, (x1 + x2) / 2, b.y2 - sy, b.x2, b.y2)
+        draw_rect(pen, (x1 + x2) / 2, b.y2 - sx, b.x2, b.y2)
 
         # Left stem
         draw_rect(pen, xmid - sx / 2, 0, xmid + sx / 2, dc.x_height)

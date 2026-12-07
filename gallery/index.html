@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordwand Mono Gallery</title>
+<style>
+:root {
+  --bg: #121212;
+  --fg: #cccccc;
+  --fg-bright: #eeeeee;
+  --fg-muted: #606060;
+  --border: #262626;
+  --accent: #abeaff;
+  --outline: #d7af87;
+  --hover: #1c1c1c;
+  --metric: #242424;
+  --metric-baseline: #3a3a3a;
+  --bearing: #555555;
+  --pad: 1.5rem;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --fg: #333333;
+  --fg-bright: #000000;
+  --fg-muted: #999999;
+  --border: #e4e4e4;
+  --accent: #0a84c2;
+  --outline: #af875f;
+  --hover: #f2f2f2;
+  --metric: #e8e8e8;
+  --metric-baseline: #c4c4c4;
+  --bearing: #aaaaaa;
+  color-scheme: light;
+}
+@font-face { font-family: "Nordwand Mono"; src: url("/fonts/otf/NordwandMono-Regular.otf") format("opentype"); }
+
+body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.4 "Nordwand Mono", ui-monospace, monospace; }
+main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.viewer { position: sticky; top: 0; height: 100vh; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem var(--pad); border-bottom: 1px solid var(--border); }
+.toolbar a { color: var(--fg-muted); text-decoration: none; }
+.toolbar a:hover { color: var(--fg-bright); }
+.toolbar label { display: inline-flex; align-items: center; gap: .4rem; }
+.toolbar select, .toolbar input[type="text"], .toolbar input[type="number"] { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: .15rem .3rem; }
+.meta { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding: .75rem var(--pad); border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.meta .name { color: var(--fg-bright); }
+.meta .ref { color: var(--outline); }
+.meta span:empty { display: none; }
+.stage { position: relative; flex: 1; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr)); gap: 1px; align-content: start; }
+.grid button { position: relative; aspect-ratio: 1; padding: 0; border: 0; box-shadow: 0 0 0 1px var(--border); background: var(--bg); color: var(--fg); cursor: pointer; }
+.grid button svg { width: 100%; height: 100%; fill: currentColor; }
+.grid button:hover { color: var(--fg-bright); background: var(--hover); }
+.grid button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.grid button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.grid .separator { grid-column: 1 / -1; padding: 2rem 1rem .75rem; box-shadow: 0 0 0 1px var(--border); font-size: .8rem; letter-spacing: .12em; color: var(--fg-muted); }
+.error { padding: var(--pad); color: #e74c3c; }
+
+@media (width < 48rem) {
+  main { grid-template-columns: 1fr; }
+  .viewer { height: 60vh; z-index: 1; background: var(--bg); border-right: 0; border-bottom: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="viewer">
+    <form class="toolbar">
+      <a href="/">← Nordwand Mono</a>
+      <label>Weight <select name="weight"></select></label>
+      <label>Italic <input type="checkbox" name="italic"></label>
+      <label>Context <select name="context">
+        <option value="">none</option>
+        <option value="repeat">repeat</option><option>nn</option><option>oo</option><option>HH</option><option>OO</option><option>MM</option><option>00</option><option>нн</option><option>ηη</option>
+      </select></label>
+      <label>Compare <input type="text" name="ref" list="fonts" placeholder="font family" size="12"></label>
+      <datalist id="fonts">
+        <option value="JetBrains Mono"><option value="SF Mono"><option value="Menlo"><option value="Berkeley Mono">
+      </datalist>
+      <label>Match x-height <input type="checkbox" name="match"></label>
+      <label>Side bearings <input type="checkbox" name="bearings" checked></label>
+      <label>Vertical flip <input type="checkbox" name="flip"></label>
+      <label>Light background <input type="checkbox" name="light"></label>
+      <!-- Zoom on the fitted size; context opacity -->
+      <label>Size <input type="range" name="zoom" min="25" max="300" value="100"></label>
+      <label>Context contrast <input type="range" name="contrast" min="0" max="100" value="35"></label>
+      <label>Ink <input type="range" name="ink" min="20" max="100" value="100"></label>
+      <!-- Preview only: shifts the glyph in its cell, in font units, to try
+           an `offset` before setting it in the glyph -->
+      <label>Offset <input type="range" name="offset" min="-100" max="100" value="0"><output class="offset">0</output></label>
+      <!-- Taken off the displayed glyph widths; 85 is the config stroke_x -->
+      <label>stroke_x <input type="number" name="stroke" value="85" step="1" style="width: 5ch"></label>
+    </form>
+    <div class="meta"><span class="name"></span><span class="mono"></span><span class="ref"></span></div>
+    <div class="stage"><canvas></canvas></div>
+  </div>
+  <div class="grid"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script>
+{
+  // Served from the repo root by `make lab`, which rebuilds the OTF fonts
+  // whenever a source is saved
+  const STYLES = [[100, 'Thin'], [200, 'ExtraLight'], [300, 'Light'], [375, 'Book'], [400, 'Regular'], [450, 'Retina'], [500, 'Medium'], [600, 'SemiBold'], [700, 'Bold']];
+  // A new URL on every load, and on each rebuild the server announces
+  let version = Date.now();
+  const form = document.querySelector('form');
+  const grid = document.querySelector('.grid');
+  const canvas = document.querySelector('canvas');
+  const css = getComputedStyle(document.documentElement);
+  const color = name => css.getPropertyValue(name).trim();
+  for (const [weight, name] of STYLES) form.weight.add(new Option(name, weight, false, weight === 400));
+
+  // Settings and the selected glyph live in the URL, so a reload keeps them
+  const params = new URLSearchParams(location.search);
+  for (const el of form.elements) {
+    if (!el.name || !params.has(el.name)) continue;
+    if (el.type === 'checkbox') el.checked = params.get(el.name) === '1';
+    else el.value = params.get(el.name);
+  }
+  let current = params.get('glyph') || 'lowercase_a';
+  const theme = () => { document.documentElement.dataset.theme = form.light.checked ? 'light' : 'dark'; };
+  theme();
+  const save = () => {
+    const state = new URLSearchParams();
+    for (const el of form.elements) {
+      if (el.name) state.set(el.name, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value);
+    }
+    state.set('glyph', current);
+    history.replaceState(null, '', `?${state}`);
+  };
+
+  const fonts = {};
+  const loadFont = (weight, italic) => {
+    const name = STYLES.find(([w]) => w === +weight)[1];
+    // NordwandMono-Italic is the regular italic, the others NordwandMono-BoldItalic
+    const file = italic ? (name === 'Regular' ? 'Italic' : `${name}Italic`) : name;
+    const url = `/fonts/otf/NordwandMono-${file}.otf?v=${version}`;
+    return fonts[url] ??= fetch(url).then(r => {
+      if (!r.ok) throw new Error(`${r.status} on ${url}: run make build-otf`);
+      return r.arrayBuffer();
+    }).then(opentype.parse);
+  };
+
+  let font, glyphs, cells;
+  // Encoded glyphs by code point, then the unencoded ones (alternates,
+  // ligatures) by name
+  const sorted = f => {
+    const all = Array.from({ length: f.glyphs.length }, (_, i) => f.glyphs.get(i)).filter(g => g.name !== '.notdef');
+    const encoded = all.filter(g => g.unicode !== undefined).sort((a, b) => a.unicode - b.unicode);
+    const other = all.filter(g => g.unicode === undefined).sort((a, b) => a.name.localeCompare(b.name));
+    return [encoded, other];
+  };
+
+  // The character the compared font draws for a glyph: its own, else the one
+  // of the glyph it is an alternate of (lowercase_g_2)
+  const charOf = g => {
+    if (g.unicode !== undefined) return String.fromCodePoint(g.unicode);
+    const base = glyphs.find(b => b.name === g.name.replace(/_\d+$/, ''));
+    return base?.unicode !== undefined ? String.fromCodePoint(base.unicode) : '';
+  };
+
+  function fillGrid() {
+    const [encoded, other] = sorted(font);
+    glyphs = [...encoded, ...other];
+    const { usWinAscent: top, usWinDescent: bottom } = font.tables.os2;
+    cells = glyphs.map(g => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.title = g.name + (g.unicode !== undefined ? ` U+${g.unicode.toString(16).toUpperCase().padStart(4, '0')}` : '');
+      b.dataset.name = g.name;
+      // Each glyph centered on its advance, in a cell of the font's full
+      // height, or wider for the ligatures spanning several cells
+      const height = Math.max(top + bottom, g.advanceWidth);
+      const path = g.getPath(0, 0, font.unitsPerEm).toPathData(1);
+      b.innerHTML = `<svg viewBox="${g.advanceWidth / 2 - height / 2} ${-top - 150 - (height - top - bottom) / 2} ${height} ${height + 300}"><path d="${path}"/></svg>`;
+      return b;
+    });
+    grid.replaceChildren(...cells);
+    if (other.length) {
+      const separator = document.createElement('div');
+      separator.className = 'separator';
+      separator.textContent = 'UNENCODED — alternates and ligatures';
+      cells[encoded.length].before(separator);
+    }
+  }
+
+  // Each glyph's `offset` in the sources at this weight, from serve.py: the
+  // font has none
+  let offsets = {};
+  async function load(rebuilt) {
+    const sources = fetch(`/offsets.json?italic=${+form.italic.checked}&weight=${form.weight.value}&v=${version}`)
+      .then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    try {
+      font = await loadFont(form.weight.value, form.italic.checked);
+      const [before, after] = [offsets[current], (offsets = await sources)[current]];
+      // The offset moved into the code: the slider gives it up, the glyph
+      // stays where it was previewed
+      if (rebuilt && before !== undefined && after !== undefined) form.offset.value -= after - before;
+    } catch (e) {
+      grid.innerHTML = `<p class="error">${e.message}</p>`;
+      return;
+    }
+    fillGrid();
+    select(Math.max(0, glyphs.findIndex(g => g.name === current)));
+  }
+
+  function select(i, focus) {
+    cells.find(b => b.getAttribute('aria-pressed') === 'true')?.setAttribute('aria-pressed', 'false');
+    // The offset previews one glyph: back to 0 on another
+    if (glyphs[i].name !== current) form.offset.value = 0;
+    current = glyphs[i].name;
+    cells[i].setAttribute('aria-pressed', 'true');
+    if (focus) cells[i].focus();
+    save();
+    draw();
+  }
+
+  async function draw() {
+    if (!font) return;
+    const g = glyphs.find(g => g.name === current);
+    const { width: w, height: h } = canvas.getBoundingClientRect();
+    const dpr = devicePixelRatio || 1;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const os2 = font.tables.os2;
+    const upm = font.unitsPerEm;
+
+    // The run: the glyph between two context glyphs on each side, or two
+    // copies of itself for its bearings against its own
+    const ch = charOf(g);
+    const repeat = form.context.value === 'repeat';
+    const context = repeat ? ch.repeat(2) : form.context.value;
+    const side = repeat ? [g, g] : [...context].map(c => font.charToGlyph(c));
+    const run = [...side, g, ...side];
+    const xs = [0];
+    for (let i = 1; i < run.length; i++) xs.push(xs[i - 1] + run[i - 1].advanceWidth);
+    const total = xs.at(-1) + run.at(-1).advanceWidth;
+    const at = side.length;
+
+    // The compared font, measured at 1000px = 1000 units
+    const ref = form.ref.value.trim();
+    const refText = context + ch + context;
+    let k = 1, refTotal = 0;
+    const refFont = size => `${form.italic.checked ? 'italic ' : ''}${form.weight.value} ${size}px "${ref}"`;
+    // measureText of `c` in the font set, its ink measured exactly: the
+    // browser rounds actualBoundingBox to whole pixels. Drawn at a 500px em
+    // and scanned, so to 2 units
+    const refMeasure = c => {
+      const size = parseFloat(ctx.font.match(/([\d.]+)px/)[1]);
+      const S = 500 / size, x0 = 500, y0 = 700, W = 1500, H = 1000;
+      const oc = Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d', { willReadFrequently: true });
+      oc.font = ctx.font;
+      oc.setTransform(S, 0, 0, S, x0, y0);
+      oc.fillText(c, 0, 0);
+      const { data } = oc.getImageData(0, 0, W, H);
+      let x1 = W, x2 = 0, y1 = H;
+      for (let i = 3; i < data.length; i += 4) {
+        if (!data[i]) continue;
+        const x = (i >> 2) % W, y = (i >> 2) / W | 0;
+        if (x < x1) x1 = x;
+        if (x >= x2) x2 = x + 1;
+        if (y < y1) y1 = y;
+      }
+      const ink = x2 > x1;
+      return {
+        width: ctx.measureText(c).width,
+        actualBoundingBoxLeft: ink ? (x0 - x1) / S : 0,
+        actualBoundingBoxRight: ink ? (x2 - x0) / S : 0,
+        actualBoundingBoxAscent: ink ? (y0 - y1) / S : 0,
+      };
+    };
+    if (ref && ch) {
+      await document.fonts.load(refFont(1000), refText).catch(() => {});
+      ctx.font = refFont(1000);
+      if (form.match.checked) k = os2.sxHeight / refMeasure('x').actualBoundingBoxAscent;
+      refTotal = ctx.measureText(refText).width * k;
+    }
+
+    const gutter = Math.min(120, w * .25);
+    const top = os2.usWinAscent, bottom = -os2.usWinDescent;
+    const s = Math.min(h * .85 / (top - bottom), (w - gutter) * .85 / Math.max(total, refTotal)) * form.zoom.value / 100;
+    const baseline = h / 2 + (top + bottom) / 2 * s;
+    const center = gutter + (w - gutter) / 2;
+    const left = center - total * s / 2;
+    const line = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+    const vline = x => line(Math.round(x) + .5, 0, Math.round(x) + .5, h);
+    // Glyphs upside down, around the middle of the x-height, to judge the
+    // shapes without reading the letters
+    const flipped = paint => {
+      ctx.save();
+      if (form.flip.checked) {
+        ctx.translate(0, 2 * (baseline - os2.sxHeight / 2 * s));
+        ctx.scale(1, -1);
+      }
+      paint();
+      ctx.restore();
+    };
+    ctx.lineWidth = 1;
+
+    // Metrics, from OS/2; the cell is the win (= hhea) ascent/descent, the
+    // line terminals give each row
+    ctx.font = '11px "Nordwand Mono"';
+    for (const [label, v] of [['CELL TOP', top], ['ASCENT', os2.sTypoAscender], ['CAP', os2.sCapHeight], ['X-HEIGHT', os2.sxHeight], ['BASELINE', 0], ['DESCENT', os2.sTypoDescender], ['CELL BOTTOM', bottom]]) {
+      const y = Math.round(baseline - v * s) + .5;
+      ctx.strokeStyle = v === 0 ? color('--metric-baseline') : color('--metric');
+      line(0, y, w, y);
+      ctx.fillStyle = v === 0 ? color('--accent') : color('--fg-muted');
+      ctx.fillText(`${label} ${v}`, 10, y - 5);
+    }
+
+    // The compared font behind, its run centered on the Nordwand one
+    const refLeft = center - refTotal * s / 2;
+    const refScale = () => { ctx.font = refFont(1000); return s * k; };
+    if (refTotal) {
+      const f = refScale();
+      ctx.globalAlpha = .3;
+      ctx.fillStyle = color('--accent');
+      flipped(() => { ctx.translate(refLeft, baseline); ctx.scale(f, f); ctx.fillText(refText, 0, 0); });
+      ctx.globalAlpha = 1;
+    }
+
+    // Nordwand Mono, the inspected glyph brighter than its context
+    const offset = +form.offset.value;
+    document.querySelector('output.offset').textContent = offset;
+    run.forEach((r, i) => {
+      const path = r.getPath(left + (xs[i] + (r === g ? offset : 0)) * s, baseline, upm * s);
+      path.fill = color('--fg-bright');
+      ctx.globalAlpha = form.ink.value / 100 * (i === at ? 1 : form.contrast.value / 100);
+      flipped(() => path.draw(ctx));
+      ctx.globalAlpha = 1;
+    });
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = color('--bearing');
+    if (form.bearings.checked) {
+      vline(left + xs[at] * s);
+      vline(left + (xs[at] + g.advanceWidth) * s);
+    }
+
+    // The compared font again, outlined over Nordwand, with its advance
+    if (refTotal) {
+      const f = refScale();
+      const prefix = ctx.measureText(context).width * f;
+      const advance = ctx.measureText(ch).width * f;
+      ctx.strokeStyle = color('--outline');
+      if (form.bearings.checked) {
+        vline(refLeft + prefix);
+        vline(refLeft + prefix + advance);
+      }
+      ctx.setLineDash([]);
+      // Outside the ink only: a 2px stroke less the fill, so a matching
+      // Nordwand glyph fits flush inside it on every side
+      const oc = Object.assign(document.createElement('canvas'), { width: canvas.width, height: canvas.height }).getContext('2d');
+      oc.setTransform(ctx.getTransform());
+      Object.assign(oc, { font: ctx.font, strokeStyle: ctx.strokeStyle });
+      if (form.flip.checked) {
+        oc.translate(0, 2 * (baseline - os2.sxHeight / 2 * s));
+        oc.scale(1, -1);
+      }
+      oc.translate(refLeft, baseline);
+      oc.scale(f, f);
+      oc.lineWidth = 2 / f;
+      oc.strokeText(refText, 0, 0);
+      oc.globalCompositeOperation = 'destination-out';
+      oc.fillText(refText, 0, 0);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(oc.canvas, 0, 0);
+      ctx.restore();
+    }
+    ctx.setLineDash([]);
+
+    // Advance and side bearings, in font units
+    const bb = g.getBoundingBox();
+    const empty = bb.x1 === bb.x2;
+    const stroke = +form.stroke.value || 0;
+    // Exact values, to 2 decimals without trailing zeros
+    const num = v => +v.toFixed(2);
+    document.querySelector('.meta .name').textContent = g.name;
+    const code = offsets[g.name];
+    document.querySelector('.meta .mono').textContent = `advance ${num(g.advanceWidth)}`
+      + ` · offset ${code ?? '?'} + ${offset}` + (code === undefined ? '' : ` = ${num(code + offset)}`)
+      + (empty ? '' : ` · width − stroke_x ${num(bb.x2 - bb.x1 - stroke)} · LSB ${num(bb.x1 + offset)} · RSB ${num(g.advanceWidth - bb.x2 - offset)}`);
+    let refMeta = '';
+    if (refTotal) {
+      ctx.font = refFont(1000);
+      const m = refMeasure(ch);
+      const u = v => num(v * k);
+      refMeta = `${ref}${k !== 1 ? ` ×${k.toFixed(3)}` : ''}: advance ${u(m.width)}`
+        + (m.actualBoundingBoxRight + m.actualBoundingBoxLeft > 0
+          ? ` · width − stroke_x ${num(u(m.actualBoundingBoxLeft + m.actualBoundingBoxRight) - stroke)} · LSB ${u(-m.actualBoundingBoxLeft)} · RSB ${u(m.width - m.actualBoundingBoxRight)}` : '');
+    }
+    document.querySelector('.meta .ref').textContent = refMeta;
+  }
+
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) select(cells.indexOf(b));
+  });
+  grid.addEventListener('keydown', e => {
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const i = glyphs.findIndex(g => g.name === current);
+    select(Math.min(cells.length - 1, Math.max(0, i + step)), true);
+  });
+  form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', e => {
+    if (e.target.name === 'light') theme();
+    save();
+    if (['weight', 'italic'].includes(e.target.name)) load();
+    else draw();
+  });
+  new ResizeObserver(draw).observe(canvas);
+  // The server announces each rebuild: the new font in place, the glyph kept
+  new EventSource('/events').onmessage = () => { version = Date.now(); load(true); };
+  load();
+}
+</script>
+</body>
+</html>

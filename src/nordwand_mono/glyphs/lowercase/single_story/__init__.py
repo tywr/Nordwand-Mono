@@ -5,11 +5,11 @@ from nordwand_mono.glyphs import Glyph
 class SingleStoryLowercaseGlyph(Glyph, ABC):
     """Define common class variables for single-story lowercase glyphs"""
 
-    taper = 0.8
+    taper = 0.65
     width_ratio = 1.01
 
-    bowl_stroke_x_ratio = 1.01
-    bowl_stroke_y_ratio = 1.00
+    bowl_stroke_x_ratio = 1.0
+    bowl_stroke_y_ratio = 1.02
 
     hx_ratio = 1
     hy_ratio = 1

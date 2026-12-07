@@ -9,15 +9,16 @@ class UppercaseAGlyph(DiagonalUppercaseGlyph):
     name = "uppercase_a"
     unicode = "0x41"
     offset = 0
-    bar_height = 0.38
-    stroke_x_ratio = 1.02
+    bar_height = {100: 0.373, 400: 0.39, 700: 0.406}
+    stroke_y_ratio = 0.97
 
     def draw_branches(self, pen, dc, b):
         """Both branches meeting at the apex, with the crotch cut below it.
         Returns the overlap at the apex and the branches' horizontal width."""
-        s = self.branch_stroke_ratio * dc.stroke_x
+        sx, sy = self.get_strokes(dc)
+        s = self.branch_stroke_ratio * sx
         ov = self.overlap * s
-        ush = self.section_height * dc.stroke_y
+        ush = self.section_height * sy
 
         glyph = ufoLib2.objects.Glyph()
         gpen = glyph.getPen()
@@ -41,8 +42,8 @@ class UppercaseAGlyph(DiagonalUppercaseGlyph):
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sy = dc.stroke_y * self.stroke_y_ratio
-        hb = self.bar_height * b.height - self.extra_cut(dc)
+        sx, sy = self.get_strokes(dc)
+        hb = self.weighted(dc, "bar_height") * b.height
         ov, delta = self.draw_branches(pen, dc, b)
 
         # Crossbar: ends follow the branch centerlines, so it always

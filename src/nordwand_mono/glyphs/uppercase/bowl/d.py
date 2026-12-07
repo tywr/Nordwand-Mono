@@ -7,11 +7,14 @@ class UppercaseDGlyph(BowlUppercaseGlyph):
     name = "uppercase_d"
     unicode = "0x44"
     arch_start = 0.4
-    offset = 7
+    offset = 5
+    accent_x_offset = -40
+    width_ratio = 1.04
+    offset = 10
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         xc = b.x1 + self.arch_start * b.width
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         w = 2 * (b.x2 - xc)

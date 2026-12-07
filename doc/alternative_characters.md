@@ -4,9 +4,11 @@
 
 | Feature | Character | Code point | Default | Alternative | Alternative glyph | Comment |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cv01=1` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_slashed](alternative_characters/zero_slashed.png) | `zero_slashed` |  |
-| `cv01=2` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_hexagon](alternative_characters/zero_hexagon.png) | `zero_hexagon` | Berkeley Mono zero style |
-| `cv02=1` | `a` | `U+0061` | ![lowercase_a_2](alternative_characters/lowercase_a_2.png) | ![lowercase_a_3](alternative_characters/lowercase_a_3.png) | `lowercase_a_3` | Only for italic |
+| `cv01=1` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_slashed](alternative_characters/zero_slashed.png) | `zero_slashed` | Berkeley Mono zero style |
+| `cv01=2` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_round](alternative_characters/zero_round.png) | `zero_round` |  |
+| `cv01=3` | `0` | `U+0030` | ![zero](alternative_characters/zero.png) | ![zero_round_slashed](alternative_characters/zero_round_slashed.png) | `zero_round_slashed` |  |
+| `cv02=1` | `a` | `U+0061` | ![lowercase_a_2](alternative_characters/lowercase_a_2.png) | ![lowercase_a_3](alternative_characters/lowercase_a_3.png) | `lowercase_a_3` | Only applies in italic |
+| `cv02=2` | `a` | `U+0061` | ![lowercase_a](alternative_characters/lowercase_a.png) | ![lowercase_a_4](alternative_characters/lowercase_a_4.png) | `lowercase_a_4` | Only applies in regular |
 | `cv03=1` | `l` | `U+006C` | ![lowercase_l](alternative_characters/lowercase_l.png) | ![lowercase_l_2](alternative_characters/lowercase_l_2.png) | `lowercase_l_2` | Only applies in regular font |
 | `cv03=2` | `l` | `U+006C` | ![lowercase_l](alternative_characters/lowercase_l.png) | ![lowercase_l_3](alternative_characters/lowercase_l_3.png) | `lowercase_l_3` | Applies to both regular and italic fonts |
 | `cv04=1` | `g` | `U+0067` | ![lowercase_g](alternative_characters/lowercase_g.png) | ![lowercase_g_2](alternative_characters/lowercase_g_2.png) | `lowercase_g_2` | Only applies in regular font |
@@ -16,16 +18,19 @@
 | `cv06=2` | `r` | `U+0072` | ![lowercase_r](alternative_characters/lowercase_r.png) | ![lowercase_r_3](alternative_characters/lowercase_r_3.png) | `lowercase_r_3` |  |
 | `cv07=1` | `w` | `U+0077` | ![lowercase_w](alternative_characters/lowercase_w.png) | ![lowercase_w_3](alternative_characters/lowercase_w_3.png) | `lowercase_w_3` |  |
 | `cv07=1` | `W` | `U+0057` | ![uppercase_w](alternative_characters/uppercase_w.png) | ![uppercase_w_2](alternative_characters/uppercase_w_2.png) | `uppercase_w_2` |  |
+| `cv08=1` | `ı` | `U+0131` | ![lowercase_dotlessi](alternative_characters/lowercase_dotlessi.png) | ![lowercase_dotlessi_2](alternative_characters/lowercase_dotlessi_2.png) | `lowercase_dotlessi_2` | Only applies in regular font, the italic has it by default |
+| `cv08=1` | `i` | `U+0069` | ![lowercase_i](alternative_characters/lowercase_i.png) | ![lowercase_i_2](alternative_characters/lowercase_i_2.png) | `lowercase_i_2` | Only applies in regular font, the italic has it by default |
 | `cv11=1` | `f` | `U+0066` | ![lowercase_f](alternative_characters/lowercase_f.png) | ![lowercase_f_5](alternative_characters/lowercase_f_5.png) | `lowercase_f_5` | Only applies in regular font |
 | `cv12=1` | `m` | `U+006D` | ![lowercase_m](alternative_characters/lowercase_m.png) | ![lowercase_m_2](alternative_characters/lowercase_m_2.png) | `lowercase_m_2` |  |
 | `cv18=1` | `7` | `U+0037` | ![seven](alternative_characters/seven.png) | ![seven_barred](alternative_characters/seven_barred.png) | `seven_barred` | Continental seven with a crossbar |
 | `cv19=1` | `3` | `U+0033` | ![three](alternative_characters/three.png) | ![three_2](alternative_characters/three_2.png) | `three_2` |  |
 | `cv20=1` | `ß` | `U+00DF` | ![lowercase_sharp_s](alternative_characters/lowercase_sharp_s.png) | ![sharp_s_2](alternative_characters/sharp_s_2.png) | `sharp_s_2` |  |
+| `cv30=1` | `#` | `U+0023` | ![number_sign](alternative_characters/number_sign.png) | ![number_sign_slanted](alternative_characters/number_sign_slanted.png) | `number_sign_slanted` | Number sign with slanted bars |
 | `ss01=1` | `f` | `U+0066` | ![lowercase_f](alternative_characters/lowercase_f.png) | ![lowercase_f_5](alternative_characters/lowercase_f_5.png) | `lowercase_f_5` | Only applies in regular font |
 | `ss01=1` | `l` | `U+006C` | ![lowercase_l](alternative_characters/lowercase_l.png) | ![lowercase_l_2](alternative_characters/lowercase_l_2.png) | `lowercase_l_2` | Only applies in regular font |
 | `ss01=1` | `m` | `U+006D` | ![lowercase_m](alternative_characters/lowercase_m.png) | ![lowercase_m_2](alternative_characters/lowercase_m_2.png) | `lowercase_m_2` |  |
 | `ss01=1` | `r` | `U+0072` | ![lowercase_r](alternative_characters/lowercase_r.png) | ![lowercase_r_2](alternative_characters/lowercase_r_2.png) | `lowercase_r_2` | Only applies in regular font |
-| `ss03=1` | `>` | `U+003E` | ![greater_than_sign](alternative_characters/greater_than_sign.png) | ![greater_than_sign_2](alternative_characters/greater_than_sign_2.png) | `greater_than_sign_2` | Also changes the `->` and `=>` arrows |
+| `ss03=1` | `>` | `U+003E` | ![greater_than_sign](alternative_characters/greater_than_sign.png) | ![greater_than_sign_2](alternative_characters/greater_than_sign_2.png) | `greater_than_sign_2` | Also changes the arrow ligatures |
 | `ss03=1` | `<` | `U+003C` | ![less_than_sign](alternative_characters/less_than_sign.png) | ![less_than_sign_2](alternative_characters/less_than_sign_2.png) | `less_than_sign_2` |  |
 | `ss20=1` | `f` | `U+0066` | ![lowercase_f](alternative_characters/lowercase_f.png) | ![lowercase_f_3](alternative_characters/lowercase_f_3.png) | `lowercase_f_3` |  |
 | `ss20=1` | `f` | `U+0066` | ![lowercase_f_2](alternative_characters/lowercase_f_2.png) | ![lowercase_f_4](alternative_characters/lowercase_f_4.png) | `lowercase_f_4` |  |

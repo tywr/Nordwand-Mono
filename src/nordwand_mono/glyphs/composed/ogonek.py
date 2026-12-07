@@ -157,11 +157,11 @@ class LowercaseOOgonekGlyph(OgonekComposedGlyph):
     name = "lowercase_oogonek"
     unicode = "0x1EB"
     base_glyph_class = LowercaseOGlyph
-    ogonek_x = 0.72
+    ogonek_x = 0.70
 
 
 class UppercaseOOgonekGlyph(OgonekComposedGlyph):
     name = "uppercase_oogonek"
     unicode = "0x1EA"
     base_glyph_class = UppercaseOGlyph
-    ogonek_x = 0.75
+    ogonek_x = 0.72

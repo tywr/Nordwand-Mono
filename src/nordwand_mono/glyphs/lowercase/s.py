@@ -1,8 +1,6 @@
-import ufoLib2
-from booleanOperations.booleanGlyph import BooleanGlyph
 from nordwand_mono.glyphs import Glyph
 from nordwand_mono.draw.corner import draw_corner
-from nordwand_mono.draw.rect import draw_rect
+from nordwand_mono.draw.polygon import draw_polygon
 
 
 class LowercaseSGlyph(Glyph):
@@ -10,28 +8,31 @@ class LowercaseSGlyph(Glyph):
     unicode = "0x73"
     offset = 0
     width_ratio = 0.95
-    stroke_x_ratio = 1.01
-    stroke_y_ratio = 1.00
-    hx_ratio = 1.1
+    hx_ratio = 1
     hy_ratio = 1
     mid_height = 0.508
     opening1 = 0.265
     opening2 = 0.74
-    thinning = 1
+    thinning = 0.85
     left_offset = 0.04
     right_offset = 0.03
-    curve_thinning = 0.018
-    curve_ratio = 2.2
+    curve_thinning = {100: 0.014, 400: 0.022, 700: 0.029}
+    curve_ratio = {400: 2.2, 700: 2.316}
+    stroke_x_ratio = 1
+    stroke_y_ratio = {400: 1, 700: 0.904}
+    ending_hx_ratio = 1.15
+    extra_cut_ratio = 0.2
+    bottom_ending = True
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             width_ratio=self.width_ratio,
             offset=self.offset,
-            overshoot_bottom=True,
+            overshoot_bottom=self.bottom_ending,
             overshoot_top=True,
         )
         ec = self.extra_cut(dc)
-        sx, sy = self.stroke_x_ratio * dc.stroke_x, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         yc1 = b.y1 + b.height * self.opening1 + ec
         yc2 = b.y1 + b.height * self.opening2 - ec
@@ -41,8 +42,8 @@ class LowercaseSGlyph(Glyph):
         hxt = (1 - self.left_offset - self.right_offset) * hx
         ym1 = (b.y2 + ymid - sy / 2) / 2
         ym2 = (b.y1 + ymid + sy / 2) / 2
-        th = self.curve_thinning * b.height
-        r = self.curve_ratio
+        th = self.weighted(dc, "curve_thinning") * b.height
+        r = self.weighted(dc, "curve_ratio")
 
         thx, thy, tihx, tihy = draw_corner(
             pen,
@@ -81,38 +82,39 @@ class LowercaseSGlyph(Glyph):
         )
         pen.closePath()
 
-        glyph = ufoLib2.objects.Glyph()
+        # Endings, from the openings to the middle of the top and bottom
         draw_corner(
-            glyph.getPen(),
-            sx * self.thinning,
+            pen,
+            self.get_thinned_stroke(dc),
             sy,
             x2,
-            (b.y2 + ymid - sy / 2) / 2,
+            yc2,
             b.xmid,
             b.y2,
-            hxt,
-            hy * (1 - self.mid_height),
+            hxt * self.ending_hx_ratio,
+            hy * (b.y2 - yc2) / b.height,
             orientation="top-left",
         )
+        if not self.bottom_ending:
+            draw_polygon(
+                pen,
+                [
+                    (b.x1, 0),
+                    (b.xmid, b.y1),
+                    (b.xmid, b.y1 + sy),
+                    (b.x1, dc.stroke_y),
+                ],
+            )
+            return
         draw_corner(
-            glyph.getPen(),
-            sx * self.thinning,
+            pen,
+            self.get_thinned_stroke(dc),
             sy,
             b.x1,
-            ym2,
+            yc1,
             b.xmid,
             b.y1,
-            hx,
-            hy * self.mid_height,
+            hx * self.ending_hx_ratio,
+            hy * (yc1 - b.y1) / b.height,
             orientation="bottom-right",
         )
-        cut_glyph = ufoLib2.objects.Glyph()
-        draw_rect(
-            cut_glyph.getPen(),
-            b.x1 - 10,
-            yc1,
-            b.x2 + 10,
-            yc2,
-        )
-        res = BooleanGlyph(glyph).difference(BooleanGlyph(cut_glyph))
-        res.draw(pen)

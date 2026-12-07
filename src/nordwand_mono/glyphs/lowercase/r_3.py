@@ -7,21 +7,26 @@ class LowercaseR3Glyph(Glyph):
     name = "lowercase_r_3"
     unicode = "0x72"
     font_feature = {"cv06": 2}
-    offset = 40
-    loop_y_ratio = 0.75
+    offset = 54
+    loop_y_ratio = 1.2
     loop_x_ratio = 1
-    stroke_y_ratio = 1.12
     hx_ratio = 1.00
     hy_ratio = 1.00
     taper = 0.65
-    width_ratio = 0.74
+    width_ratio = 0.76
+    stroke_y_ratio = 1.15
+
+    def stem_center(self, dc):
+        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio)
+        sx, _ = self.get_strokes(dc)
+        return b.x1 + sx / 2
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset,
             width_ratio=self.width_ratio,
         )
-        sx, sy = dc.stroke_x, dc.stroke_y * self.stroke_y_ratio
+        sx, sy = self.get_strokes(dc)
         stx = sx * min(1, dc.taper * self.taper)
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         ys = b.y2 - self.loop_y_ratio * b.height
@@ -43,4 +48,4 @@ class LowercaseR3Glyph(Glyph):
         draw_rect(pen, (x1 + x2) / 2, b.y2 - sy, b.x2, b.y2)
 
         # Left stem
-        draw_rect(pen, b.x1, 0, b.x1 + dc.stroke_x, dc.x_height)
+        draw_rect(pen, b.x1, 0, b.x1 + sx, dc.x_height)

@@ -22,8 +22,8 @@ class GreekLowercaseThetaGlyph(Glyph):
         )
         draw_loop(
             pen,
-            dc.stroke_x * self.stroke_x_ratio,
-            dc.stroke_y * self.stroke_y_ratio,
+            dc.stroke_x * self.weighted(dc, "stroke_x_ratio"),
+            dc.stroke_y * self.weighted(dc, "stroke_y_ratio"),
             b.x1,
             b.y1,
             b.x2,
