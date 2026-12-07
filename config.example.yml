@@ -18,7 +18,7 @@ window_descent: -300
 window_width: 600
 
 # --- Vertical metrics -------------------------------------------------------
-ascent: 750
+ascent: 740
 descent: -200
 cap: 710
 x_height: 540
