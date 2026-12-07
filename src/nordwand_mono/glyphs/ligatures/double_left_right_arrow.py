@@ -11,7 +11,7 @@ class DoubleLeftRightArrowGlyph(LigatureGlyph):
 
     name = "double_left_right_arrow_liga"
     components = ["less_than_sign", "equals_sign", "greater_than_sign"]
-    feature_tags = ("ss02",)
+    feature_tags = ("liga", "ss02")
     number_characters = 3
     run_head = True
     head_class = GreaterThenSignGlyph
