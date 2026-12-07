@@ -13,10 +13,9 @@ class UppercaseKGlyph(UppercaseGlyph):
     width_ratio = 1.05
     branch_ratio = 0.65
     mid_ratio = 0.55
-    upper_branch_offset = 0.05
+    upper_branch_offset = {400: 0.05, 700: 0.028}
     stroke_ratio = 1.0
     branch_overlap = 0.91
-    upper_branch_shift_ratio = 0.2
     cut_shift_ratio = -0.25
 
     def draw(self, pen, dc):
@@ -30,9 +29,8 @@ class UppercaseKGlyph(UppercaseGlyph):
         sx, _ = self.get_strokes(dc)
         s = self.stroke_ratio * sx
         xb = b.x1 + self.branch_overlap * sx
-        xo = self.upper_branch_shift_ratio * max(dc.stroke_x - dc.default_stroke, 0)
         xc = self.cut_shift_ratio * max(sx, 0)
-        xtop = b.x2 - self.upper_branch_offset * b.width + xo
+        xtop = b.x2 - self.weighted(dc, "upper_branch_offset") * b.width
         ymid = b.y1 + self.mid_ratio * b.height
 
         # Left ascender stem

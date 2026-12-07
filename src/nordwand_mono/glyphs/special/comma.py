@@ -8,8 +8,7 @@ class CommaGlyph(Glyph):
     offset = 20
     width_ratio = 1
     height_ratio = 0.75
-    top_offset = 0.23
-    top_offset_shift_coefficient = 0.4
+    top_offset = {300: 0.23, 400: 0.261, 700: 0.307}
     foot_offset = 0.12
     ending_offset = 0.08
     taper = 0.15
@@ -21,8 +20,7 @@ class CommaGlyph(Glyph):
             offset=self.offset, height="x_height", width_ratio=self.width_ratio
         )
         sx, _ = self.get_strokes(dc)
-        yo = self.top_offset_shift_coefficient * max(0, sx - dc.default_stroke)
-        oy = self.top_offset * b.height + yo
+        oy = self.weighted(dc, "top_offset") * b.height
         fx = self.foot_offset * b.width
         yd = dc.descent + self.ending_offset * b.height
 

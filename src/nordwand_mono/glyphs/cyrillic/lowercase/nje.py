@@ -11,7 +11,7 @@ class CyrillicLowercaseNjeGlyph(Glyph):
     offset = 8
     mid_ratio = 0.56
     xmid_ratio = 0.45
-    xmid_shift_coef = -0.5
+    xmid_shift = {400: 0, 700: -16.6}
     width_ratio = 1.22
     hx_ratio = 1
     hy_ratio = 1
@@ -30,8 +30,7 @@ class CyrillicLowercaseNjeGlyph(Glyph):
         )
         ymid = b.y1 + self.mid_ratio * b.height
 
-        xo = self.xmid_shift_coef * max(0, sx - dc.default_stroke)
-        lx1 = b.x1 + self.xmid_ratio * b.width + xo
+        lx1 = b.x1 + self.xmid_ratio * b.width + self.weighted(dc, "xmid_shift")
         lx2 = b.x2
 
         # Middle stem

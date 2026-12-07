@@ -7,17 +7,15 @@ class UppercaseFGlyph(UppercaseGlyph):
     unicode = "0x46"
     offset = 9
     mid_bar_ratio = 0.93
-    mid_ratio = 0.48
+    mid_ratio = {100: 0.493, 400: 0.48, 700: 0.468}
     width_ratio=0.88
-    mid_shift_coef = -0.15
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset, height="cap", width_ratio=self.width_ratio
         )
-        yo = self.mid_shift_coef * (dc.stroke_x - dc.default_stroke)
         sx, sy = self.get_strokes(dc)
-        ymid = self.mid_ratio * b.height + yo
+        ymid = self.weighted(dc, "mid_ratio") * b.height
 
         # Vertical stem
         draw_rect(pen, b.x1, b.y1, b.x1 + sx, b.y2)

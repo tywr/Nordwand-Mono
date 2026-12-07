@@ -8,9 +8,8 @@ class UppercaseEGlyph(UppercaseGlyph):
     offset = {400: 3, 700: 5}
     upper_bar_ratio = 1
     mid_bar_ratio = 0.96
-    mid_ratio = 0.51
+    mid_ratio = {100: 0.514, 400: 0.51, 700: 0.506}
     width_ratio = 0.88
-    mid_shift_coef = -0.05
     mid_stroke_dampening = 0.8
 
     def draw(self, pen, dc):
@@ -21,11 +20,10 @@ class UppercaseEGlyph(UppercaseGlyph):
             uppercase=True,
         )
         sx, sy = self.get_strokes(dc)
-        yo = self.mid_shift_coef * (dc.stroke_x - dc.default_stroke)
         smy = max(0, self.mid_stroke_dampening * (sy - dc.default_stroke)) + min(
             dc.default_stroke, sy
         )
-        ymid = self.mid_ratio * b.height + yo
+        ymid = self.weighted(dc, "mid_ratio") * b.height
 
         # Vertical stem
         draw_rect(pen, b.x1, b.y1, b.x1 + sx, b.y2)

@@ -7,6 +7,7 @@ class UppercaseR2Glyph(UppercaseRGlyph):
     name = "uppercase_r_2"
     font_feature = {"cv05": 1}
     accent_x_offset = -40
+    loop_ratio = 0.605
 
     def draw(self, pen, dc):
         b = self.body(dc)

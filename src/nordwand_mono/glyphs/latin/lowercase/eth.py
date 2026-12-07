@@ -11,7 +11,7 @@ class LowercaseEthGlyph(SixGlyph):
     name = "lowercase_eth"
     unicode = "0xF0"
     offset = 0
-    cap_x = 0.85
+    cap_x = {100: 0.811, 400: 0.85, 700: 0.878}
     taper = 0.2
     crossbar_offset = 0.15
     crossbar_stroke_dampening = 0.6

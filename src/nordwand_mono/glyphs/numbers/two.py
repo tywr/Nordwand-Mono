@@ -27,9 +27,8 @@ class TwoGlyph(NumberGlyph):
     width_ratio = 1.04
     loop_y_left_ratio = 0.6
     loop_y_right_ratio = 0.55
-    loop_y_right_shift_coef = -0.2
+    loop_y_right_shift = {400: 0, 700: -10.4}
     top_right_hx_ratio = 1.0
-    top_right_hx_shift_coef = 0.0
     top_right_offset = 0.01
     bottom_left_offset = 0.01
     bottom_left_y_offset = 0.01
@@ -54,9 +53,7 @@ class TwoGlyph(NumberGlyph):
         xb1 = b.x1 + b.width * self.bottom_left_offset
         yb1 = b.y1 + sy - b.height * self.bottom_left_y_offset
         yl1 = b.y2 - self.loop_y_left_ratio * b.height - ec
-        yo = self.loop_y_right_shift_coef * max(0, sx - dc.default_stroke)
-        yr = b.y2 - self.loop_y_right_ratio * b.height / 2 + yo
-        hxo = self.top_right_hx_shift_coef * max(0, sx - dc.default_stroke)
+        yr = b.y2 - self.loop_y_right_ratio * b.height / 2 + self.weighted(dc, "loop_y_right_shift")
 
         loop_glyph = ufoLib2.objects.Glyph()
         thy = hy * (b.y2 - yl1) / b.height
@@ -93,7 +90,7 @@ class TwoGlyph(NumberGlyph):
             yr, 
             xb1,
             yb1,
-            b.hx * (xt2 - b.x1) / b.width * self.top_right_hx_ratio + hxo,
+            b.hx * (xt2 - b.x1) / b.width * self.top_right_hx_ratio,
             0.5 * (b.hy + thy) * self.loop_y_right_ratio,
             junction=self.spine_junction_ratio,
             k=self.spine_k_ratio,

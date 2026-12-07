@@ -231,8 +231,7 @@ class UppercaseKHookGlyph(FlagHookedGlyph, UppercaseKGlyph):
             height="cap",
         )
         sx, _ = self.get_strokes(dc)
-        xo = self.upper_branch_shift_ratio * max(dc.stroke_x - dc.default_stroke, 0)
-        xtop = b.x2 - self.upper_branch_offset * b.width + xo
+        xtop = b.x2 - self.weighted(dc, "upper_branch_offset") * b.width
         # Section of the upper branch, shared with the lower one
         xb = b.x1 + self.branch_overlap * sx
         ymid = b.y1 + self.mid_ratio * b.height
@@ -255,7 +254,7 @@ class UppercaseYHookGlyph(FlagHookedGlyph, UppercaseYGlyph):
             offset=self.offset, width_ratio=self.width_ratio, height="cap"
         )
         sx = dc.stroke_x * self.stroke_x_ratio
-        yj = b.y1 + self.junction_ratio * b.height
+        yj = b.y1 + self.weighted(dc, "junction_ratio") * b.height
         s = self.branch_stroke_ratio * sx
         d = parallelogramm_delta(s, b.xmid - sx / 2, yj, b.x2, b.y2)
         return b.x2, d, b.y2, b.width

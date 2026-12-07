@@ -14,13 +14,10 @@ class QuestionMarkGlyph(Glyph):
     loop_ratio_right = 0.5
     opening = 0.74
     hx_ratio = 1
-    gap = 0.33
-    gap_shift_ratio = 0.33
+    gap = {400: 0.33, 700: 0.354}
     curve_height = 0.4
-    curve_thinning_shift_ratio = 0.15
-    curve_thinning = 0.02
-    curve_ratio = 1.5
-    curve_shift_ratio = 0.005
+    curve_thinning = {100: 0.007, 400: 0.02, 700: 0.031}
+    curve_ratio = {400: 1.5, 700: 1.761}
     stroke_y_dampening = 0.7
     stroke_x_dampening = 0.9
     thinning = 0.8
@@ -39,13 +36,10 @@ class QuestionMarkGlyph(Glyph):
         yc = b.y1 + self.opening * b.height + ec
         yl = (1 - self.loop_ratio_left) * b.height
         yr = (1 - self.loop_ratio_right) * b.height
-        yo = self.gap_shift_ratio * max(0, sx - dc.default_stroke)
-        ys = self.gap * b.height + yo
+        ys = self.weighted(dc, "gap") * b.height
         hx = self.hx_ratio * b.hx
-        tho = self.curve_thinning_shift_ratio * (sx - dc.default_stroke)
-        th = self.curve_thinning * b.height + tho
-        ro = self.curve_shift_ratio * max(0, sx - dc.default_stroke)
-        r = self.curve_ratio + ro
+        th = self.weighted(dc, "curve_thinning") * b.height
+        r = self.weighted(dc, "curve_ratio")
 
         # Left part of the top-loop
         glyph = ufoLib2.objects.Glyph()

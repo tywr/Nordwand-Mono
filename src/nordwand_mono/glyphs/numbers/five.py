@@ -17,14 +17,12 @@ class FiveGlyph(NumberGlyph):
     loop_ratio = 0.67
     junction_ratio = 0.45
     cap_offset = 0.07
-    tilt = 0.22
+    tilt = {100: 0.139, 400: 0.22, 700: 0.28}
     taper = 1.0
     hx_ratio = 0.9
     hy_ratio = 0.9
     opening = 0.28
-    top_loop_offset = 0
-    offset_coef_1 = 0.6
-    offset_coef_2 = -0.4
+    top_loop_offset = {100: 0.054, 400: 0, 700: -0.04}
     loop_stroke_y_dampening = 1
     stroke_ratio = 0.88
     extra_cut_ratio = 0.22
@@ -44,11 +42,9 @@ class FiveGlyph(NumberGlyph):
         sd = self.stroke_ratio * dc.stroke_x
         yc = b.y1 + self.opening * b.height + ec
         yj = b.y1 + b.height * self.junction_ratio
-        xo = self.offset_coef_1 * (sx - dc.default_stroke)
-        xlo = self.offset_coef_2 * (sx - dc.default_stroke)
-        oj = self.tilt * b.width + xo
+        oj = self.weighted(dc, "tilt") * b.width
         xc = b.x2 - self.cap_offset * b.width
-        xt1 = b.x1 + self.top_loop_offset * b.width + xlo
+        xt1 = b.x1 + self.weighted(dc, "top_loop_offset") * b.width
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         taper = min(1, self.taper * dc.taper)
 
@@ -71,7 +67,6 @@ class FiveGlyph(NumberGlyph):
 
         (x1, _), (x2, _) = params["inner"].intersection_y(y=yj)
         xj = min(x1, x2)
-
 
         _, delta = draw_parallelogramm(NullPen(), sd, xj, yj, xj + oj, b.y2)
 

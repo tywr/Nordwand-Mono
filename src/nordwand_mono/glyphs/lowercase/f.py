@@ -25,7 +25,6 @@ class LowercaseFBase(Glyph):
     terminal_offset = 0
     centered_stem = True
     stroke_y_dampening = 0.65 
-    mid_shift_coef = 0
     expand_factor = 0.5
 
     def cross_bar_top(self, dc):
@@ -42,7 +41,6 @@ class LowercaseFBase(Glyph):
         yc = self.cross_bar_top(dc)
 
         # Add slight offset as weight increase
-        xs += self.mid_shift_coef * (sx - dc.default_stroke)
 
         # Stem
         draw_rect(pen, xs - sx / 2, 0, xs + sx / 2, dc.x_height)

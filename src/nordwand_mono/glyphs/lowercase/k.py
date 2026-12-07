@@ -13,11 +13,10 @@ class LowercaseKGlyph(Glyph):
     width_ratio = 1.00
     branch_ratio = 0.75
     mid_ratio = 0.57
-    upper_branch_offset = 0.025
+    upper_branch_offset = {400: 0.025, 700: 0.014}
     stroke_ratio = 1.0
     branch_overlap = 0.9
-    upper_branch_shift_ratio = 0.1
-    cut_shift_ratio = -0.45
+    cut_shift = {400: 0, 700: -26.1}
     expand_factor = 1.1
 
     def draw(self, pen, dc, draw_stem=True):
@@ -29,9 +28,8 @@ class LowercaseKGlyph(Glyph):
         )
         sx, _ = self.get_strokes(dc)
         xb = b.x1 + self.branch_overlap * dc.stroke_x
-        xo = self.upper_branch_shift_ratio * max(dc.stroke_x - dc.default_stroke, 0)
-        xc = self.cut_shift_ratio * max(dc.stroke_x - dc.default_stroke, 0)
-        xtop = b.x2 - self.upper_branch_offset * b.width + xo
+        xc = self.weighted(dc, "cut_shift")
+        xtop = b.x2 - self.weighted(dc, "upper_branch_offset") * b.width
         ymid = b.y1 + self.mid_ratio * b.height
         s = self.stroke_ratio * sx
 

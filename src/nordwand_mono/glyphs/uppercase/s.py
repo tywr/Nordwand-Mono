@@ -14,10 +14,8 @@ class UppercaseSGlyph(UppercaseGlyph):
     thinning = 1
     left_offset = 0.04
     right_offset = 0.02
-    curve_thinning = 0.018
-    curve_ratio = 2.0
-    curve_shift_ratio = 0.001
-    curve_thinning_shift_ratio = 0.1
+    curve_thinning = {100: 0.01, 400: 0.018, 700: 0.025}
+    curve_ratio = {400: 2.0, 700: 2.052}
     width_ratio = 1.05
     ending_hx_ratio = 1
     thinning = 1
@@ -44,10 +42,8 @@ class UppercaseSGlyph(UppercaseGlyph):
         hxt = (1 - self.left_offset - self.right_offset) * b.hx
         ym1 = (b.y2 + ymid - sy / 2) / 2
         ym2 = (b.y1 + ymid + sy / 2) / 2
-        tho = self.curve_thinning_shift_ratio * (sx - dc.default_stroke)
-        th = self.curve_thinning * b.height + tho
-        ro = self.curve_shift_ratio * max(0, sx - dc.default_stroke)
-        r = self.curve_ratio + ro
+        th = self.weighted(dc, "curve_thinning") * b.height
+        r = self.weighted(dc, "curve_ratio")
 
         thx, thy, tihx, tihy = draw_corner(
             pen,

@@ -9,12 +9,11 @@ class UppercaseGGlyph(RoundUppercaseGlyph):
     name = "uppercase_g"
     unicode = "0x47"
     offset = 1
-    opening1 = 0.51
+    opening1 = {100: 0.494, 400: 0.51, 700: 0.526}
     xmid_ratio = 0.53
     stroke_x_right_dampening = 0.7
     stroke_y_right_dampening = 0.8
     thinning = 1
-    mid_shift_coef = 0.2
     stroke_x_ratio = 1.0
     stroke_x_dampening = 0.95
     extra_cut_ratio = 0.3
@@ -27,8 +26,7 @@ class UppercaseGGlyph(RoundUppercaseGlyph):
         rsx = self.get_thinned_stroke(dc, coefficient=self.stroke_x_right_dampening)
         msy = self.get_thinned_stroke(dc, coefficient=self.stroke_x_right_dampening, stroke=sy)
         rhx, rhy = self.right_hx_ratio * b.hx, b.hy
-        yo = self.mid_shift_coef * (dc.stroke_x - dc.default_stroke)
-        yc1 = b.y1 + b.height * self.opening1 + yo
+        yc1 = b.y1 + b.height * self.weighted(dc, "opening1")
         yc2 = b.y1 + b.height * self.opening2 - ec
 
         glyph = ufoLib2.objects.Glyph()

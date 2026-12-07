@@ -7,14 +7,11 @@ class FourGlyph(NumberGlyph):
     name = "four"
     unicode = "0x34"
     offset = 10
-    slant_ratio = 0.75
-    horizontal_ratio = 0.72
-    vertical_ratio = 0.31
+    slant_ratio = {100: 0.693, 400: 0.75, 700: 0.791}
+    horizontal_ratio = {100: 0.745, 400: 0.72, 700: 0.702}
+    vertical_ratio = {100: 0.272, 400: 0.31, 700: 0.341}
     mid_bar_ratio = 0.61
     width_ratio = 1.16
-    slant_offset_coef = 0.45
-    vertical_offset_coef = 0.45
-    horizontal_offset_coef = -0.2
     diag_stroke_dampening = 0.85
     stroke_x_dampening = 0.85
 
@@ -24,13 +21,9 @@ class FourGlyph(NumberGlyph):
         )
         sx, sy = self.get_strokes(dc)
 
-        xvo = self.vertical_offset_coef * (sx - dc.default_stroke)
-        xho = self.horizontal_offset_coef * (sx - dc.default_stroke)
-        xto = self.slant_offset_coef * (sx - dc.default_stroke)
-
-        xmid = b.x1 + self.horizontal_ratio * b.width + xho
-        xtop = b.x1 + self.slant_ratio * b.width + xto
-        ymid = b.y1 + self.vertical_ratio * b.height + xvo
+        xmid = b.x1 + self.weighted(dc, "horizontal_ratio") * b.width
+        xtop = b.x1 + self.weighted(dc, "slant_ratio") * b.width
+        ymid = b.y1 + self.weighted(dc, "vertical_ratio") * b.height
         ybar = b.y1 + self.mid_bar_ratio * b.height
 
         s = self.get_thinned_stroke(dc, coefficient=self.diag_stroke_dampening, stroke=sx)

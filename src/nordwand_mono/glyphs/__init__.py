@@ -44,6 +44,12 @@ class Glyph(ABC):
     @abstractmethod
     def draw(self, pen, dc) -> None: ...
 
+    def weighted(self, dc, name):
+        """The attribute `name` at the weight of `dc`: a number as is, or a
+        {weight: value} dict interpolated between its weights, see
+        `config.weighted`."""
+        return dc.weighted(getattr(self, name))
+
     def get_strokes(self, dc):
         """Strokes (sx, sy) of the glyph: the weight's, keeping only
         `dampening` of their growth past the regular weight, scaled by the

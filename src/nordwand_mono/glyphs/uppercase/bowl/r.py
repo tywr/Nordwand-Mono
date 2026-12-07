@@ -8,9 +8,9 @@ class UppercaseRGlyph(BowlUppercaseGlyph):
     name = "uppercase_r"
     unicode = "0x52"
     offset = {400: 12, 700: 14}
-    loop_ratio = 0.605
+    loop_ratio = {100: 0.563, 400: 0.605, 700: 0.646}
     loop_width = 0.96
-    branch_start = 0.46
+    branch_start = {100: 0.53, 400: 0.46, 700: 0.402}
     hy_ratio = 1
     accent_x_offset = -40
     stroke_y_dampening = 0.8
@@ -20,10 +20,8 @@ class UppercaseRGlyph(BowlUppercaseGlyph):
     def draw(self, pen, dc):
         b = self.body(dc)
         sx, sy = self.get_strokes(dc)
-        xo = -0.5 * (sx - dc.default_stroke)
-        yo = 0.5 * (dc.stroke_x - dc.default_stroke)
-        ymid = b.y1 + (1 - self.loop_ratio) * b.height - yo
-        xb = b.x1 + self.branch_start * b.width + xo
+        ymid = b.y1 + (1 - self.weighted(dc, "loop_ratio")) * b.height
+        xb = b.x1 + self.weighted(dc, "branch_start") * b.width
         w = self.loop_width * b.width
         s = max(0, self.leg_stroke_dampening * (sx - dc.default_stroke)) + min(
             dc.default_stroke, sx

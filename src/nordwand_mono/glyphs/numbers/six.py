@@ -10,13 +10,12 @@ class SixGlyph(NumberGlyph):
     offset = 0
     loop_ratio = 0.64
     taper_shift = 12
-    cap_x = 0.69
+    cap_x = {100: 0.651, 400: 0.69, 700: 0.718}
     joint_x = 1.4
     stroke_ratio = 1.0
     control_coef_1 = 0.66
     control_coef_2 = 0.15
-    offset_coef_1 = 0.11
-    offset_coef_2 = 0.3
+    loop_shift = {100: -6.6, 400: 0, 700: 5.4}
     spine_junction = 0.7
     spine_k_ratio = 0.75
     stroke_x_dampening = 0.85
@@ -39,12 +38,10 @@ class SixGlyph(NumberGlyph):
         sx, sy = self.get_strokes(dc)
         s = self.stroke_ratio * self.get_thinned_stroke(dc, self.stroke_dampening)
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
-        xo = self.offset_coef_2 * (sx - dc.default_stroke)
-        yo = self.offset_coef_1 * (sx - dc.default_stroke)
         taper = self.taper_shift / (1 + sx)
 
-        ymid = b.y1 + self.loop_ratio * b.height + yo
-        xc = b.x1 + self.cap_x * b.width + xo
+        ymid = b.y1 + self.loop_ratio * b.height + self.weighted(dc, "loop_shift")
+        xc = b.x1 + self.weighted(dc, "cap_x") * b.width
 
         self.xc = xc
 

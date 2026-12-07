@@ -7,8 +7,7 @@ class ExclamationMarkGlyph(Glyph):
     unicode = "0x21"
     offset = 0
     width_ratio = 1
-    gap = 0.33
-    gap_shift_ratio = 0.33
+    gap = {300: 0.33, 400: 0.336, 700: 0.367}
     height_overflow = 0.05
     stroke_x_ratio = 1.15
     taper = 0.8
@@ -20,8 +19,7 @@ class ExclamationMarkGlyph(Glyph):
             offset=self.offset, height="cap", width_ratio=self.width_ratio
         )
         sx, sy = self.get_strokes(dc)
-        yo = self.gap_shift_ratio * max(0, sx - dc.default_stroke)
-        ys = self.gap * b.height + yo
+        ys = self.weighted(dc, "gap") * b.height
 
         draw_polygon(
             pen,

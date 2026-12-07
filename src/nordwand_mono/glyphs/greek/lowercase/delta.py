@@ -10,7 +10,7 @@ class GreekLowercaseDeltaGlyph(SixGlyph):
     name = "greek_lowercase_delta"
     unicode = "0x3B4"
     offset = 0
-    cap_x = 0.9
+    cap_x = {100: 0.861, 400: 0.9, 700: 0.928}
     bar_length = 0.8
     spine_k_ratio = 0.85
     stroke_ratio = 0.92

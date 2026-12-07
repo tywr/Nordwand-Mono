@@ -7,14 +7,13 @@ class UppercasePGlyph(BowlUppercaseGlyph):
     name = "uppercase_p"
     unicode = "0x50"
     offset = 8
-    loop_ratio = 0.645
+    loop_ratio = {100: 0.603, 400: 0.645, 700: 0.686}
     hy_ratio = 1
 
     def draw(self, pen, dc):
         b = self.body(dc)
         sx, sy = dc.stroke_x * self.stroke_x_ratio, dc.stroke_y * self.stroke_y_ratio
-        yo = 0.5 * (dc.stroke_x - dc.default_stroke)
-        ymid = b.y1 + (1 - self.loop_ratio) * b.height - yo
+        ymid = b.y1 + (1 - self.weighted(dc, "loop_ratio")) * b.height
 
         # Left stem
         draw_rect(pen, b.x1, 0, b.x1 + sx, dc.cap)

@@ -9,8 +9,7 @@ class PlusMinusSignGlyph(Glyph):
     width_ratio = 1.2
     stroke_x_ratio = 0.92
     stroke_y_ratio = 1.06
-    plus_y_offset = 0.12
-    plus_y_shift_ratio = 0.5
+    plus_y_offset = {400: 0.12, 700: 0.153}
     expand_factor = 0.5
 
     def draw(self, pen, dc):
@@ -18,8 +17,7 @@ class PlusMinusSignGlyph(Glyph):
             offset=self.offset, height="cap", width_ratio=self.width_ratio, expand_factor=self.expand_factor
         )
         sx, sy = self.get_strokes(dc)
-        yo = self.plus_y_shift_ratio * max(0, sx - dc.default_stroke)
-        yp = self.plus_y_offset * b.height + yo
+        yp = self.weighted(dc, "plus_y_offset") * b.height
 
         draw_rect(pen, b.x1, dc.math + yp - sy / 2, b.x2, dc.math + yp + sy / 2)
         draw_rect(

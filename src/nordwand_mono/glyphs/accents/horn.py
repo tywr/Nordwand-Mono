@@ -15,7 +15,6 @@ class Horn(Accent):
     unicode = None
     generated_only = True  # Only used inside composed glyphs
     width = 0.43
-    width_shift_ratio = 0.00
     height = 0.22
     stroke_y_ratio = 0.9
     stroke_x_ratio = 1.0
@@ -24,8 +23,7 @@ class Horn(Accent):
     def draw_at(self, pen, dc, x, y, width_ratio=None):
         """`sx` and `sy` are the base glyph's strokes, `dc`'s by default."""
         sx, sy = self.get_strokes(dc)
-        wo = self.width_shift_ratio * max(0, sx - dc.default_stroke)
-        w = self.width * dc.accent_width + wo
+        w = self.width * dc.accent_width
         h = self.height * dc.x_height + sy
 
         b = dc.body_bounds(offset=0)

@@ -7,11 +7,10 @@ class OneGlyph(NumberGlyph):
     name = "one"
     unicode = "0x31"
     offset = 20
-    branch_height = 0.29
+    branch_height = {100: 0.227, 400: 0.29, 700: 0.351}
     branch_offset = 0.04
     width_ratio = 1.08
     rl_ratio = 0.51
-    branch_shift_ratio = -0.75
     serif = True
     stroke_x_dampening = 1
     stroke_y_dampening = 1
@@ -23,7 +22,6 @@ class OneGlyph(NumberGlyph):
         sx, sy = self.get_strokes(dc)
         xb = b.x1 + self.branch_offset * b.width
         xmid = b.x1 + self.rl_ratio * b.width
-        yo = self.branch_shift_ratio * (sx - dc.default_stroke)
 
         # Vertical stem (centered)
         draw_rect(pen, xmid - sx / 2, b.y1, xmid + sx / 2, b.y2)
@@ -36,7 +34,7 @@ class OneGlyph(NumberGlyph):
             pen,
             sy,
             xb,
-            b.y1 + b.height * (1 - self.branch_height) + yo,
+            b.y1 + b.height * (1 - self.weighted(dc, "branch_height")),
             xmid - sx / 2,
             b.y2,
         )

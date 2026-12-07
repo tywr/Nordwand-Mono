@@ -23,7 +23,6 @@ class LowercaseAGlyph(Glyph):
     cap_left_hx_ratio = 1.05
     cap_left_hy_ratio = 1
     bowl_top_ratio = 1.05
-    bowl_top_shift_coefficient = 0.000
     thinning = 1
     extra_cut_ratio = 0.2
     stroke_y_dampening = 0.7
@@ -41,8 +40,7 @@ class LowercaseAGlyph(Glyph):
 
     def draw_bowl(self, pen, dc, b, sx, sy, ymid, ytmid, taper):
         sa = dc.stroke_alt
-        to = self.bowl_top_shift_coefficient * max(0, sx - dc.default_stroke)
-        tr = self.bowl_top_ratio + to
+        tr = self.weighted(dc, "bowl_top_ratio")
         kx, ky = b.hx / (b.width / 2), b.hy / (b.height / 2)
 
         def corner(x1, y1, x2, y2, kx, ky):

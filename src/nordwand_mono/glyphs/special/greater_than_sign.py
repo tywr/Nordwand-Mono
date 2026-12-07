@@ -8,8 +8,7 @@ class GreaterThenSignGlyph(Glyph):
     offset = 0
     width_ratio = 1
     overlap = 0.6
-    span = 0.50
-    span_shift_coef = 0.5
+    span = {400: 0.5, 700: 0.527}
     stroke_ratio = 1
 
     def draw_head(self, pen, dc, dx=0):
@@ -20,8 +19,7 @@ class GreaterThenSignGlyph(Glyph):
             offset=self.offset, height="x_height", width_ratio=self.width_ratio
         )
         s, _ = self.get_strokes(dc)
-        oh = self.span_shift_coef * max(0, s - dc.default_stroke)
-        h = dc.parenthesis_length * self.span + oh
+        h = dc.parenthesis_length * self.weighted(dc, "span")
         x_tip, x_back = b.x2 + dx, b.x1 + dx
         _, delta = draw_chevron(pen, s, x_tip, x_back, dc.math, h)
         return x_tip, x_back, h, delta
