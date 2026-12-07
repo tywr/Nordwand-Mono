@@ -72,7 +72,8 @@ class LatinLowercaseLezhGlyph(LeftBarJointGlyph):
     right_class = LatinLowercaseEzhGlyph
     width_ratio = 1.2
     overlap = -0.1
-    width_ratio = 1.08
+    stroke_x_ratio = {400: 0.95, 700: 0.854}
+    stroke_y_ratio = {400: 0.95, 700: 0.868}
 
     def extra_draw(self, pen, dc):
         b = dc.body_bounds(

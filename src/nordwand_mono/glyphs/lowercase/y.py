@@ -14,9 +14,9 @@ class LowercaseYGlyph(Glyph):
     offset = 0
     width_ratio = 1.09
     lower_section_height = 1.0
-    stroke_x_ratio = {400: 0.95, 700: 1.027}
+    stroke_x_ratio = {400: 0.95, 700: 1.0}
     expand_factor = 1.45
-    crossing_height = 0.05
+    crossing_height = {400: 0.05, 700: 0}
 
     def tail_end(self, dc):
         """Height the tail runs down to"""
@@ -37,7 +37,7 @@ class LowercaseYGlyph(Glyph):
     def draw(self, pen, dc):
         b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio, expand_factor=self.expand_factor)
         # The branches span the body above the crossing only
-        yc = b.y1 + self.crossing_height * dc.x_height
+        yc = b.y1 + self.weighted(dc, "crossing_height") * dc.x_height
         b = dataclasses.replace(b, y1=yc)
         s, _ = self.get_strokes(dc)
         delta = self.section(s, b)

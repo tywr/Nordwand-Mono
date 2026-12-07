@@ -10,13 +10,13 @@ class LowercaseWGlyph(Glyph):
     name = "lowercase_w"
     unicode = "0x77"
     offset = 0
-    overlap = 0.66
+    overlap = {400: 0.66, 700: 0.5}
     outer_angle = 8
     inner_height = 1
     width_ratio = 1.27
     stroke_ratio = 1
     lower_section_height = 1.0
-    inner_stroke_ratio = 0.9
+    inner_stroke_ratio = {400: 0.9, 700: 0.8}
     inner_stroke_dampening = 0.8
     stroke_x_ratio = {400: 0.9, 700: 0.809}
     expand_factor = 1.05
@@ -29,14 +29,7 @@ class LowercaseWGlyph(Glyph):
         )
         lsh = self.lower_section_height * dc.stroke_y
         sx, _ = self.get_strokes(dc)
-        si = (
-            self.get_thinned_stroke(
-                dc,
-                coefficient=self.inner_stroke_dampening,
-                stroke=sx,
-            )
-            * self.inner_stroke_ratio
-        )
+        si = sx * self.weighted(dc, "inner_stroke_ratio")
         a = radians(self.outer_angle)
         run = b.height * tan(a) + sx / cos(a)
         xi1 = b.x1 + run
@@ -50,7 +43,7 @@ class LowercaseWGlyph(Glyph):
         _, do = draw_parallelogramm(
             gpen, sx, b.x1, b.y2, xi1, b.y1, direction="bottom-right"
         )
-        ov = self.overlap * do
+        ov = self.weighted(dc, "overlap") * do
         draw_parallelogramm(gpen, sx, b.x2, b.y2, xi2, b.y1, direction="bottom-left")
 
         # Inner branches, their feet starting where the outer ones do and

@@ -10,7 +10,7 @@ class LowercaseVGlyph(Glyph):
     unicode = "0x76"
     offset = 0
     width_ratio = 1.02
-    overlap = 0.4
+    overlap = {400: 0.4, 700: 0.45}
     lower_section_height = 1.0
     stroke_x_ratio = {400: 0.95, 700: 1.008}
     expand_factor = 1.5
@@ -22,7 +22,7 @@ class LowercaseVGlyph(Glyph):
             expand_factor=self.expand_factor,
         )
         s, _ = self.get_strokes(dc)
-        ov = self.overlap * s
+        ov = self.weighted(dc, "overlap") * s
         lsh = self.lower_section_height * dc.stroke_y
 
         glyph = ufoLib2.objects.Glyph()
