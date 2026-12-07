@@ -6,7 +6,7 @@ by default and can be turned on independently.
 | Feature | Affects | Effect |
 | --- | --- | --- |
 | `ss01` | `l` `m` `r` `f` | Uses the standard constructions of the `l` and the `m`, and the serifed `r` and `f` |
-| `ss02` | `->` `<-` `<->` `=>` `<=>` | Turns on the arrow ligatures |
+| `ss02` | `->` `<-` `<->` `=>` `<=>` | Turns on the arrow ligatures, even where standard ligatures (`liga`) are disabled |
 | `ss03` | `<` `>` `->` `=>` | Uses a wide angle for the comparison signs and the arrow heads |
 | `dlig` | `=` `-` `_` `#` | Joins the horizontal bars of repeated characters |
 
@@ -30,9 +30,11 @@ other character variants instead.
 
 ## `ss02` — arrow ligatures
 
-`->`, `<-`, `<->`, `=>` and `<=>` are drawn as single arrows. They are off by
-default and only belong to `ss02`, so they stay off whatever the editor does
-with the standard ligatures (`liga`). With `dlig` on as well, the arrows join
+`->`, `<-`, `<->`, `=>` and `<=>` are drawn as single arrows. They belong to
+both the standard ligatures (`liga`, on by default) and `ss02`: turn `liga`
+off (`liga=0`) to draw them as separate characters. Many editors and terminals
+turn off `liga` for code; enabling `ss02` brings the arrows back without
+enabling any other ligature. With `dlig` on as well, the arrows join
 the runs of `-` and `=` before or after them (`<---->`, `<====>`).
 
 ## `ss03` — wide comparison signs and arrows
@@ -54,7 +56,7 @@ ligatures the matching arrow head.
 `#` into a continuous line, e.g. for `====`, `----` or `____` separators. The
 run can be any length and every character keeps its own cell, so alignment and
 cursor movement are unaffected. Mixed runs such as `=-` are not joined.
-Without `ss02`, the `<` and `>` at the ends of a run stay as they are.
+Without the arrow ligatures, the `<` and `>` at the ends of a run stay as they are.
 
 ## Enabling a feature
 

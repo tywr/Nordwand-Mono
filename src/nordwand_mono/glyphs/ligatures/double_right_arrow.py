@@ -9,7 +9,7 @@ class RightArrowGlyph(LigatureGlyph):
 
     name = "double_right_arrow_liga"
     components = ["equals_sign", "greater_than_sign"]
-    feature_tags = ("ss02",)
+    feature_tags = ("liga", "ss02")
     number_characters = 2
     joinable = True
     side_offset = 0.05
