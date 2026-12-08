@@ -23,9 +23,9 @@ class LowercaseAGlyph(Glyph):
     cap_left_hx_ratio = 1.05
     cap_left_hy_ratio = 1
     bowl_top_ratio = 1.05
-    thinning = 1
     extra_cut_ratio = 0.2
     stroke_y_ratio = {400: 1, 700: 0.896}
+    thinning = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(

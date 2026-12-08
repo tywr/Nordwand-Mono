@@ -17,8 +17,8 @@ class GreekLowercaseAlphaGlyph(SingleStoryLowercaseGlyph):
         )
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         bsx, bsy = (
-            self.bowl_stroke_x_ratio * dc.stroke_x,
-            self.bowl_stroke_y_ratio * dc.stroke_y,
+            self.weighted(dc, "bowl_stroke_x_ratio") * dc.stroke_x,
+            self.weighted(dc, "bowl_stroke_y_ratio") * dc.stroke_y,
         )
         dx = bsx - dc.stroke_x
 

@@ -18,11 +18,11 @@ class LowercaseGGlyph(TailedLowercaseGlyph, SingleStoryLowercaseGlyph):
         )
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         bsx, bsy = (
-            self.bowl_stroke_x_ratio * dc.stroke_x,
-            self.bowl_stroke_y_ratio * dc.stroke_y,
+            self.weighted(dc, "bowl_stroke_x_ratio") * dc.stroke_x,
+            self.weighted(dc, "bowl_stroke_y_ratio") * dc.stroke_y,
         )
         _, sy = self.get_strokes(dc)
-        sy *= self.bowl_stroke_y_ratio
+        sy *= self.weighted(dc, "bowl_stroke_y_ratio")
         y1 = b.y1 + self.y1_offset * b.height
 
         # Bowl (open on the right, mirrored from b)

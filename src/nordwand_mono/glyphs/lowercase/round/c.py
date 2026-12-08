@@ -53,7 +53,7 @@ class LowercaseCGlyph(RoundLowercaseGlyph):
             b.y1,
             b.x2,
             b.y2,
-            b.hx * self.right_hx_ratio,
+            b.hx * self.weighted(dc, "right_hx_ratio"),
             b.hy,
             cut="left",
         )
