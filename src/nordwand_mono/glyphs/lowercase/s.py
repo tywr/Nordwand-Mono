@@ -36,10 +36,12 @@ class LowercaseSGlyph(Glyph):
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
         yc1 = b.y1 + b.height * self.opening1 + ec
         yc2 = b.y1 + b.height * self.opening2 - ec
-        ymid = b.y1 + self.mid_height * b.height
-        x1 = b.x1 + self.left_offset * b.width
-        x2 = b.x2 - self.right_offset * b.width
-        hxt = (1 - self.left_offset - self.right_offset) * hx
+        ymid = b.y1 + self.weighted(dc, "mid_height") * b.height
+        x1 = b.x1 + self.weighted(dc, "left_offset") * b.width
+        x2 = b.x2 - self.weighted(dc, "right_offset") * b.width
+        hxt = (
+            1 - self.weighted(dc, "left_offset") - self.weighted(dc, "right_offset")
+        ) * hx
         ym1 = (b.y2 + ymid - sy / 2) / 2
         ym2 = (b.y1 + ymid + sy / 2) / 2
         th = self.weighted(dc, "curve_thinning") * b.height
@@ -54,7 +56,7 @@ class LowercaseSGlyph(Glyph):
             b.xmid,
             b.y2,
             hxt,
-            hy * (1 - self.mid_height),
+            hy * (1 - self.weighted(dc, "mid_height")),
             orientation="top-right",
         )
 
@@ -67,7 +69,7 @@ class LowercaseSGlyph(Glyph):
             b.xmid,
             b.y1,
             hx,
-            hy * self.mid_height,
+            hy * self.weighted(dc, "mid_height"),
             orientation="bottom-left",
         )
 

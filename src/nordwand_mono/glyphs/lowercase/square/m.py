@@ -28,8 +28,8 @@ class LowercaseMGlyph(SquareLowercaseGlyph):
         taper1 = min(1, self.taper1 * dc.taper)
         taper2 = min(0.75, self.taper2 * dc.taper)
         mid_y = (1 - self.mid_len) * (b.height - b.y1)
-        hx = b.hx * self.hx_ratio
-        hy = b.hy * self.loop_ratio
+        hx = b.hx * self.weighted(dc, "hx_ratio")
+        hy = b.hy * self.weighted(dc, "hy_ratio") * self.loop_ratio
         sx, sy = self.get_strokes(dc)
         y1 = b.y1 + (1 - self.loop_ratio) * b.height
         smx = sx

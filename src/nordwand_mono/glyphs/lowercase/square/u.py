@@ -15,6 +15,8 @@ class LowercaseUGlyph(SquareLowercaseGlyph):
             width_ratio=self.width_ratio,
         )
         yl = b.y1 + self.loop_ratio * b.height
+        hx = b.hx * self.weighted(dc, "hx_ratio")
+        hy = b.hy * self.weighted(dc, "hy_ratio")
 
         # Bottom arch, cut at top (only lower half drawn)
         draw_arch(
@@ -25,8 +27,8 @@ class LowercaseUGlyph(SquareLowercaseGlyph):
             b.y1,
             b.x2,
             yl,
-            b.hx,
-            self.loop_ratio * b.hy,
+            hx,
+            self.loop_ratio * hy,
             taper=self.taper * dc.taper,
             handle_shift=self.handle_shift,
             side="right",

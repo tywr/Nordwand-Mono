@@ -42,7 +42,7 @@ class LowercaseYGlyph(Glyph):
         s, _ = self.get_strokes(dc)
         delta = self.section(s, b)
         ov = delta / 2
-        lsh = self.lower_section_height * dc.stroke_y
+        lsh = self.weighted(dc, "lower_section_height") * dc.stroke_y
 
         glyph = ufoLib2.objects.Glyph()
         gpen = glyph.getPen()

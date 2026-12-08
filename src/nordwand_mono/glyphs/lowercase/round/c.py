@@ -13,6 +13,7 @@ class LowercaseCGlyph(RoundLowercaseGlyph):
     opening2 = 0.685
     width_ratio = 0.99
     right_hx_ratio = 1.1
+    right_hy_ratio = 1.0
     accent_x_offset = 4
     extra_cut_ratio = 0.2
 
@@ -54,7 +55,7 @@ class LowercaseCGlyph(RoundLowercaseGlyph):
             b.x2,
             b.y2,
             b.hx * self.weighted(dc, "right_hx_ratio"),
-            b.hy,
+            b.hy * self.weighted(dc, "right_hy_ratio"),
             cut="left",
         )
         cut_glyph = ufoLib2.objects.Glyph()

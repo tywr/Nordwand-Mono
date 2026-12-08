@@ -25,6 +25,7 @@ class LowercaseFBase(Glyph):
     terminal_offset = 0
     centered_stem = True
     stroke_y_ratio = {400: 1, 700: 0.879}
+    stroke_top_ratio = 1
     expand_factor = 0.5
 
     def cross_bar_top(self, dc):
@@ -35,8 +36,9 @@ class LowercaseFBase(Glyph):
             offset=self.offset, height="x_height", width_ratio=self.width_ratio, expand_factor=self.expand_factor
         )
         sx, sy = self.get_strokes(dc)
+        st = sy * self.weighted(dc, "stroke_top_ratio")
         x1, x2, xs, xt = cross_bar_stem(
-            b, self.rl_ratio, self.terminal_offset, self.centered_stem
+            b, self.weighted(dc, "rl_ratio"), self.weighted(dc, "terminal_offset"), self.centered_stem
         )
         yc = self.cross_bar_top(dc)
 
@@ -53,7 +55,7 @@ class LowercaseFBase(Glyph):
         draw_square_corner(
             pen,
             sx,
-            sy,
+            st,
             xs - sx / 2,
             dc.x_height,
             xt,

@@ -13,14 +13,18 @@ class LowercaseXGlyph(Glyph):
     inner_section_height = 0.8
     inner_section_width = 1.0
     top_width_ratio = 1
-    expand_factor=1.5
+    expand_factor = 1.5
     stroke_x_ratio = {400: 0.85, 700: 0.953}
 
     def draw(self, pen, dc):
-        b = dc.body_bounds(offset=self.offset, width_ratio=self.width_ratio, expand_factor=self.expand_factor)
+        b = dc.body_bounds(
+            offset=self.offset,
+            width_ratio=self.width_ratio,
+            expand_factor=self.expand_factor,
+        )
         sx, sy = self.get_strokes(dc)
-        ish = self.inner_section_height * sy
-        isw = self.inner_section_width * sx
+        ish = self.weighted(dc, "inner_section_height") * sy
+        isw = self.weighted(dc, "inner_section_width") * sx
         w = self.top_width_ratio * b.width
         xt1, xt2 = b.xmid - w / 2, b.xmid + w / 2
 

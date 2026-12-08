@@ -31,7 +31,7 @@ class LowercaseKGlyph(Glyph):
         xc = self.weighted(dc, "cut_shift")
         xtop = b.x2 - self.weighted(dc, "upper_branch_offset") * b.width
         ymid = b.y1 + self.mid_ratio * b.height
-        s = self.stroke_ratio * sx
+        s = self.weighted(dc, "stroke_ratio") * sx
 
         # Left ascender stem
         if draw_stem:
@@ -62,6 +62,8 @@ class LowercaseKGlyph(Glyph):
         )
 
         cut_glyph = ufoLib2.objects.Glyph()
-        draw_polygon(cut_glyph.getPen(), [(b.x2, b.y1), (xtop, b.y2), (b.x1 + sx + d + xc, ymid)])
+        draw_polygon(
+            cut_glyph.getPen(), [(b.x2, b.y1), (xtop, b.y2), (b.x1 + sx + d + xc, ymid)]
+        )
         res = BooleanGlyph(glyph).difference(BooleanGlyph(cut_glyph))
         res.draw(pen)

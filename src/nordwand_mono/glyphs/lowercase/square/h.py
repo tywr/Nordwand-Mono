@@ -16,6 +16,8 @@ class LowercaseHGlyph(SquareLowercaseGlyph):
             overshoot_top=True,
         )
         yl = b.y2 - self.loop_ratio * b.height
+        hx = b.hx * self.weighted(dc, "hx_ratio")
+        hy = b.hy * self.weighted(dc, "hy_ratio")
 
         # Top arch, cut at the bottom (only upper half drawn)
         draw_arch(
@@ -26,8 +28,8 @@ class LowercaseHGlyph(SquareLowercaseGlyph):
             yl,
             b.x2,
             b.y2,
-            b.hx,
-            self.loop_ratio * b.hy,
+            hx,
+            self.loop_ratio * hy,
             taper=self.taper * dc.taper,
             handle_shift=self.handle_shift,
             side="left",

@@ -13,7 +13,6 @@ class TailedLowercaseGlyph(Glyph, ABC):
     the descender (g, y_2)"""
 
     tail_hx_ratio = 1.0
-    tail_hy_ratio = 1.0
     tail_stroke_y_ratio = 1.0
     tail_offset = 0.03
     cut_ratio = 0.265
@@ -25,8 +24,8 @@ class TailedLowercaseGlyph(Glyph, ABC):
         """Right stem over the x-height and the tail below it, in body `b`."""
         ec = self.extra_cut(dc)
         sx, sy = self.get_strokes(dc)
-        sy *= self.tail_stroke_y_ratio
-        xt = b.x1 + self.tail_offset * b.width
+        sy *= self.weighted(dc, "tail_stroke_y_ratio")
+        xt = b.x1 + self.weighted(dc, "tail_offset") * b.width
         h = 2 * (abs(dc.descent) + dc.v_overshoot)
 
         # Right stem — full x_height
@@ -42,7 +41,7 @@ class TailedLowercaseGlyph(Glyph, ABC):
             -h / 2,
             b.x2,
             h / 2,
-            b.hx * (b.x2 - xt) / b.width * self.tail_hx_ratio,
+            b.hx * (b.x2 - xt) / b.width * self.weighted(dc, "tail_hx_ratio"),
             b.hy * h / b.height,
             quarter="bottom-left"
         )

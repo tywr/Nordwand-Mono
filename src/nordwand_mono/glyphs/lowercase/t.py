@@ -27,12 +27,15 @@ class LowercaseTGlyph(Glyph):
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
-            offset=self.offset, height="x_height", width_ratio=self.width_ratio, expand_factor=self.expand_factor
+            offset=self.offset,
+            height="x_height",
+            width_ratio=self.width_ratio,
+            expand_factor=self.expand_factor,
         )
         x1, x2, xs, xt = cross_bar_stem(
-            b, self.rl_ratio, self.terminal_offset, self.centered_stem
+            b, self.weighted(dc, "rl_ratio"), self.terminal_offset, self.centered_stem
         )
-        sx,sy = self.get_strokes(dc)
+        sx, sy = self.get_strokes(dc)
 
         # Cross-bar at x_height
         draw_rect(pen, x1, dc.x_height - sy, x2, dc.x_height)
@@ -67,7 +70,12 @@ class LowercaseTGlyph(Glyph):
             cut_glyph.getPen(),
             points=[
                 (right, top),
-                (x1, top - (right - x1) * math.tan(math.radians(self.cut_angle))),
+                (
+                    x1,
+                    top
+                    - (right - x1)
+                    * math.tan(math.radians(self.weighted(dc, "cut_angle"))),
+                ),
                 (x1, top),
             ],
         )

@@ -26,6 +26,8 @@ class LowercaseRGlyph(LowercaseNGlyph):
         sr = self.get_thinned_stroke(dc)
         yl = b.y2 - self.loop_ratio * b.height
         yc = b.y2 - self.tail_cut_ratio * b.height - ec
+        hx = b.hx * self.weighted(dc, "hx_ratio")
+        hy = b.hy * self.weighted(dc, "hy_ratio")
 
         # Top arch, cut at the bottom (only upper half drawn)
         glyph = ufoLib2.objects.Glyph()
@@ -37,8 +39,8 @@ class LowercaseRGlyph(LowercaseNGlyph):
             yl,
             b.x2,
             b.y2,
-            b.hx,
-            self.loop_ratio * b.hy,
+            hx,
+            self.loop_ratio * hy,
             taper=self.taper * dc.taper,
             handle_shift=self.handle_shift,
             side="left",
