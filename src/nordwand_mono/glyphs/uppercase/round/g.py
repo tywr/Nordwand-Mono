@@ -11,8 +11,8 @@ class UppercaseGGlyph(RoundUppercaseGlyph):
     offset = 1
     opening1 = {100: 0.494, 400: 0.51, 700: 0.526}
     xmid_ratio = 0.53
-    stroke_x_right_dampening = 0.7
-    stroke_y_right_dampening = 0.8
+    stroke_x_right_ratio = {400: 1, 700: 0.882}
+    stroke_y_right_ratio = {400: 1, 700: 0.934}
     thinning = 1
     stroke_x_ratio = {400: 1, 700: 0.98}
     extra_cut_ratio = 0.3
@@ -22,8 +22,8 @@ class UppercaseGGlyph(RoundUppercaseGlyph):
         b = self.body(dc)
         ec = self.extra_cut(dc)
         sx, sy = self.get_strokes(dc)
-        rsx = self.get_thinned_stroke(dc, coefficient=self.stroke_x_right_dampening)
-        msy = self.get_thinned_stroke(dc, coefficient=self.stroke_x_right_dampening, stroke=sy)
+        rsx = self.weighted(dc, "stroke_x_right_ratio") * sx
+        msy = self.weighted(dc, "stroke_y_right_ratio") * sy
         rhx, rhy = self.right_hx_ratio * b.hx, b.hy
         yc1 = b.y1 + b.height * self.weighted(dc, "opening1")
         yc2 = b.y1 + b.height * self.opening2 - ec

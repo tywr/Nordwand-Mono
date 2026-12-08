@@ -12,7 +12,7 @@ class FourGlyph(NumberGlyph):
     vertical_ratio = {100: 0.272, 400: 0.31, 700: 0.341}
     mid_bar_ratio = 0.61
     width_ratio = 1.16
-    diag_stroke_dampening = 0.85
+    diag_stroke_ratio = {400: 1, 700: 0.945}
     stroke_x_ratio = {400: 1, 700: 0.939}
 
     def draw(self, pen, dc):
@@ -26,7 +26,7 @@ class FourGlyph(NumberGlyph):
         ymid = b.y1 + self.weighted(dc, "vertical_ratio") * b.height
         ybar = b.y1 + self.mid_bar_ratio * b.height
 
-        s = self.get_thinned_stroke(dc, coefficient=self.diag_stroke_dampening, stroke=sx)
+        s = self.weighted(dc, "diag_stroke_ratio") * sx
 
         # Diagonal bar
         draw_parallelogramm(pen, s, b.x1, ymid, xtop - sx / 2, b.y2)

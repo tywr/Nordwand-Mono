@@ -14,8 +14,7 @@ class AmpersandGlyph(Glyph):
     opening2 = 0.75
     stroke_x_ratio = {400: 1, 700: 0.919}
     stroke_y_ratio = {400: 1, 700: 0.931}
-    stroke_ratio = 0.85
-    stroke_dampening = 0.8
+    stroke_ratio = {400: 0.85, 700: 0.79}
     thinning = 0.75
 
     # Top parameters
@@ -49,7 +48,7 @@ class AmpersandGlyph(Glyph):
             uppercase=True,
         )
         sx, sy = self.get_strokes(dc)
-        s = self.get_thinned_stroke(dc, self.stroke_dampening) * self.stroke_ratio
+        s = self.weighted(dc, "stroke_ratio") * sx
         ec = self.extra_cut(dc)
         yc1 = b.y1 + self.opening1 * b.height + ec
         xr = b.xmid + self.top_loop_x_ratio * b.width / 2

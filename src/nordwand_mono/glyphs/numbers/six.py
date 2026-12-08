@@ -12,7 +12,7 @@ class SixGlyph(NumberGlyph):
     taper_shift = 12
     cap_x = {100: 0.651, 400: 0.69, 700: 0.718}
     joint_x = 1.4
-    stroke_ratio = 1.0
+    stroke_ratio = {400: 1, 700: 0.927}
     control_coef_1 = 0.66
     control_coef_2 = 0.15
     loop_shift = {100: -6.6, 400: 0, 700: 5.4}
@@ -20,7 +20,6 @@ class SixGlyph(NumberGlyph):
     spine_k_ratio = 0.75
     stroke_x_ratio = {400: 1, 700: 0.939}
     stroke_y_ratio = {400: 1, 700: 0.948}
-    stroke_dampening = 0.8
 
     def body(self, dc):
         return dc.body_bounds(
@@ -36,7 +35,7 @@ class SixGlyph(NumberGlyph):
     def draw(self, pen, dc):
         b = self.body(dc)
         sx, sy = self.get_strokes(dc)
-        s = self.stroke_ratio * self.get_thinned_stroke(dc, self.stroke_dampening)
+        s = self.weighted(dc, "stroke_ratio") * sx
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         taper = self.taper_shift / (1 + sx)
 

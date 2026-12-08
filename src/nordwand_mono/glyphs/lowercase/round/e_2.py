@@ -55,7 +55,7 @@ class LowercaseE2Glyph(RoundLowercaseGlyph):
 
         draw_corner(
             pen,
-            self.get_thinned_stroke(dc, coefficient=self.thinning2),
+            sx * self.thinning2,
             sy,
             b.x2,
             (b.y2 + ymid) / 2,

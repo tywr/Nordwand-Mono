@@ -63,7 +63,7 @@ class LowercaseEGlyph(RoundLowercaseGlyph):
         )
         draw_arch(
             pen,
-            self.get_thinned_stroke(dc, coefficient=self.thinning2),
+            sx * self.thinning2,
             sy,
             b.x1,
             yt1,

@@ -85,7 +85,7 @@ class LowercaseAGlyph(Glyph):
         """Bottom and top loops within `b`, without the stem; returns the
         bottom of the top loop."""
         ec = self.extra_cut(dc)
-        ymid = b.y1 + self.mid_height * b.height
+        ymid = b.y1 + self.weighted(dc, "mid_height") * b.height
         ycut = b.y1 + self.cap_height * b.height - ec
         chrx = self.cap_right_hx_ratio * b.hx
         chry = self.cap_right_hy_ratio * b.hy

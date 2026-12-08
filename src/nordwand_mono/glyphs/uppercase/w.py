@@ -14,8 +14,7 @@ class UppercaseWGlyph(UppercaseGlyph):
     outer_angle = 6.5
     inner_height = 1.0
     width_ratio = 1.27
-    inner_stroke_ratio = 0.92
-    inner_stroke_dampening = 0.7
+    inner_stroke_ratio = {400: 0.92, 700: 0.826}
     lower_section_height = 1.0
     stroke_x_ratio = {400: 0.96, 700: 0.902}
     expand_factor = 1.05
@@ -30,12 +29,7 @@ class UppercaseWGlyph(UppercaseGlyph):
         lsh = self.lower_section_height * dc.stroke_y
         sx, _ = self.get_strokes(dc)
         si = (
-            self.get_thinned_stroke(
-                dc,
-                coefficient=self.inner_stroke_dampening,
-                stroke=sx,
-            )
-            * self.inner_stroke_ratio
+            sx * self.weighted(dc, "inner_stroke_ratio")
         )
         a = radians(self.outer_angle)
         run = b.height * tan(a) + sx / cos(a)

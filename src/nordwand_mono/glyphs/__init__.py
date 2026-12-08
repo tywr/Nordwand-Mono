@@ -32,6 +32,7 @@ class Glyph(ABC):
     stroke_y_ratio: float | dict = 1
     # Extra cut ratio
     extra_cut_ratio = 0.66
+    # Ratio of sx on cut endings, see `get_thinned_stroke`
     thinning = 1
     # Expand factor
     expand_factor = 1
@@ -55,24 +56,10 @@ class Glyph(ABC):
         sy = self.weighted(dc, "stroke_y_ratio") * dc.stroke_y
         return sx, sy
 
-    def get_thinned_stroke(self, dc, coefficient=None, stroke=None, default=None):
-        """Get the thinned stroke to apply on cut endings (eg. c, a, s etc.)"""
-
-        def damp(stroke, default, dampening):
-            return max(0, dampening * (stroke - default)) + min(default, stroke)
-
-        if not stroke:
-            s, _ = self.get_strokes(dc)
-        else:
-            s = stroke
-
-        if coefficient is None:
-            coefficient = self.thinning
-
-        if not default:
-            return damp(s, dc.default_stroke, coefficient)
-        else:
-            return damp(s, default, coefficient)
+    def get_thinned_stroke(self, dc):
+        """Thinned stroke to apply on cut endings (eg. c, a, s etc.)"""
+        sx, _ = self.get_strokes(dc)
+        return sx * self.weighted(dc, "thinning")
 
     def extra_cut(self, dc) -> int:
         return min(

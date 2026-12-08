@@ -7,9 +7,8 @@ class OSlashGlyph(RoundLowercaseGlyph):
     name = "oslash"
     unicode = "0xF8"
     offset = 0
-    slash_stroke_dampening = 0.3
     slash_length = 1.55
-    slash_stroke = 0.8
+    slash_stroke = {400: 0.8, 700: 0.574}
 
     def draw(
         self,
@@ -25,7 +24,7 @@ class OSlashGlyph(RoundLowercaseGlyph):
             width_ratio=self.width_ratio,
         )
         sx, sy = self.get_strokes(dc)
-        ss = self.get_thinned_stroke(dc, self.slash_stroke_dampening) * self.slash_stroke
+        ss = self.weighted(dc, "slash_stroke") * sx
         sl = self.slash_length * b.width
         draw_loop(pen, sx, sy, b.x1, b.y1, b.x2, b.y2, b.hx, b.hy)
         draw_rect(

@@ -14,12 +14,10 @@ class LowercaseEthGlyph(SixGlyph):
     cap_x = {100: 0.811, 400: 0.85, 700: 0.878}
     taper = 0.2
     crossbar_offset = 0.15
-    crossbar_stroke_dampening = 0.6
-    crossbar_stroke_ratio = 0.7
+    crossbar_stroke_ratio = {400: 0.7, 700: 0.597}
     crossbar_width = 0.7
     spine_k_ratio = 0.85
-    stroke_ratio = 0.92
-    stroke_dampening = 0.8
+    stroke_ratio = {400: 0.92, 700: 0.852}
     angle = 22
 
     def body(self, dc):
@@ -46,8 +44,8 @@ class LowercaseEthGlyph(SixGlyph):
         # Fetch the drawing context
         b = self.body(dc)
         s = (
-            self.get_thinned_stroke(dc, coefficient=self.crossbar_stroke_dampening)
-            * self.crossbar_stroke_ratio
+            self.get_strokes(dc)[0]
+            * self.weighted(dc, "crossbar_stroke_ratio")
         )
         w = self.crossbar_width * b.width
         dx = self.crossbar_offset * b.height

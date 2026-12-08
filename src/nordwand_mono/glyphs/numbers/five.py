@@ -23,7 +23,6 @@ class FiveGlyph(NumberGlyph):
     hy_ratio = 0.9
     opening = 0.28
     top_loop_offset = {100: 0.054, 400: 0, 700: -0.04}
-    loop_stroke_y_dampening = 1
     stroke_ratio = 0.88
     extra_cut_ratio = 0.22
 
@@ -53,7 +52,7 @@ class FiveGlyph(NumberGlyph):
         params = draw_arch(
             base_glyph.getPen(),
             sx,
-            self.get_thinned_stroke(dc, coefficient=self.loop_stroke_y_dampening, stroke=sy),
+            sy,
             xt1,
             b.y1,
             b.x2,

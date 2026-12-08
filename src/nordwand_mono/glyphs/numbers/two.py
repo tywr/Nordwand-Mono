@@ -22,8 +22,7 @@ class TwoGlyph(NumberGlyph):
     name = "two"
     unicode = "0x32"
     offset = 0
-    diag_stroke_ratio = 0.92
-    diag_dampening_ratio = 0.75
+    diag_stroke_ratio = {400: 0.92, 700: 0.845}
     width_ratio = 1.04
     loop_y_left_ratio = 0.6
     loop_y_right_ratio = 0.55
@@ -47,7 +46,7 @@ class TwoGlyph(NumberGlyph):
         )
         ec = self.extra_cut(dc)
         sx, sy = self.get_strokes(dc)
-        sd = self.get_thinned_stroke(dc, coefficient=self.diag_dampening_ratio, stroke=sx * self.diag_stroke_ratio)
+        sd = self.weighted(dc, "diag_stroke_ratio") * sx
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
         xt2 = b.x2 - b.width * self.top_right_offset
         xb1 = b.x1 + b.width * self.bottom_left_offset
