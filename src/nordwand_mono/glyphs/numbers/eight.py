@@ -15,6 +15,7 @@ class EightGlyph(NumberGlyph):
     stroke_x_ratio = {400: 1, 700: 0.939}
     stroke_y_ratio = {400: 1, 700: 0.965}
     thinning = 0.85
+    reduce_v_overshoot = 0
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -27,9 +28,11 @@ class EightGlyph(NumberGlyph):
             width_ratio=self.width_ratio,
             number=True,
         )
+        if self.weighted(dc, "reduce_v_overshoot") >= 0:
+            b.reduce_v_overshoot(self.weighted(dc, "reduce_v_overshoot"))
         sx, sy = self.get_strokes(dc)
         hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
-        ymid = b.y1 + b.height * self.height_ratio
+        ymid = b.y1 + b.height * self.weighted(dc, "height_ratio")
         wtop = self.weighted(dc, "loop_width_ratio") * b.width
         dtop = (b.width - wtop) / 2
         ov = self.extra_overshoot * b.height
@@ -44,7 +47,7 @@ class EightGlyph(NumberGlyph):
             b.x2 - dtop,
             b.y2 + ov,
             hx,
-            hy * (1 - self.height_ratio),
+            hy * (1 - self.weighted(dc, "height_ratio")),
             taper=0.63,
             side="bottom",
         )
@@ -59,7 +62,7 @@ class EightGlyph(NumberGlyph):
             b.x2,
             ymid + sy / 2,
             hx,
-            hy * self.height_ratio,
+            hy * self.weighted(dc, "height_ratio"),
             taper=0.75,
             side="top",
         )

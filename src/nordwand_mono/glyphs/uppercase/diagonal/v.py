@@ -12,8 +12,8 @@ class UppercaseVGlyph(DiagonalUppercaseGlyph):
 
     def draw(self, pen, dc):
         b = self.body(dc)
-        s = self.branch_stroke_ratio * dc.stroke_x
-        ov = self.overlap * s
+        s, _ = self.get_strokes(dc)
+        ov = self.weighted(dc, "overlap") * s
         lsh = self.section_height * dc.stroke_y
 
         glyph = ufoLib2.objects.Glyph()

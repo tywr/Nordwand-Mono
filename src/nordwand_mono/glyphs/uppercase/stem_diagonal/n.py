@@ -22,7 +22,7 @@ class UppercaseNGlyph(StemDiagonalUppercaseGlyph):
         b = self.body(dc)
         sx, _ = self.get_strokes(dc)
         si = self.inner_stroke(dc.stroke_x, dc)
-        ov = sx * self.overlap
+        ov = sx * self.weighted(dc, "overlap")
         sh = self.section_height * dc.stroke_y
 
         glyph = ufoLib2.objects.Glyph()

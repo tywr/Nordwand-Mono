@@ -14,6 +14,7 @@ class FourGlyph(NumberGlyph):
     width_ratio = 1.16
     diag_stroke_ratio = {400: 1, 700: 0.945}
     stroke_x_ratio = {400: 1, 700: 0.939}
+    stroke_y_ratio = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -32,7 +33,7 @@ class FourGlyph(NumberGlyph):
         draw_parallelogramm(pen, s, b.x1, ymid, xtop - sx / 2, b.y2)
 
         # Horizontal line
-        draw_rect(pen, b.x1, ymid - dc.stroke_y, b.x2, ymid)
+        draw_rect(pen, b.x1, ymid - sy, b.x2, ymid)
 
         # Vertical line
         draw_rect(pen, xmid - sx / 2, b.y1, xmid + sx / 2, ybar)

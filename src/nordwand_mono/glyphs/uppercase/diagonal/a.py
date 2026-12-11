@@ -16,18 +16,17 @@ class UppercaseAGlyph(DiagonalUppercaseGlyph):
         """Both branches meeting at the apex, with the crotch cut below it.
         Returns the overlap at the apex and the branches' horizontal width."""
         sx, sy = self.get_strokes(dc)
-        s = self.branch_stroke_ratio * sx
-        ov = self.overlap * s
+        ov = self.overlap * sx
         ush = self.section_height * sy
 
         glyph = ufoLib2.objects.Glyph()
         gpen = glyph.getPen()
         # Left branch
         draw_parallelogramm(
-            gpen, s, b.x2, b.y1, b.xmid - ov, b.y2, direction="top-left"
+            gpen, sx, b.x2, b.y1, b.xmid - ov, b.y2, direction="top-left"
         )
         # Right branch
-        _, delta = draw_parallelogramm(gpen, s, b.x1, b.y1, b.xmid + ov, b.y2)
+        _, delta = draw_parallelogramm(gpen, sx, b.x1, b.y1, b.xmid + ov, b.y2)
 
         # As in the V, cut where the branches cross so the apex keeps a fixed
         # depth above the inner crotch instead of thickening

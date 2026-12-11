@@ -31,7 +31,7 @@ class UppercaseWGlyph(UppercaseGlyph):
         si = (
             sx * self.weighted(dc, "inner_stroke_ratio")
         )
-        a = radians(self.outer_angle)
+        a = radians(self.weighted(dc, "outer_angle"))
         run = b.height * tan(a) + sx / cos(a)
         xi1 = b.x1 + run
         xi2 = b.x2 - run
@@ -44,7 +44,7 @@ class UppercaseWGlyph(UppercaseGlyph):
         _, do = draw_parallelogramm(
             gpen, sx, b.x1, b.y2, xi1, b.y1, direction="bottom-right"
         )
-        ov = self.overlap * do
+        ov = self.weighted(dc, "overlap") * do
         draw_parallelogramm(gpen, sx, b.x2, b.y2, xi2, b.y1, direction="bottom-left")
 
         # Inner branches, their feet starting where the outer ones do and

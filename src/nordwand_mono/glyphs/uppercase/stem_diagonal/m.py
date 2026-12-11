@@ -24,8 +24,8 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
         b = self.body(dc)
         sx, _ = self.get_strokes(dc)
         si = self.inner_stroke(sx, dc)
-        ov = sx * self.overlap
-        ovm = sx * self.mid_overlap
+        ov = sx * self.weighted(dc, "overlap")
+        ovm = sx * self.weighted(dc, "mid_overlap")
         yi = b.y1 + self.inner_height * b.height
         # Ink trap tips, section_height below the top
         ush = self.section_height * dc.stroke_y

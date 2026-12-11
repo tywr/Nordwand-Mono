@@ -34,7 +34,8 @@ class TwoGlyph(NumberGlyph):
     opening = 0.69
     spine_junction_ratio = 0.7
     spine_k_ratio = 0.8
-
+    foot_stroke_ratio = 1
+    thinning = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -48,11 +49,15 @@ class TwoGlyph(NumberGlyph):
         sx, sy = self.get_strokes(dc)
         sd = self.weighted(dc, "diag_stroke_ratio") * sx
         hx, hy = self.hx_ratio * b.hx, self.hy_ratio * b.hy
-        xt2 = b.x2 - b.width * self.top_right_offset
+        xt2 = b.x2 - b.width * self.weighted(dc, "top_right_offset")
         xb1 = b.x1 + b.width * self.bottom_left_offset
         yb1 = b.y1 + sy - b.height * self.bottom_left_y_offset
         yl1 = b.y2 - self.loop_y_left_ratio * b.height - ec
-        yr = b.y2 - self.loop_y_right_ratio * b.height / 2 + self.weighted(dc, "loop_y_right_shift")
+        yr = (
+            b.y2
+            - self.weighted(dc, "loop_y_right_ratio") * b.height / 2
+            + self.weighted(dc, "loop_y_right_shift")
+        )
 
         loop_glyph = ufoLib2.objects.Glyph()
         thy = hy * (b.y2 - yl1) / b.height
@@ -86,16 +91,22 @@ class TwoGlyph(NumberGlyph):
             b.xmid,
             b.y2,
             xt2,
-            yr, 
+            yr,
             xb1,
             yb1,
-            b.hx * (xt2 - b.x1) / b.width * self.top_right_hx_ratio,
-            0.5 * (b.hy + thy) * self.loop_y_right_ratio,
-            junction=self.spine_junction_ratio,
-            k=self.spine_k_ratio,
-            orientation="bottom-left"
+            b.hx * (xt2 - b.x1) / b.width * self.weighted(dc, "top_right_hx_ratio"),
+            0.5 * (b.hy + thy) * self.weighted(dc, "loop_y_right_ratio"),
+            junction=self.weighted(dc, "spine_junction_ratio"),
+            k=self.weighted(dc, "spine_k_ratio"),
+            orientation="bottom-left",
         )
-        
+
         # Bottom bar
         draw_rect(pen, xb1, 0, b.x2, yb1)
-        draw_rect(pen, xb1 + spine.delta / 2, 0, b.x2, dc.stroke_y)
+        draw_rect(
+            pen,
+            xb1 + spine.delta / 2,
+            0,
+            b.x2,
+            dc.stroke_y * self.weighted(dc, "foot_stroke_ratio"),
+        )

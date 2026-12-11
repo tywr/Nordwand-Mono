@@ -36,7 +36,7 @@ class UppercaseSGlyph(UppercaseGlyph):
         ec = self.extra_cut(dc)
         yc1 = b.y1 + b.height * self.opening1 + ec
         yc2 = b.y1 + b.height * self.opening2 - ec
-        ymid = b.y1 + self.mid_height * b.height
+        ymid = b.y1 + self.weighted(dc, "mid_height") * b.height
         x1 = b.x1 + self.left_offset * b.width
         x2 = b.x2 - self.right_offset * b.width
         hxt = (1 - self.left_offset - self.right_offset) * b.hx
@@ -54,7 +54,7 @@ class UppercaseSGlyph(UppercaseGlyph):
             b.xmid,
             b.y2,
             hxt,
-            hy * (1 - self.mid_height),
+            hy * (1 - self.weighted(dc, "mid_height")),
             orientation="top-right",
         )
         bhx, bhy, bihx, bihy = draw_corner(
@@ -66,7 +66,7 @@ class UppercaseSGlyph(UppercaseGlyph):
             b.xmid,
             b.y1,
             hx,
-            hy * self.mid_height,
+            hy * self.weighted(dc, "mid_height"),
             orientation="bottom-left",
         )
 

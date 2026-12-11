@@ -25,6 +25,7 @@ class FiveGlyph(NumberGlyph):
     top_loop_offset = {100: 0.054, 400: 0, 700: -0.04}
     stroke_ratio = 0.88
     extra_cut_ratio = 0.22
+    cap_stroke_ratio = 1
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -70,7 +71,7 @@ class FiveGlyph(NumberGlyph):
         _, delta = draw_parallelogramm(NullPen(), sd, xj, yj, xj + oj, b.y2)
 
         draw_parallelogramm(base_glyph.getPen(), sd, xj - delta, yj, xj + oj - delta, b.y2)
-        draw_rect(base_glyph.getPen(), xj + oj - 2 * delta, b.y2 - dc.stroke_y, xc, b.y2)
+        draw_rect(base_glyph.getPen(), xj + oj - 2 * delta, b.y2 - sy * self.weighted(dc, "cap_stroke_ratio"), xc, b.y2)
 
         # Bottom part of the loop
         draw_loop(

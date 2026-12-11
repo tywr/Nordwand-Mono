@@ -34,11 +34,15 @@ class OpenEGlyph(Glyph, ABC):
     mirrored = False
     cap = False
     number = False
+    mid_stroke_ratio = 1
     mid_stroke_alt = False  # Thinner middle bar, like the bar of the e
     thinning = 1
+    reduce_v_overshoot = 0
+    taper1 = 0.65
+    taper2 = 0.65
 
     def body(self, dc):
-        return dc.body_bounds(
+        body = dc.body_bounds(
             offset=self.offset,
             height="cap" if self.cap or self.number else "x_height",
             overshoot_bottom=True,
@@ -48,11 +52,13 @@ class OpenEGlyph(Glyph, ABC):
             number=self.number,
             uppercase=self.cap,
         )
+        if self.weighted(dc, "reduce_v_overshoot") >= 0:
+            body.reduce_v_overshoot(self.weighted(dc, "reduce_v_overshoot"))
+        return body
 
     def mid_stroke(self, dc):
-        return (
-            dc.stroke_alt if self.mid_stroke_alt else self.get_strokes(dc)[1]
-        )
+        ratio = self.weighted(dc, "mid_stroke_ratio")
+        return dc.stroke_alt if self.mid_stroke_alt else self.get_strokes(dc)[1] * ratio
 
     def draw(self, pen, dc):
         if self.mirrored:
@@ -71,15 +77,21 @@ class OpenEGlyph(Glyph, ABC):
         xt2 = b.x2 - self.top_left_offset * b.width
         xl1 = b.x1 + self.top_right_offset * b.width
         xl2 = b.x2 - self.top_right_offset * b.width
-        xc = b.x2 - self.mid_length * b.width - ec
+        xc = b.x2 - self.weighted(dc, "mid_length") * b.width - ec
         yc1 = b.y1 + self.opening1 * b.height + ec
         yc2 = b.y1 + self.opening2 * b.height - ec
-        ymid = b.y1 + self.mid_ratio * b.height
+        ymid = b.y1 + self.weighted(dc, "mid_ratio") * b.height
         sm = self.mid_stroke(dc)
-        taper = max(self.taper * dc.taper, 0.65)
+        taper1 = max(self.taper * dc.taper, self.weighted(dc, "taper1"))
+        taper2 = max(self.taper * dc.taper, self.weighted(dc, "taper2"))
 
         # Top loop
-        ytmid = b.y1 + self.mid_ratio * b.height + self.mid_stroke(dc) / 2 - sy
+        ytmid = (
+            b.y1
+            + self.weighted(dc, "mid_ratio") * b.height
+            + self.mid_stroke(dc) / 2
+            - sy
+        )
         draw_arch(
             pen,
             sx,
@@ -90,7 +102,7 @@ class OpenEGlyph(Glyph, ABC):
             b.y2,
             hx * (xl2 - xl1) / b.width,
             hy * (b.y2 - ytmid) / b.height,
-            taper=taper,
+            taper=taper1,
             side="bottom",
             cut="left",
         )
@@ -119,7 +131,7 @@ class OpenEGlyph(Glyph, ABC):
             ymid - sm / 2 + sy,
             hx,
             hy * (ymid - sm / 2 + sy - b.y1) / b.height,
-            taper=taper,
+            taper=taper2,
             side="top",
             cut="left",
         )
