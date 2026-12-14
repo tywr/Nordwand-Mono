@@ -15,7 +15,7 @@ class UppercaseAeGlyph(UppercaseGlyph):
     stroke_x_ratio = {400: 0.95, 700: 0.854}
     width_ratio = 1.3
     mid_ratio = 0.52
-    xmid_ratio = 0.55
+    xmid_ratio = 0.53
     branch_stroke_ratio = 0.99
     upper_section_height = 1
 

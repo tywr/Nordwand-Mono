@@ -1,6 +1,7 @@
 from nordwand_mono.glyphs import Glyph
 from nordwand_mono.draw.arch import draw_arch
 from nordwand_mono.draw.rect import draw_rect
+from nordwand_mono.draw.loop import draw_loop
 
 
 class SharpSGlyph(Glyph):
@@ -17,17 +18,24 @@ class SharpSGlyph(Glyph):
     stroke_y_ratio = 1.00
     hx_ratio = 1
     hy_ratio = 1
+    height = "ascent"
+    reduce_v_overshoot = 0
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
             offset=self.offset,
-            height="cap",
+            height=self.height,
             uppercase=True,
             overshoot_top=True,
             width_ratio=self.width_ratio,
         )
+        if self.weighted(dc, "reduce_v_overshoot"):
+            b.reduce_v_overshoot(self.weighted(dc, "reduce_v_overshoot"))
         sx, sy = self.get_strokes(dc)
-        hx, hy = b.hx * self.hx_ratio, b.hy * self.hy_ratio
+        hx, hy = (
+            b.hx * self.weighted(dc, "hx_ratio"),
+            b.hy * self.weighted(dc, "hy_ratio"),
+        )
         ymid = b.y1 + self.mid_ratio * b.height
         o = self.offset_lower_bar * b.width + sx / 2
         yt = -self.tail_reach * b.height
@@ -56,7 +64,7 @@ class SharpSGlyph(Glyph):
             side="bottom",
             cut="left",
         )
-        draw_arch(
+        draw_loop(
             pen,
             sx,
             sy,
@@ -66,9 +74,7 @@ class SharpSGlyph(Glyph):
             b.y2,
             hx * (upper_x2 - b.x1) / b.width,
             hy * (b.y2 - ymid + sy / 2) / b.height,
-            taper=0.5,
-            side="bottom",
-            cut="bottom",
+            quarter="top-left"
         )
 
         # Lower loop (full width)
@@ -98,9 +104,9 @@ class SharpSGlyph(Glyph):
         draw_rect(
             pen,
             b.x1 + o,
-            b.y1,
+            0,
             (lower_x1 + lower_x2) / 2,
-            b.y1 + sy,
+            0 + sy,
         )
 
 
