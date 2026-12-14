@@ -18,6 +18,8 @@ class LowercaseAeGlyph(LowercaseAGlyph, LowercaseEGlyph):
     stroke_x_ratio = {400: 0.95, 700: 0.796}
     stroke_y_ratio = {400: 1.01, 700: 0.87}
     extra_cut_ratio = 0.2
+    xmid_ratio = 0.5
+    mid_taper = 0.75
 
     def draw(self, pen, dc):
         b = dc.body_bounds(
@@ -27,12 +29,13 @@ class LowercaseAeGlyph(LowercaseAGlyph, LowercaseEGlyph):
             width_ratio=self.width_ratio,
         )
         sx, sy = self.get_strokes(dc)
+        xmid = b.x1 + self.xmid_ratio * b.width
 
         # Each half keeps the body's o shape once rescaled
         def half(x1, x2):
             return replace(b, x1=x1, x2=x2, hx=b.hx * (x2 - x1) / b.width)
 
         self.draw_a(
-            pen, dc, half(b.x1, b.xmid + sx / 2), sx, sy, stem=False, right_taper=0.75
+            pen, dc, half(b.x1, xmid + sx / 2), sx, sy, stem=False, right_taper=self.mid_taper
         )
-        self.draw_e(pen, dc, half(b.xmid - sx / 2, b.x2), sx, sy, left_taper=0.75)
+        self.draw_e(pen, dc, half(xmid - sx / 2, b.x2), sx, sy, left_taper=self.mid_taper)
