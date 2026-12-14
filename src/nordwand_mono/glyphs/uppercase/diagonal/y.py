@@ -26,9 +26,11 @@ class UppercaseYGlyph(DiagonalUppercaseGlyph):
         d = parallelogramm_delta(s, b.xmid - sx / 2, yj, b.x2, b.y2)
         glyph = ufoLib2.objects.Glyph()
         gpen = glyph.getPen()
-        _, delta = draw_parallelogramm(gpen, s, b.xmid - d / 2, yj, b.x2, b.y2)
+        _, delta = draw_parallelogramm(
+            gpen, s, b.xmid - d / 2, yj, b.x2, b.y2, cuts=[b.xmid]
+        )
         draw_parallelogramm(
-            gpen, s, b.xmid + d / 2, yj, b.x1, b.y2, direction="top-left"
+            gpen, s, b.xmid + d / 2, yj, b.x1, b.y2, direction="top-left", cuts=[b.xmid]
         )
         # As in the V, the branches meet ish above the junction
         ish = self.section_height * dc.stroke_y

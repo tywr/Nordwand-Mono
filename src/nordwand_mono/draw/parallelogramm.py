@@ -125,6 +125,7 @@ def draw_parallelogramm(
     direction="top-right",
     no_draw=False,
     overwrite_section=None,
+    cuts=(),
 ):
     """Slanted band with horizontal ends, from (x1, y1) to (x2, y2), drawn
     with a perpendicular thickness of `stroke` whatever its angle, so the
@@ -135,7 +136,11 @@ def draw_parallelogramm(
     `overwrite_section` forces that horizontal width instead, e.g. the
     `delta` returned by another parallelogramm, so the two share the same
     section and join flush. `stroke` is then ignored, and the thickness
-    follows from the section and the angle."""
+    follows from the section and the angle.
+
+    `cuts` are x positions of junction middles: everything of the band past
+    each one, on the side away from its far end, is cut off, so an
+    overlapping band never bleeds out on the other side of a junction."""
     if overwrite_section is None:
         delta = parallelogramm_delta(stroke, x1, y1, x2, y2)
     else:
@@ -153,8 +158,26 @@ def draw_parallelogramm(
         points = [(x1, y1), (x1 - delta, y1), (x2, y2), (x2 + delta, y2)]
     else:
         raise ValueError(f"Unknown direction {direction}")
+    for xc in cuts:
+        # Keep the side of the endpoint farther from the cut
+        sign = 1 if max((x1, x2), key=lambda x: abs(x - xc)) > xc else -1
+        points = cut_polygon(points, xc, sign)
     draw_polygon(pen, points=points)
     return phi, delta
+
+
+def cut_polygon(points, xc, sign):
+    """Part of the convex polygon `points` right of x = xc (sign=1) or left
+    of it (sign=-1), Sutherland-Hodgman on one vertical edge."""
+    out = []
+    for i, (xa, ya) in enumerate(points):
+        xb, yb = points[(i + 1) % len(points)]
+        a_in, b_in = sign * (xa - xc) >= 0, sign * (xb - xc) >= 0
+        if a_in:
+            out.append((xa, ya))
+        if a_in != b_in:
+            out.append((xc, ya + (yb - ya) * (xc - xa) / (xb - xa)))
+    return out
 
 
 def draw_parallelogramm_vertical(

@@ -43,6 +43,8 @@ class UppercaseNGlyph(StemDiagonalUppercaseGlyph):
             x_top,
             b.y2,
             direction="top-left",
+            # Cut past the stems' middles so it never bleeds out of them
+            cuts=[b.x1 + sx / 2, b.x2 - sx / 2],
         )
 
         # Ink traps, as in the M. Each edge of the diagonal leaves a stem at

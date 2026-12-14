@@ -48,6 +48,9 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
             left_bottom,
             yi,
             direction="bottom-right",
+            # Cut past the stem's and the middle vertex's middles so it never
+            # bleeds out on the other side
+            cuts=[b.x1 + sx / 2, b.xmid],
         )
         _, dr = draw_parallelogramm(
             gpen,
@@ -57,6 +60,7 @@ class UppercaseMGlyph(StemDiagonalUppercaseGlyph):
             right_bottom,
             yi,
             direction="bottom-left",
+            cuts=[b.x2 - sx / 2, b.xmid],
         )
         cut_glyph = ufoLib2.objects.Glyph()
 

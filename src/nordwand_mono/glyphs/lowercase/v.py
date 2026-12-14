@@ -27,8 +27,12 @@ class LowercaseVGlyph(Glyph):
 
         glyph = ufoLib2.objects.Glyph()
         gpen = glyph.getPen()
-        _, delta = draw_parallelogramm(gpen, s, b.xmid - ov, 0, b.x2, b.y2)
-        draw_parallelogramm(gpen, s, b.xmid + ov, 0, b.x1, b.y2, direction="top-left")
+        _, delta = draw_parallelogramm(
+            gpen, s, b.xmid - ov, 0, b.x2, b.y2, cuts=[b.xmid]
+        )
+        draw_parallelogramm(
+            gpen, s, b.xmid + ov, 0, b.x1, b.y2, direction="top-left", cuts=[b.xmid]
+        )
         cut_glyph = ufoLib2.objects.Glyph()
         draw_polygon(
             cut_glyph.getPen(),

@@ -25,6 +25,7 @@ class UppercaseVGlyph(DiagonalUppercaseGlyph):
             0,
             b.x2,
             b.y2,
+            cuts=[b.xmid],
         )
         draw_parallelogramm(
             gpen,
@@ -34,6 +35,7 @@ class UppercaseVGlyph(DiagonalUppercaseGlyph):
             b.x1,
             b.y2,
             direction="top-left",
+            cuts=[b.xmid],
         )
         cut_glyph = ufoLib2.objects.Glyph()
         draw_polygon(

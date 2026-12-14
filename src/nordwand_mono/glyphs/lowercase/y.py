@@ -56,9 +56,11 @@ class LowercaseYGlyph(Glyph):
             b.y2,
             direction="top-left",
             overwrite_section=delta,
+            cuts=[b.xmid],
         )
         draw_parallelogramm(
-            gpen, s, b.xmid - ov, b.y1, b.x2, b.y2, overwrite_section=delta
+            gpen, s, b.xmid - ov, b.y1, b.x2, b.y2, overwrite_section=delta,
+            cuts=[b.xmid],
         )
         # As in the v, the branches meet lsh above the baseline
         cut_glyph = ufoLib2.objects.Glyph()

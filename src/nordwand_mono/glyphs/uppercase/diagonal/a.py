@@ -23,10 +23,12 @@ class UppercaseAGlyph(DiagonalUppercaseGlyph):
         gpen = glyph.getPen()
         # Left branch
         draw_parallelogramm(
-            gpen, sx, b.x2, b.y1, b.xmid - ov, b.y2, direction="top-left"
+            gpen, sx, b.x2, b.y1, b.xmid - ov, b.y2, direction="top-left", cuts=[b.xmid]
         )
         # Right branch
-        _, delta = draw_parallelogramm(gpen, sx, b.x1, b.y1, b.xmid + ov, b.y2)
+        _, delta = draw_parallelogramm(
+            gpen, sx, b.x1, b.y1, b.xmid + ov, b.y2, cuts=[b.xmid]
+        )
 
         # As in the V, cut where the branches cross so the apex keeps a fixed
         # depth above the inner crotch instead of thickening

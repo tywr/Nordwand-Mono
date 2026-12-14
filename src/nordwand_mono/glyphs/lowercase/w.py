@@ -38,16 +38,45 @@ class LowercaseWGlyph(Glyph):
         glyph = ufoLib2.objects.Glyph()
         gpen = glyph.getPen()
 
-        # Outer branches; `do` is their horizontal width
+        # Outer branches' horizontal width `do`, inner ones' `di`
         _, do = draw_parallelogramm(
-            gpen, sx, b.x1, b.y2, xi1, b.y1, direction="bottom-right"
+            None, sx, b.x1, b.y2, xi1, b.y1, no_draw=True
         )
         ov = self.weighted(dc, "overlap") * do
-        draw_parallelogramm(gpen, sx, b.x2, b.y2, xi2, b.y1, direction="bottom-left")
+        _, di = draw_parallelogramm(
+            None, si, xi1 - ov, b.y1, b.xmid + ov / 2, yi, no_draw=True
+        )
+        def x_at(p, q, y):
+            """x of the line through p and q at height y."""
+            return p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1])
+
+        def x_cross(e, f):
+            """x where the lines e and f, as (bottom, top) points, cross."""
+            ae, af = x_at(*e, 0), x_at(*f, 0)
+            se, sf = x_at(*e, 1) - ae, x_at(*f, 1) - af
+            return ae + se * (af - ae) / (se - sf)
+
+        # Inner edges of the strokes, as (bottom, top) points
+        outer_l = ((xi1, b.y1), (b.x1 + do, b.y2))
+        outer_r = ((xi2, b.y1), (b.x2 - do, b.y2))
+        inner_l_out = ((xi1 - ov, b.y1), (b.xmid + ov / 2 - di, yi))
+        inner_r_out = ((xi2 + ov, b.y1), (b.xmid - ov / 2 + di, yi))
+        # Middles of the three junctions, where the edges facing their
+        # counter cross: each band is cut past them so it never bleeds out
+        # on the other side
+        mid_l = x_cross(outer_l, inner_l_out)
+        mid_r = x_cross(outer_r, inner_r_out)
+
+        draw_parallelogramm(
+            gpen, sx, b.x1, b.y2, xi1, b.y1, direction="bottom-right", cuts=[mid_l]
+        )
+        draw_parallelogramm(
+            gpen, sx, b.x2, b.y2, xi2, b.y1, direction="bottom-left", cuts=[mid_r]
+        )
 
         # Inner branches, their feet starting where the outer ones do and
-        # meeting at the middle; `di` is their horizontal width
-        _, di = draw_parallelogramm(
+        # meeting at the middle
+        draw_parallelogramm(
             gpen,
             si,
             xi1 - ov,
@@ -55,20 +84,19 @@ class LowercaseWGlyph(Glyph):
             b.xmid + ov / 2,
             yi,
             direction="top-right",
+            cuts=[mid_l, b.xmid],
         )
         draw_parallelogramm(
-            gpen, si, xi2 + ov, b.y1, b.xmid - ov / 2, yi, direction="top-left"
+            gpen,
+            si,
+            xi2 + ov,
+            b.y1,
+            b.xmid - ov / 2,
+            yi,
+            direction="top-left",
+            cuts=[mid_r, b.xmid],
         )
 
-        def x_at(p, q, y):
-            """x of the line through p and q at height y."""
-            return p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1])
-
-        # Inner edges of the strokes, as (bottom, top) points
-        outer_l = ((xi1, b.y1), (b.x1 + do, b.y2))
-        outer_r = ((xi2, b.y1), (b.x2 - do, b.y2))
-        inner_l_out = ((xi1 - ov, b.y1), (b.xmid + ov / 2 - di, yi))
-        inner_r_out = ((xi2 + ov, b.y1), (b.xmid - ov / 2 + di, yi))
         # The feet's inner ends, whichever stroke reaches further in
         foot_l = max(xi1, xi1 - ov + di)
         foot_r = min(xi2, xi2 + ov - di)
