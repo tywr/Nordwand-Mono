@@ -10,8 +10,9 @@ class UppercaseWGlyph(UppercaseGlyph):
     name = "uppercase_w"
     unicode = "0x57"
     offset = 0
-    overlap = 0.66
-    outer_angle = 6.5
+    overlap = {400: 0.66, 700: 0.4}
+    mid_overlap = {400: 0.66, 700: 0.6}
+    outer_angle = {400: 5.5, 700: 4}
     inner_height = 1.0
     width_ratio = 1.27
     inner_stroke_ratio = {400: 0.92, 700: 0.826}
@@ -45,6 +46,7 @@ class UppercaseWGlyph(UppercaseGlyph):
             None, sx, b.x1, b.y2, xi1, b.y1, no_draw=True
         )
         ov = self.weighted(dc, "overlap") * do
+        ovm = self.weighted(dc, "mid_overlap") * do
         _, di = draw_parallelogramm(
             None, si, xi1 - ov, b.y1, b.xmid + ov / 2, yi, no_draw=True
         )
@@ -61,8 +63,8 @@ class UppercaseWGlyph(UppercaseGlyph):
         # Inner edges of the strokes, as (bottom, top) points
         outer_l = ((xi1, b.y1), (b.x1 + do, b.y2))
         outer_r = ((xi2, b.y1), (b.x2 - do, b.y2))
-        inner_l_out = ((xi1 - ov, b.y1), (b.xmid + ov / 2 - di, yi))
-        inner_r_out = ((xi2 + ov, b.y1), (b.xmid - ov / 2 + di, yi))
+        inner_l_out = ((xi1 - ov, b.y1), (b.xmid + ovm / 2 - di, yi))
+        inner_r_out = ((xi2 + ov, b.y1), (b.xmid - ovm / 2 + di, yi))
         # Middles of the three junctions, where the edges facing their
         # counter cross: each band is cut past them so it never bleeds out
         # on the other side
