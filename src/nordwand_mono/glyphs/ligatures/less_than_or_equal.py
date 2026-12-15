@@ -20,8 +20,8 @@ class LessThanOrEqualGlyph(ContextualLigatureGlyph):
     feature_tags = ("dlig", "ss10")
     number_characters = 2
     points_right = False
-    chevron_width_ratio = 1.25
-    span_ratio = 1
+    chevron_width_ratio = 1.1
+    span_ratio = 1.1
     gap_ratio = 1
 
     def draw(self, pen, dc):

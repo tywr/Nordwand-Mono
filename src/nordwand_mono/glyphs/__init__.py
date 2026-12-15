@@ -141,7 +141,7 @@ class InfiniteLigatureForm(Glyph):
     font_feature = None
     default_italic = False
     italic_only = False
-    feature_tags = ("dlig",)
+    feature_tags = ("dlig", "ss10")
 
     def __init__(self, source, position, join_left, join_right):
         self.source = source
