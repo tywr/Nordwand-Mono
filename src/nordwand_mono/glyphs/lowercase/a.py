@@ -93,7 +93,7 @@ class LowercaseAGlyph(Glyph):
         chly = self.cap_left_hy_ratio * b.hy
 
         # Top loop variables
-        yt1 = b.y2 - self.top_loop_ratio * b.height
+        yt1 = b.y2 - self.weighted(dc, "top_loop_ratio") * b.height
 
         self.draw_bowl(
             pen,
@@ -102,7 +102,7 @@ class LowercaseAGlyph(Glyph):
             sx,
             sy,
             ymid,
-            b.y1 + self.bottom_loop_ratio * b.height / 2,
+            b.y1 + self.weighted(dc, "bottom_loop_ratio") * b.height / 2,
             right_taper if right_taper else self.taper * dc.taper,
         )
 
