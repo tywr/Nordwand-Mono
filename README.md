@@ -44,6 +44,13 @@ The font includes minimal `->`, `<-`, `<->`, `=>` and `<=>` ligatures, on by def
 
 Prebuilt font files are attached to each [release](../../releases).
 
+On macOS, you can also install the fonts via [Homebrew](https://brew.sh/):
+
+```sh
+brew install --cask font-nordwand-mono  # Nordwand Mono
+brew install --cask font-nerdwand-mono  # Nerdwand Mono (Nerd Font variant)
+```
+
 ## Building from source
 
 Requirements: [uv](https://docs.astral.sh/uv/getting-started/installation/).
