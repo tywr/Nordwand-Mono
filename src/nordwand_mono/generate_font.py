@@ -424,18 +424,20 @@ def build_gsub(glyph_names, ligature_glyphs, alternate_glyphs, cmap):
         chain_lookup.LookupFlag = 0
         subtables = []
         if g.forbidden_neighbors:
+            # Coverages listed in glyph order, as the shapers expect
+            forbidden = sorted(g.forbidden_neighbors, key=glyph_names.index)
             subtables.append(
                 _chain_subtable(
                     input_seq=g.components,
                     backtrack=[],
-                    lookahead=[g.forbidden_neighbors],
+                    lookahead=[forbidden],
                     subst_records=[],
                 )
             )
             subtables.append(
                 _chain_subtable(
                     input_seq=g.components,
-                    backtrack=[g.forbidden_neighbors],
+                    backtrack=[forbidden],
                     lookahead=[],
                     subst_records=[],
                 )
