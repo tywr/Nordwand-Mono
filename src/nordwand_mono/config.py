@@ -217,9 +217,13 @@ class DrawConfig(FontConfig):
             dc = cls.for_italic()
         else:
             dc = cls()
-        for key, value in FontConfig.weights.get(w, {}).items():
-            if key != "name":
-                setattr(dc, key, value)
+        # A key set at weights on both sides of `w` (or at `w`) is
+        # interpolated between them, else keeps the value of `weight`
+        weights = FontConfig.weights
+        for key in {k for s in weights.values() for k in s} - {"name"}:
+            table = {v: s[key] for v, s in weights.items() if key in s}
+            if min(table) <= w <= max(table):
+                setattr(dc, key, weighted(table, w))
         dc.italic = italic
         dc.font_weight = w
         return dc
