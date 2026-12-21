@@ -33,12 +33,45 @@ Stylistic sets switch groups of related glyphs at once:
 | `ss01` | Classic `l` and `m`, serifed `r` and `f` (upright `l` and `f` only) |
 | `ss02` | Arrow ligatures |
 | `ss03` | Wide-angled `<`, `>` and arrow heads |
+| `ss10` | All optional ligatures (see below) |
 
 See [stylistic sets](doc/stylistic_sets.md) for details and for instructions on enabling them in common editors and terminals.
 
 ### Ligatures
 
-The font includes minimal `->`, `<-`, `<->`, `=>` and `<=>` ligatures, on by default with the standard ligatures (`liga`) and turned off with `liga=0`; `ss02` turns them on where `liga` is off. `<=` stays as is. Runs of `=`, `-`, `_` and `#` can use joining forms, so their horizontal bars connect across runs of any length, together with the arrows at their ends (`<---->`, `<====>`). Joining forms are disabled by default and are enabled with the `dlig` feature.
+Ligatures are minimal and mostly opt-in:
+
+| Ligatures | Enabled by |
+| --- | --- |
+| `->` `<-` `<->` `=>` `<=>` | On by default (`liga`), or `ss02` where `liga` is off |
+| Joined runs of `-` `=` `_` `#` `+` (`<---->`, `<====>`, `####`) | `dlig` or `ss10` |
+| `<=` `>=` `!=` `/=` | `dlig` or `ss10` |
+| `..` `...` `::` `!!` `??` `&&` `\|\|` `***` | `ss10` |
+| `<<` `>>` `<<<` `>>>` `<>` | `ss10` |
+| `>-` `-<` `>>-` `-<<` | `ss10` |
+
+`ss10` turns on every optional ligature at once. The `ss10` ones only apply to the exact sequence: a longer run such as `....` or `<<<<` stays as typed. With `ss03`, the ligatures made of `<` and `>` use the wide-angled signs.
+
+To turn them all on, enable `ss10` in your editor or terminal, for example:
+
+```
+# VS Code (settings.json)
+"editor.fontLigatures": "'ss10'"
+
+# Ghostty
+font-feature = ss10
+
+# kitty, once per style (names from `kitty +list-fonts --psnames`)
+font_features <PostScript name> +ss10
+
+# WezTerm
+config.harfbuzz_features = { "ss10" }
+
+/* CSS */
+font-feature-settings: "ss10";
+```
+
+See [stylistic sets](doc/stylistic_sets.md#enabling-a-feature) for more.
 
 ## Installation
 
