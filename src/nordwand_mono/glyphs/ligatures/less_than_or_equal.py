@@ -17,7 +17,7 @@ class LessThanOrEqualGlyph(ContextualLigatureGlyph):
     name = "less_than_or_equal_liga"
     components = ["less_than_sign", "equals_sign"]
     forbidden_neighbors = ["less_than_sign", "greater_than_sign", "equals_sign"]
-    feature_tags = ("dlig", "ss10")
+    feature_tags = ("ss10",)
     number_characters = 2
     points_right = False
     chevron_width_ratio = 1.1

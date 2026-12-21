@@ -6,7 +6,7 @@ from nordwand_mono.glyphs.special.equals_sign import EqualsSignGlyph
 
 
 class DoubleLeftRightArrowGlyph(LigatureGlyph):
-    """Ligature glyph for <=>. With dlig, its < also opens runs of =, as in
+    """Ligature glyph for <=>. With ss10, its < also opens runs of =, as in
     <== or <===>, but never <= alone."""
 
     name = "double_left_right_arrow_liga"
@@ -32,7 +32,7 @@ class DoubleLeftRightArrowGlyph(LigatureGlyph):
         self.draw_bars(pen, dc, left, right)
 
     def draw_run_head(self, pen, dc):
-        """The < opening a run of = joined to its right (dlig)."""
+        """The < opening a run of = joined to its right (ss10)."""
         s = EqualsSignGlyph().horizontal_bar_stroke(dc)
         jw = s * dc.ligature_junction_width
         left = draw_left_head(self.head_class, pen, dc)

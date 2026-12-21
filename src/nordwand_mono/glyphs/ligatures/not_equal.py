@@ -11,7 +11,7 @@ class NotEqualGlyph(LigatureGlyph):
 
     name = "not_equal_liga"
     components = ["exclamation_mark", "equals_sign"]
-    feature_tags = ("dlig", "ss10")
+    feature_tags = ("ss10",)
     number_characters = 2
     slash_stroke_ratio = 0.8
     slash_height_ratio = 1.66

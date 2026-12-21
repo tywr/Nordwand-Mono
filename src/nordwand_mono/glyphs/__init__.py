@@ -141,7 +141,7 @@ class InfiniteLigatureForm(Glyph):
     font_feature = None
     default_italic = False
     italic_only = False
-    feature_tags = ("dlig", "ss10")
+    feature_tags = ("ss10",)
 
     def __init__(self, source, position, join_left, join_right):
         self.source = source
@@ -173,15 +173,15 @@ class LigatureGlyph(Glyph):
     offset = 0
     feature_tags = ("liga",)
     # Whether the ligature can join a run of its first component on its left
-    # (e.g. `--->` with dlig): it then gets a JoinedLigatureForm, drawn with
+    # (e.g. `--->` with ss10): it then gets a JoinedLigatureForm, drawn with
     # draw(pen, dc, join_left=True)
     joinable = False
     # Whether it can start a run of its last component on its right (e.g.
-    # `<---` with dlig): it then gets a JoinedLigatureForm, drawn with
+    # `<---` with ss10): it then gets a JoinedLigatureForm, drawn with
     # draw(pen, dc, join_right=True)
     joinable_right = False
     # Whether its first component opens a run of its second one (e.g. `<` in
-    # `<==` or `<===>` with dlig, but not in `<=` alone): it then gets a
+    # `<==` or `<===>` with ss10, but not in `<=` alone): it then gets a
     # RunHeadForm, drawn with draw_run_head(pen, dc)
     run_head = False
 
@@ -212,7 +212,7 @@ class JoinedLigatureForm(Glyph):
     font_feature = None
     default_italic = False
     italic_only = False
-    feature_tags = ("dlig",)
+    feature_tags = ("ss10",)
 
     def __init__(self, source, side="left"):
         self.source = source
@@ -244,7 +244,7 @@ class RunHeadForm(Glyph):
     font_feature = None
     default_italic = False
     italic_only = False
-    feature_tags = ("dlig",)
+    feature_tags = ("ss10",)
 
     def __init__(self, source):
         self.source = source

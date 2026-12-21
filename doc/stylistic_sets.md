@@ -8,7 +8,7 @@ by default and can be turned on independently.
 | `ss01` | `l` `m` `r` `f` | Uses the standard constructions of the `l` and the `m`, and the serifed `r` and `f` |
 | `ss02` | `->` `<-` `<->` `=>` `<=>` | Turns on the arrow ligatures, even where standard ligatures (`liga`) are disabled |
 | `ss03` | `<` `>` `->` `=>` | Uses a wide angle for the comparison signs and the arrow heads |
-| `dlig` | `=` `-` `_` `#` | Joins the horizontal bars of repeated characters |
+| `ss10` | `==` `<=` `!=` `::` `<<` `>-` … | Turns on all the optional ligatures |
 
 ## `ss01` — classic flavour
 
@@ -34,7 +34,7 @@ other character variants instead.
 both the standard ligatures (`liga`, on by default) and `ss02`: turn `liga`
 off (`liga=0`) to draw them as separate characters. Many editors and terminals
 turn off `liga` for code; enabling `ss02` brings the arrows back without
-enabling any other ligature. With `dlig` on as well, the arrows join
+enabling any other ligature. With `ss10` on as well, the arrows join
 the runs of `-` and `=` before or after them (`<---->`, `<====>`).
 
 ## `ss03` — wide comparison signs and arrows
@@ -50,13 +50,24 @@ ligatures the matching arrow head.
 
 `ss03` works together with `ss02`: with both on, the arrows use the wide head.
 
-## `dlig` — joined repeated characters
+## `ss10` — optional ligatures
 
-`dlig` (discretionary ligatures) joins runs of two or more `=`, `-`, `_` or
-`#` into a continuous line, e.g. for `====`, `----` or `____` separators. The
-run can be any length and every character keeps its own cell, so alignment and
-cursor movement are unaffected. Mixed runs such as `=-` are not joined.
-Without the arrow ligatures, the `<` and `>` at the ends of a run stay as they are.
+Every ligature other than the arrows is opt-in through `ss10`:
+
+- Runs of two or more `=`, `-`, `_`, `#` or `+` join into a continuous line,
+  e.g. for `====`, `----` or `____` separators. The run can be any length and
+  every character keeps its own cell, so alignment and cursor movement are
+  unaffected. Mixed runs such as `=-` are not joined. With the arrow ligatures
+  on, the arrows join the runs before or after them (`<---->`, `<====>`).
+- `<=`, `>=`, `!=` and `/=` are drawn as single signs over their two cells.
+- `..`, `...`, `::`, `!!`, `??`, `&&`, `||` and `***` are moved together and
+  centered on their cells.
+- `<<`, `>>`, `<<<`, `>>>` and `<>` move their chevrons together, and `>-`,
+  `-<`, `>>-` and `-<<` join the `-` to the chevron's tip. With `ss03`, they
+  use the wide signs.
+
+These only apply to the exact sequence: a longer run such as `....`, `!!!` or
+`<<<<` stays as typed.
 
 ## Enabling a feature
 
@@ -65,7 +76,7 @@ CSS:
 ```css
 code {
   font-family: "Nordwand Mono";
-  font-feature-settings: "ss02", "ss03", "dlig";
+  font-feature-settings: "ss02", "ss03", "ss10";
 }
 ```
 
@@ -73,7 +84,7 @@ kitty (`kitty.conf`), once per style you use, with the PostScript names listed
 by `kitty +list-fonts --psnames`:
 
 ```
-font_features <PostScript name> +ss02 +ss03 +dlig
+font_features <PostScript name> +ss02 +ss03 +ss10
 ```
 
 Ghostty:
@@ -81,13 +92,13 @@ Ghostty:
 ```
 font-feature = ss02
 font-feature = ss03
-font-feature = dlig
+font-feature = ss10
 ```
 
 WezTerm:
 
 ```lua
-config.harfbuzz_features = { "ss02", "ss03", "dlig" }
+config.harfbuzz_features = { "ss02", "ss03", "ss10" }
 ```
 
 The same mechanism enables the character variants listed in the

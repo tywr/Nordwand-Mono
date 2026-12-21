@@ -44,8 +44,8 @@ Ligatures are minimal and mostly opt-in:
 | Ligatures | Enabled by |
 | --- | --- |
 | `->` `<-` `<->` `=>` `<=>` | On by default (`liga`), or `ss02` where `liga` is off |
-| Joined runs of `-` `=` `_` `#` `+` (`<---->`, `<====>`, `####`) | `dlig` or `ss10` |
-| `<=` `>=` `!=` `/=` | `dlig` or `ss10` |
+| Joined runs of `-` `=` `_` `#` `+` (`<---->`, `<====>`, `####`) | `ss10` |
+| `<=` `>=` `!=` `/=` | `ss10` |
 | `..` `...` `::` `!!` `??` `&&` `\|\|` `***` | `ss10` |
 | `<<` `>>` `<<<` `>>>` `<>` | `ss10` |
 | `>-` `-<` `>>-` `-<<` | `ss10` |

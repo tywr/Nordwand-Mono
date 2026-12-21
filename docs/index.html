@@ -567,8 +567,8 @@ stroke_y: 70</pre>
     </div>
     <div class="feature">
       <h2>Minimal Ligatures</h2>
-      <p style="font-variant-ligatures: none">Ligatures are mostly opt-in. The only ones on by default are the arrows -&gt;, =&gt; and &lt;-, which join through the ss02 feature. Everything else is opt-in through the ss10 feature: continuous lines like <span style="white-space: nowrap">----,</span> ==== or #### for crisp code comments, extending the arrows (<span style="white-space: nowrap">---&gt;,</span> ===&gt;), and a set of tightened or joined pairs like :: .. &lt;&lt; &gt;&gt; &lt;= != or /=. The lines alone are also available through dlig.</p>
-      <div class="feature-sample"><span style="font-feature-settings: 'ss02' 1">-&gt; =&gt; &lt;-</span> <span style="font-feature-settings: 'ss02' 1, 'dlig' 1, 'ss10' 1">---&gt; :: &lt;&lt; !=</span></div>
+      <p style="font-variant-ligatures: none">Ligatures are mostly opt-in. The only ones on by default are the arrows -&gt;, =&gt; and &lt;-, which join through the ss02 feature. Everything else is opt-in through the ss10 feature: continuous lines like <span style="white-space: nowrap">----,</span> ==== or #### for crisp code comments, extending the arrows (<span style="white-space: nowrap">---&gt;,</span> ===&gt;), and a set of tightened or joined pairs like :: .. &lt;&lt; &gt;&gt; &lt;= != or /=.</p>
+      <div class="feature-sample"><span style="font-feature-settings: 'ss02' 1">-&gt; =&gt; &lt;-</span> <span style="font-feature-settings: 'ss02' 1, 'ss10' 1">---&gt; :: &lt;&lt; !=</span></div>
     </div>
     <div class="feature">
       <h2>Free and Open Source</h2>
@@ -652,6 +652,7 @@ abcdefghijklmnopqrstuvwxyz
         <button class="switch" type="button" role="switch" aria-checked="false" data-feature="ss01" title="Classic l, m, r and f"><span class="track"></span><span>Standard construction</span></button>
         <button class="switch" type="button" role="switch" aria-checked="true" data-feature="ss02" title="Arrow ligatures"><span class="track"></span><span style="font-feature-settings: 'ss02'">-&gt;</span></button>
         <button class="switch" type="button" role="switch" aria-checked="false" data-feature="ss03" title="Wide angle brackets"><span class="track"></span><span style="font-feature-settings: 'ss03'">&lt;&gt;</span></button>
+        <button class="switch" type="button" role="switch" aria-checked="false" data-feature="ss10" title="Optional ligatures"><span class="track"></span><span style="font-feature-settings: 'ss10'">!=</span></button>
       </div>
       <select aria-label="Weight">
         <option value="100">Thin</option>
