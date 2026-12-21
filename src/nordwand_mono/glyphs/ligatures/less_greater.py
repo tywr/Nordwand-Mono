@@ -1,12 +1,16 @@
-from nordwand_mono.draw.chevron import draw_chevron
+from math import hypot
+
+from nordwand_mono.draw.parallelogramm import parallelogramm_delta
+from nordwand_mono.draw.polygon import draw_polygon
 from nordwand_mono.glyphs import ContextualLigatureGlyph
 from nordwand_mono.glyphs.special.greater_than_sign import GreaterThenSignGlyph
 
 
 class LessGreaterGlyph(ContextualLigatureGlyph):
     """Ligature glyph for <>: the < and > moved together until their backs
-    meet at the junction of the cells. Left alone next to another < or >,
-    so `<<>>` stays apart."""
+    meet at the junction of the cells, drawn as one stroked diamond so the
+    top and bottom corners are mitered like the tips. Left alone next to
+    another < or >, so `<<>>` stays apart."""
 
     name = "less_greater_liga"
     components = ["less_than_sign", "greater_than_sign"]
@@ -25,5 +29,15 @@ class LessGreaterGlyph(ContextualLigatureGlyph):
         s, _ = sign.get_strokes(dc)
         h = dc.parenthesis_length * sign.weighted(dc, "span")
         o = self.weighted(dc, "overlap") * s / 2
-        draw_chevron(pen, s, w - b.width + o, w + o, dc.math, h)
-        draw_chevron(pen, s, w + b.width - o, w - o, dc.math, h)
+        y = dc.math
+        # Half diagonals of the outer diamond: tips where the chevrons had
+        # them, edges at the slope of the chevrons' outer edges
+        a = b.width - o
+        delta = parallelogramm_delta(s, 0, 0, b.width, h / 2)
+        H = a * (h / 2) / (b.width - delta)
+        # Inner diamond: edges moved in by the stroke, i.e. scaled about the
+        # center by (r - s) / r, r being the inradius
+        k = 1 - s * hypot(a, H) / (a * H)
+        ai, Hi = a * k, H * k
+        draw_polygon(pen, [(w - a, y), (w, y - H), (w + a, y), (w, y + H)])
+        draw_polygon(pen, [(w - ai, y), (w, y + Hi), (w + ai, y), (w, y - Hi)])
